@@ -1,0 +1,29 @@
+# Lean build products and downloaded packages (several GB)
+.lake/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# LaTeX by-products (the PDF of the paper is kept)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# Working notes, superseded by the paper
+/proof-draft.md
+/proof-detailed.md
+
+# Editors, OS, local settings
+.DS_Store
+.idea/
+.vscode/
+.claude/
