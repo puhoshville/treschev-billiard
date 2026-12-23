@@ -21,6 +21,7 @@
 \newcommand{\cE}{\mathcal{E}}
 \newcommand{\cL}{\mathcal{L}}
 \newcommand{\cK}{\mathcal{K}}
+\newcommand{\cR}{\mathcal{R}}
 \newcommand{\av}[1]{\langle #1\rangle}
 \newcommand{\nr}[2]{\lVert #1\rVert_{#2}}
 \newcommand{\Rot}{\rho^*}
@@ -36,13 +37,13 @@
 \begin{document}
 
 \begin{abstract}
-We consider a planar billiard table symmetric about two axes and the billiard map near the two-periodic orbit lying on
-one of them. Treschev constructed a formal power series for the boundary such that this map is formally conjugate to a
+We consider a planar billiard table symmetric about two axes and the billiard map, reduced by the symmetry, near the
+two-periodic orbit lying on one of them. Treschev constructed a formal power series for the boundary such that this map is formally conjugate to a
 rigid rotation, and conjectured that the series converges if the rotation angle is Diophantine. Wang and Zhang proved
 that the series is of Gevrey class. We prove that it has a positive radius of convergence and that the conjugacy can be
 chosen analytic. As a consequence there are strictly convex smooth tables, analytic near the bounce points of an
-elliptic two-periodic orbit and not contained in an ellipse near them, whose billiard map is analytically conjugate to a
-rotation near this orbit. The convergence theorem has been formally verified in Lean~4.
+elliptic two-periodic orbit and not contained in an ellipse near them, for which the second iterate of the billiard map is
+analytically conjugate to a rotation near each point of this orbit. The convergence theorem has been formally verified in Lean~4.
 \end{abstract}
 
 \maketitle
@@ -52,7 +53,7 @@ rotation near this orbit. The convergence theorem has been formally verified in 
 \subsection{The problem}
 Let $\Omega\subset\R^2$ be a strictly convex domain symmetric about both coordinate axes. The billiard in $\Omega$ has a
 two-periodic orbit lying on the horizontal axis. Treschev \cite{Tre13,Tre15,Tre17} asked whether $\Omega$ can be chosen so that
-the billiard map near this orbit is conjugate to a rigid rotation.
+the billiard map near this orbit, reduced by the symmetry, is conjugate to a rigid rotation.
 
 We describe $\Omega$ by its support function $f=f(\psi)$, where $\psi$ is the angle of the normal. The symmetry means that
 \begin{equation}\label{eq:symm}
@@ -67,8 +68,8 @@ trajectories close to the two-periodic orbit are exactly the sequences $(t_n)$ c
 This is the formulation of Wang and Zhang \cite[Section~2]{WZ}, based on the generating function of Bialy and
 Mironov \cite{BM22}. We recall the derivation in Section~\ref{sec:derivation}.
 
-By \eqref{eq:EL} the map $T(t_1,t_2)=(t_2,t_3)$ is well defined near the origin. This is the billiard map composed with the central
-symmetry of $\Omega$, and the two-periodic orbit becomes its fixed point $0$. Suppose that $T$ is conjugate to the rotation by an
+By \eqref{eq:EL} the map $T(t_1,t_2)=(t_2,t_3)$ is well defined near the origin. We call $T$ the \emph{reduced billiard map}. This is the
+billiard map composed with the central symmetry of $\Omega$, and the two-periodic orbit becomes its fixed point $0$. Suppose that $T$ is conjugate to the rotation by an
 angle $\theta$. We put $\lambda=e^{i\theta}$ and use complex coordinates $z,w$, where $w=\bar z$ at real points. Then the
 conjugacy has the form $(z,w)\mapsto(\chi^-,\chi)$, where the function $\chi=\chi(z,w)$ satisfies the \emph{conjugacy equation}
 \begin{equation}\label{eq:main}
@@ -89,7 +90,7 @@ series. Here $O_n$ denotes a series without terms of degree less than $n$.
 \subsection{Results}
 
 \begin{theorem}\label{thm:main}
-Let $\lambda=e^{i\theta}$, $\theta\in\R$, and suppose that for some $\gamma>0$ and $\tau\in\R$
+Let $\lambda=e^{i\theta}$, $\theta\in\R$, satisfy the \emph{Diophantine condition}: for some $\gamma>0$ and $\tau\in\R$
 \begin{equation}\label{eq:dio}
  |\lambda^s-1|\ge\gamma|s|^{-\tau}\qquad\text{for all integers } s\ne0 .
 \end{equation}
@@ -97,7 +98,7 @@ Then there is a power series $f$ such that
 \begin{enumerate}[label=\textup{(\roman*)}]
 \item $f$ has real coefficients and a positive radius of convergence;
 \item there is a $\chi$ converging near $0$, odd, with $\chi_{jk}=\chi_{kj}$, such that $(f,\chi)$ is a formal solution;
-\item if $(f',\chi')$ is any formal solution, then $f'=f$.
+\item if $(\tilde f,\tilde\chi)$ is any formal solution, then $\tilde f=f$.
 \end{enumerate}
 \end{theorem}
 
@@ -105,7 +106,7 @@ Theorem~\ref{thm:main} has been verified in Lean~4, see Section~\ref{sec:lean}. 
 billiards. It is proved in Section~\ref{sec:billiard} in the usual way and is not part of the formalization.
 
 \begin{theorem}\label{thm:billiard}
-Let $\lambda=e^{i\theta}$ satisfy \eqref{eq:dio}. There is a strictly convex domain $\Omega$ satisfying \eqref{eq:symm},
+Let $\lambda=e^{i\theta}$ satisfy the Diophantine condition \eqref{eq:dio}. There is a strictly convex domain $\Omega$ satisfying \eqref{eq:symm},
 with boundary of class $C^\infty$, real-analytic near the two bounce points of its horizontal two-periodic orbit, such that
 \begin{enumerate}[label=\textup{(\alph*)}]
 \item the reduced billiard map $T$ is real-analytically conjugate near its fixed point to the rotation by $\theta$; consequently the second iterate of the billiard map is
@@ -208,12 +209,12 @@ be lost and why it is not. The estimates begin in Section~\ref{sec:avg}.
 \subsection{Symmetric form of the equation}
 Condition \eqref{eq:dio} gives $\lambda^2\neq1$, hence $c_0:=\cos(\theta/2)\ne0$. We put
 \[
- \mu=e^{i\theta/2},\qquad \kappa=\frac1{2c_0},\qquad \rho_\nu(z,w)=(\nu z,\nu^{-1}w),\qquad \Rot_\nu F=F\circ\rho_\nu .
+ \mu=e^{i\theta/2},\qquad \rho_\nu(z,w)=(\nu z,\nu^{-1}w),\qquad \Rot_\nu F=F\circ\rho_\nu .
 \]
 Thus $F^\pm=\Rot_{\lambda^{\pm1}}F$; in particular $\chi_z^+$ means $(\chi_z)^+$. It is convenient to shift the equation by $\mu$, so that
 $\chi$ and $\chi^+$ enter symmetrically, and to rescale the argument of $f$. We put $q(x)=f(2c_0x)$ and
 \begin{equation}\label{eq:md}
- m=\frac\kappa2(\Rot_{\mu^{-1}}\chi+\Rot_\mu\chi),\qquad d=\frac12(\Rot_{\mu^{-1}}\chi-\Rot_\mu\chi).
+ m=\frac1{4c_0}(\Rot_{\mu^{-1}}\chi+\Rot_\mu\chi),\qquad d=\frac12(\Rot_{\mu^{-1}}\chi-\Rot_\mu\chi).
 \end{equation}
 Then
 \begin{equation}\label{eq:Sigma}
@@ -222,7 +223,7 @@ Then
 and the left side of \eqref{eq:main} is
 \begin{equation}\label{eq:E}
  \cE(q,\chi)=\Rot_\mu Y_a+\Rot_{\mu^{-1}}Y_b,\qquad
- \begin{aligned}Y_a&=\tfrac\kappa2q'(m)\cos d-\tfrac12q(m)\sin d,\\ Y_b&=\tfrac\kappa2q'(m)\cos d+\tfrac12q(m)\sin d.\end{aligned}
+ \begin{aligned}Y_a&=\tfrac1{4c_0}q'(m)\cos d-\tfrac12q(m)\sin d,\\ Y_b&=\tfrac1{4c_0}q'(m)\cos d+\tfrac12q(m)\sin d.\end{aligned}
 \end{equation}
 So we have to solve $\cE(q,\chi)=0$.
 
@@ -286,24 +287,24 @@ Then $\zeta$ is symmetric and odd, $e$ is symmetric and even, and
 \begin{equation}\label{eq:diag}
  \zeta(x,x)=x,\qquad e(x,x)=1 .
 \end{equation}
-If $\Delta q\circ v=\sum f_nx^{2n}$, then $\Delta q(m)=\sum f_n\zeta^{2n}$. So \eqref{eq:operator} becomes the operator
+If $\Delta q\circ v=\sum a_nx^{2n}$, then $\Delta q(m)=\sum a_n\zeta^{2n}$. So \eqref{eq:operator} becomes the operator
 \[
- (f_n)\longmapsto\Bigl\langle\sum f_n\zeta^{2n}\,e\Bigr\rangle .
+ (a_n)\longmapsto\Bigl\langle\sum a_n\zeta^{2n}\,e\Bigr\rangle .
 \]
 
-Let us see what \eqref{eq:diag} gives on the torus $z=re^{ib}$, $w=re^{-ib}$. By symmetry $\zeta$ is a sum of terms with
-$\cos lb$, $l$ odd, and by \eqref{eq:diag} each $\cos lb$ with a nonlinear coefficient may be replaced by $\cos lb-\cos b$. But
+Let us see what \eqref{eq:diag} gives on the torus $z=re^{i\varphi}$, $w=re^{-i\varphi}$. By symmetry $\zeta$ is a sum of terms with
+$\cos \ell \varphi$, $\ell$ odd, and by \eqref{eq:diag} each $\cos \ell \varphi$ with a nonlinear coefficient may be replaced by $\cos \ell \varphi-\cos \varphi$. But
 \[
- \cos lb-\cos b=-2\sin\frac{(l+1)b}2\,\sin\frac{(l-1)b}2
+ \cos \ell \varphi-\cos \varphi=-2\sin\frac{(\ell+1)\varphi}2\,\sin\frac{(\ell-1)\varphi}2
 \]
-is divisible by $\sin^2b$, since $(l\pm1)/2$ are integers. Therefore
+is divisible by $\sin^2\varphi$, since $(\ell\pm1)/2$ are integers. Therefore
 \begin{equation}\label{eq:key}
- \zeta=r\bigl(\cos b+O(r^2\sin^2b)\bigr),\qquad |\cos b|\le1-\tfrac12\sin^2b .
+ \zeta=r\bigl(\cos \varphi+O(r^2\sin^2\varphi)\bigr),\qquad |\cos \varphi|\le1-\tfrac12\sin^2\varphi .
 \end{equation}
-The correction vanishes where $|\cos b|=1$, that is, where the first term is largest. This has two consequences for small $r$.
+The correction vanishes where $|\cos \varphi|=1$, that is, where the first term is largest. This has two consequences for small $r$.
 \begin{enumerate}[label=\textup{(\alph*)}]
 \item $|\zeta|\le r$ on the \emph{same} polydisc, and the powers $\zeta^{2n}$ do not grow.
-\item The average of $\zeta^{2n}e$ differs from that of $(r\cos b)^{2n}$ by a small relative error, \emph{uniformly in $n$}.
+\item The average of $\zeta^{2n}e$ differs from that of $(r\cos \varphi)^{2n}$ by a small relative error, \emph{uniformly in $n$}.
 \end{enumerate}
 Hence the operator is a small perturbation of the diagonal one and is inverted without any loss of domain. This is
 Lemma~\ref{lem:avg}, the main point of the paper. The factor $1/p_n\sim\sqrt{\pi n}$, which remains, is compensated by the derivative
@@ -358,11 +359,11 @@ Let $\zeta$ be symmetric and odd with $\zeta(x,x)=x$, let $e$ be symmetric and e
 \end{equation}
 Then for every $g=\sum g_nc^n$ the equation
 \[
- \Bigl\langle\sum_nf_n\zeta^{2n}\,e\Bigr\rangle=g
+ \Bigl\langle\sum_na_n\zeta^{2n}\,e\Bigr\rangle=g
 \]
-has exactly one formal solution $(f_n)$, and
+has exactly one formal solution $(a_n)$, and
 \begin{equation}\label{eq:avgbound}
- \sum_{n<J}|f_n|r^{2n}\le2\sum_{n<J}\frac{|g_n|}{p_n}r^{2n}\qquad\text{for all }J .
+ \sum_{n<J}|a_n|r^{2n}\le2\sum_{n<J}\frac{|g_n|}{p_n}r^{2n}\qquad\text{for all }J .
 \end{equation}
 \end{lemma}
 
@@ -371,45 +372,45 @@ The radius on both sides of \eqref{eq:avgbound} is the same.
 \begin{proof}
 The proof makes \eqref{eq:key} quantitative. It consists of three steps.
 
-\emph{Step 1. Restriction to tori.} We substitute $z=rTe^{ib}$, $w=rTe^{-ib}$ and regard the result as a power series in $T$. By symmetry and since
+\emph{Step 1. Restriction to tori.} We substitute $z=r\xi e^{i\varphi}$, $w=r\xi e^{-i\varphi}$ and regard the result as a power series in $\xi$. By symmetry and since
 $\zeta_{jk}=0$ for $j+k=0$,
 \[
- \zeta=rT\,X_b(T),\qquad X_b=\sum_{N\ge1}(rT)^{N-1}\sum_{j+k=N}\zeta_{jk}\cos((j-k)b).
+ \zeta=r\xi\,X_\varphi(\xi),\qquad X_\varphi=\sum_{N\ge1}(r\xi)^{N-1}\sum_{j+k=N}\zeta_{jk}\cos((j-k)\varphi).
 \]
-The constant term of $X_b$ is $\cos b$. Likewise $e$ restricts to
+The constant term of $X_\varphi$ is $\cos \varphi$. Likewise $e$ restricts to
 \[
- e_b=\sum_{N\ge0}(rT)^N\sum_{j+k=N}e_{jk}\cos((j-k)b).
+ e_\varphi=\sum_{N\ge0}(r\xi)^N\sum_{j+k=N}e_{jk}\cos((j-k)\varphi).
 \]
-On series in $T$ we use the norm
+On series in $\xi$ we use the norm
 \[
  |g|_W=\sum_N\sqrt{1+2N}\,|g_N| .
 \]
-It is submultiplicative, because $1+2(i+j)\le(1+2i)(1+2j)$. Put $s=\sin^2b$. We claim that
+It is submultiplicative, because $1+2(i+j)\le(1+2i)(1+2j)$. We claim that
 \begin{equation}\label{eq:close}
- |X_b-\cos b|_W\le\beta s,\qquad |e_b-1|_W\le\beta s.
+ |X_\varphi-\cos \varphi|_W\le\beta\sin^2\varphi,\qquad |e_\varphi-1|_W\le\beta\sin^2\varphi.
 \end{equation}
 
-Indeed, since $\zeta(x,x)=x$, we have $\sum_{j+k=N}\zeta_{jk}=0$ for $N\ge2$. So $\cos((j-k)b)$ may be replaced by
-$\cos((j-k)b)-\cos b$. Only odd $l=j-k$ occur, $|l|\le N$, and
+Indeed, since $\zeta(x,x)=x$, we have $\sum_{j+k=N}\zeta_{jk}=0$ for $N\ge2$. So $\cos((j-k)\varphi)$ may be replaced by
+$\cos((j-k)\varphi)-\cos \varphi$. Only odd $\ell=j-k$ occur, $|\ell|\le N$, and
 \[
- |\cos lb-\cos b|=2\Bigl|\sin\frac{(l+1)b}2\,\sin\frac{(l-1)b}2\Bigr|\le\frac{l^2-1}2\sin^2b\le(N+1)^2s ,
+ |\cos \ell \varphi-\cos \varphi|=2\Bigl|\sin\frac{(\ell+1)\varphi}2\,\sin\frac{(\ell-1)\varphi}2\Bigr|\le\frac{\ell^2-1}2\sin^2\varphi\le(N+1)^2\sin^2\varphi ,
 \]
-as $(l\pm1)/2$ are integers. Together with $\sqrt{1+2(N-1)}\le N+1$ this gives the first bound. The second is the same, with
-$|\cos lb-1|\le\frac{l^2}2s$ for even $l$ and $\sqrt{1+2N}\le N+1$.
+as $(\ell\pm1)/2$ are integers. Together with $\sqrt{1+2(N-1)}\le N+1$ this gives the first bound. The second is the same, with
+$|\cos \ell \varphi-1|\le\frac{\ell^2}2\sin^2\varphi$ for even $\ell$ and $\sqrt{1+2N}\le N+1$.
 
 \emph{Step 2. Columns of the matrix.} Let $P_{jn}$ be the coefficient of $c^j$ in $\av{\zeta^{2n}e}$. It vanishes for $j<n$. We compare the $n$-th column with
 the diagonal one. Put
 \[
- D_{n,b}:=X_b^{2n}e_b-\cos^{2n}b .
+ D_{n,\varphi}:=X_\varphi^{2n}e_\varphi-\cos^{2n}\varphi .
 \]
-As $|\cos b|\le1-s/2$ and $\beta\le\frac14$, \eqref{eq:close} gives $|X_b|_W\le1-s/4$. Hence
+As $|\cos \varphi|\le1-\frac12\sin^2\varphi$ and $\beta\le\frac14$, \eqref{eq:close} gives $|X_\varphi|_W\le1-\frac14\sin^2\varphi$. Hence
 \begin{equation}\label{eq:Dnb}
- |D_{n,b}|_W\le2n\,\beta s\,\bigl(1-\tfrac s4\bigr)^{2n-1}+\bigl(1-\tfrac s4\bigr)^{2n}\beta s\le24\,\beta\,e^{-ns/8}.
+ |D_{n,\varphi}|_W\le\beta\sin^2\varphi\Bigl(2n\bigl(1-\tfrac14\sin^2\varphi\bigr)^{2n-1}+\bigl(1-\tfrac14\sin^2\varphi\bigr)^{2n}\Bigr)\le24\,\beta\,e^{-n\sin^2\varphi/8}.
 \end{equation}
-The diagonal coefficients of a series are the averages over $b$ of its restriction to tori. So $r^{2k}P_{n+k,n}-\delta_{k0}p_n$ is the
-mean over $|b|\le\pi/2$ of the coefficient of $T^{2k}$ in $D_{n,b}$. Using $\sin^2b\ge4b^2/\pi^2$ and $p_n\ge\frac1{2\sqrt n}$ for $n\geq 1$, we get
+The diagonal coefficients of a series are the averages over $\varphi$ of its restriction to tori. So $r^{2k}P_{n+k,n}-\delta_{k0}p_n$ is the
+mean over $|\varphi|\le\pi/2$ of the coefficient of $\xi^{2k}$ in $D_{n,\varphi}$. Using $\sin^2\varphi\ge4\varphi^2/\pi^2$ and $p_n\ge\frac1{2\sqrt n}$ for $n\geq 1$, we get
 \[
- \sum_{k\ge0}\sqrt{1+4k}\,\bigl|r^{2k}P_{n+k,n}-\delta_{k0}p_n\bigr|\le\frac1\pi\int_{-\pi/2}^{\pi/2}24\,\beta\, e^{-n\sin^2b/8}\,db\le200\,\beta\,p_n .
+ \sum_{k\ge0}\sqrt{1+4k}\,\bigl|r^{2k}P_{n+k,n}-\delta_{k0}p_n\bigr|\le\frac1\pi\int_{-\pi/2}^{\pi/2}24\,\beta\, e^{-n\sin^2\varphi/8}\,d\varphi\le200\,\beta\,p_n .
 \]
 Here the Gaussian integral is of order $n^{-1/2}$, the same as $p_n$. This is why the estimate is uniform in $n$. Finally
 \[
@@ -422,11 +423,11 @@ Therefore
 
 \emph{Step 3. Inversion.} The matrix $P$ is lower triangular and by \eqref{eq:col} its diagonal does not vanish. So the solution exists and is unique, and
 \[
- p_jf_j=g_j-\sum_{n\le j}(P_{jn}-\delta_{jn}p_n)f_n .
+ p_ja_j=g_j-\sum_{n\le j}(P_{jn}-\delta_{jn}p_n)a_n .
 \]
 We divide by $p_j$, multiply by $r^{2j}$ and sum over $j<J$. By \eqref{eq:col}
 \[
- \sum_{j<J}|f_j|r^{2j}\le\sum_{j<J}\frac{|g_j|}{p_j}r^{2j}+\frac12\sum_{n<J}|f_n|r^{2n}. \qedhere
+ \sum_{j<J}|a_j|r^{2j}\le\sum_{j<J}\frac{|g_j|}{p_j}r^{2j}+\frac12\sum_{n<J}|a_n|r^{2n}. \qedhere
 \]
 \end{proof}
 
@@ -440,7 +441,7 @@ Assume \eqref{eq:small}, $\nr{v'-1}r\le\frac12$ and $\nr{q\circ v}r\le\Gamma$. T
 \end{enumerate}
 \end{lemma}
 \begin{proof}
-(a) Since $|X_b|_W\le1$, we have $|\zeta|\le r$ on $|z|=|w|=r$. By Cauchy's estimate the coefficients of $\zeta^N$ satisfy
+(a) Since $|X_\varphi|_W\le1$, we have $|\zeta|\le r$ on $|z|=|w|=r$. By Cauchy's estimate the coefficients of $\zeta^N$ satisfy
 \[
  |(\zeta^N)_{jk}|r^{j+k}\le r^N .
 \]
@@ -463,14 +464,14 @@ Section~\ref{sec:setting} are found in this order: first $\Delta q$, then $u$. T
 \subsection{Statement}
 Let
 \[
- h=\Rot_\mu\Bigl(\tfrac{\kappa^2}4q''(m)\cos d+\tfrac14q(m)\cos d\Bigr),\qquad
+ h=\Rot_\mu\Bigl(\tfrac1{16c_0^2}q''(m)\cos d+\tfrac14q(m)\cos d\Bigr),\qquad
  \omega=h\,(\lambda^{-1}\chi_z\chi_w^+-\lambda\chi_z^+\chi_w).
 \]
 Here $h$ is $\partial_1\partial_2S$ at $(\chi,\chi^+)$. The linearization of $\cE$ in $\chi$ is
 \begin{equation}\label{eq:L}
  \cL u=h^-u^-+Bu+hu^+,
 \end{equation}
-with $B$ the corresponding sum of the pure second derivatives of $S$. We also put $\sigma F(z,w)=F(w,z)$.
+where $B=\partial_2^2S(\chi^-,\chi)+\partial_1^2S(\chi,\chi^+)$. We also put $\sigma F(z,w)=F(w,z)$.
 
 \begin{definition}\label{def:G}
 Fix $K\ge0$ and $h_0,\omega_0\in\C\setminus\{0\}$. The pair $(q,\chi)$ satisfies $\mathbf G(r,\delta)$ if \eqref{eq:small} holds for $\zeta$ and $e=\cos d$,
@@ -482,11 +483,11 @@ and $\nr{h-h_0}{re^{-2\delta}}\le\frac14|h_0|$, $\nr{\omega-\omega_0}{re^{-2\del
 
 \begin{proposition}\label{prop:newton}
 There is $C$ such that the following holds for $0<\delta,r\le1$. Let $(q,\chi)$ satisfy $\mathbf G(r,\delta)$, let
-$\nr{\cE(q,\chi)}r\le\epsilon$ and $Cr^{-1}\delta^{-4-2\tau}\epsilon\le1$. Then there are an even $\Delta q$ and an odd
+$\nr{\cE(q,\chi)}r\le\varepsilon$ and $Cr^{-1}\delta^{-4-2\tau}\varepsilon\le1$. Then there are an even $\Delta q$ and an odd
 symmetric $u$ with
 \begin{gather}
- \nr{\Delta q\circ v}r\le9r\,\epsilon,\qquad \nr u{re^{-5\delta}}\le C\delta^{-3-2\tau}\epsilon,\label{eq:corr}\\
- \nr{\cE(q+\Delta q,\chi+u)}{re^{-5\delta}}\le Cr^{-3}\delta^{-11-4\tau}\epsilon^2.\label{eq:quad}
+ \nr{\Delta q\circ v}r\le9r\,\varepsilon,\qquad \nr u{re^{-5\delta}}\le C\delta^{-3-2\tau}\varepsilon,\label{eq:corr}\\
+ \nr{\cE(q+\Delta q,\chi+u)}{re^{-5\delta}}\le Cr^{-3}\delta^{-11-4\tau}\varepsilon^2.\label{eq:quad}
 \end{gather}
 If $\cE(q,\chi)=O_n$, then $u=O_n$ and $\Delta q=O_{n+1}$. Since $\cE(q,\chi)$ is odd, $\cE(q,\chi)=O_2$ implies $u=O_3$, and then $\chi+u=z+w+O_3$.
 \end{proposition}
@@ -496,12 +497,12 @@ The rest of this section is the proof.
 \subsection{Correction of the table}
 We use identity \eqref{eq:avid}: $\av{w\chi_w\,\cE(q,\chi)}=c\frac{d}{dc}\av{\Sigma}$.
 Let $S_n$ be the coefficient of $c^n$ in $\av\Sigma$. Since $\nr{\chi_w}r\le\frac32$,
-\[ \sum n|S_n|r^{2n}\le\tfrac32r\epsilon . \]
+\[ \sum n|S_n|r^{2n}\le\tfrac32r\varepsilon . \]
 We apply Lemma~\ref{lem:avg} with $g_0=0$, $g_n=-S_n$ for $n\ge1$, and put
-\[ \Delta q=\Bigl(\sum f_nx^{2n}\Bigr)\circ v^{-1} . \]
+\[ \Delta q=\Bigl(\sum a_nx^{2n}\Bigr)\circ v^{-1} . \]
 As $1/(np_n)\le3$,
 \[
- \nr{\Delta q\circ v}r=\sum|f_n|r^{2n}\le2\cdot3\cdot\tfrac32\,r\epsilon=9r\epsilon .
+ \nr{\Delta q\circ v}r=\sum|a_n|r^{2n}\le2\cdot3\cdot\tfrac32\,r\varepsilon=9r\varepsilon .
 \]
 The half power of $n$ lost through $1/p_n$ is absorbed by the derivative in \eqref{eq:avid}, so no radius is lost. 
 
@@ -513,56 +514,56 @@ be the error after the first correction. Then \eqref{eq:avid} for $q+\Delta q$ g
 \end{equation}
 This identity is used twice below.
 
-By Lemma~\ref{lem:control}, $\Delta q$ is $(36r\epsilon\delta^{-2},r\delta/54)$-controlled at $m$, so \eqref{eq:E} yields
+By Lemma~\ref{lem:control}, $\Delta q$ is $(36r\varepsilon\delta^{-2},r\delta/54)$-controlled at $m$, so \eqref{eq:E} yields
 \begin{equation}\label{eq:e1e2}
- \nr F{re^{-2\delta}}\le\epsilon_1:=C\delta^{-3}\epsilon,\qquad \nr{F_z}{re^{-3\delta}},\nr{F_w}{re^{-3\delta}}\le\epsilon_2:=Cr^{-1}\delta^{-4}\epsilon .
+ \nr F{re^{-2\delta}}\le\varepsilon_1:=C\delta^{-3}\varepsilon,\qquad \nr{F_z}{re^{-3\delta}},\nr{F_w}{re^{-3\delta}}\le\varepsilon_2:=Cr^{-1}\delta^{-4}\varepsilon .
 \end{equation}
-Replacing $q$ by $q+\Delta q$ changes $h$ and $\omega$ by $O(r^{-1}\delta^{-4}\epsilon)$, so they stay within
+Replacing $q$ by $q+\Delta q$ changes $h$ and $\omega$ by $O(r^{-1}\delta^{-4}\varepsilon)$, so they stay within
 $\frac12|h_0|$, $\frac12|\omega_0|$ of $h_0$, $\omega_0$. From now on $h,B,\omega$ are taken at $q+\Delta q$. By \ref{N3} the inverses of $\chi_z$, $\chi_z^+$ and $h$ are bounded by $C$.
 
 \subsection{Correction of the conjugacy}
-We solve $\cL u=-F$ up to a quadratic error. The idea is to look for $u$ in the form $u=\chi_z\nu$. Up to small terms the second order difference operator $\cL$ then splits into two operators of first order, see \eqref{eq:fact}. We solve the corresponding equations one after the other. Each of them has a resonance, and we have to check that the resonant terms are absent or small.
+We solve $\cL u=-F$ up to a quadratic error. The idea is to look for $u$ in the form $u=\chi_zU$. Up to small terms the second order difference operator $\cL$ then splits into two operators of first order, see \eqref{eq:fact}. We solve the corresponding equations one after the other. Each of them has a resonance, and we have to check that the resonant terms are absent or small.
 
-\emph{Identities.} Write $a=\chi_z$, $b=\chi_w$. Differentiating $F$,
+\emph{Identities.} Differentiating $F$, we get
 \begin{equation}\label{eq:Fz}
- F_z=\lambda^{-1}h^-a^-+Ba+\lambda ha^+,\qquad F_w=\lambda h^-b^-+Bb+\lambda^{-1}hb^+ .
+ F_z=\lambda^{-1}h^-\chi_z^-+B\chi_z+\lambda h\chi_z^+,\qquad F_w=\lambda h^-\chi_w^-+B\chi_w+\lambda^{-1}h\chi_w^+ .
 \end{equation}
 Two identities follow by direct computation:
 \begin{align}
- \omega-\omega^-&=aF_w-bF_z,\label{eq:wr}\\
- a\,\cL(a\nu)&=\cK-\lambda^{-1}\cK^-+a\nu F_z,\qquad \cK=h\,a\,a^+(\nu^+-\lambda\nu).\label{eq:fact}
+ \omega-\omega^-&=\chi_zF_w-\chi_wF_z,\label{eq:wr}\\
+ \chi_z\,\cL(\chi_zU)&=\cK-\lambda^{-1}\cK^-+\chi_zUF_z,\qquad \cK=h\,\chi_z\chi_z^+(U^+-\lambda U).\label{eq:fact}
 \end{align}
 By \eqref{eq:wr} and \ref{N2},
 \begin{equation}\label{eq:wrosc}
- \nr{\omega-\av\omega}{re^{-4\delta}}\le CM_\delta\epsilon_2 ,
+ \nr{\omega-\av\omega}{re^{-4\delta}}\le CM_\delta\varepsilon_2 ,
 \end{equation}
-where $\av\omega$ is regarded as a series in $c=zw$. As $\nr{\av F}{}\le\nr F{}$, also $\nr{\av\omega-\omega_0}{}\le\frac12|\omega_0|$, and $\nr{1/\av\omega}{re^{-4\delta}}\le2/|\omega_0|$ by \ref{N3}.
+where $\av\omega$ is regarded as a series in $c=zw$. Averaging does not increase the norm, so
+$\nr{\av\omega-\omega_0}{re^{-4\delta}}\le\frac12|\omega_0|$, and $\nr{1/\av\omega}{re^{-4\delta}}\le2/|\omega_0|$ by \ref{N3}.
 
-\emph{Outer equation.} Let $k$ solve $k-\lambda^{-1}k^-=-aF$. On $z^jw^l$ the operator on the left is multiplication by $1-\lambda^{l-j-1}$, which vanishes only for $l=j+1$. The
-corresponding coefficients of $aF$ vanish. Indeed, $F$ is symmetric, $\sigma a=b$, and the coefficients of $z^{j+1}w^j$ in $bF$ are zero by \eqref{eq:res}. We take the resonant part of $k$ to be zero. Then
-\[ \nr k{re^{-4\delta}}\le CM_\delta\epsilon_1 . \]
-Put $t=k/(h\,a\,a^+)$.
+\emph{Outer equation.} Let $\cK_0$ solve $\cK_0-\lambda^{-1}\cK_0^-=-\chi_zF$. On $z^jw^\ell$ the operator on the left is multiplication by $1-\lambda^{\ell-j-1}$, which vanishes only for $\ell=j+1$. The
+corresponding coefficients of $\chi_zF$ vanish. Indeed, $F$ is symmetric, $\sigma\chi_z=\chi_w$, and the coefficients of $z^{j+1}w^j$ in $\chi_wF$ are zero by \eqref{eq:res}. We take the resonant part of $\cK_0$ to be zero. Then
+\[ \nr{\cK_0}{re^{-4\delta}}\le CM_\delta\varepsilon_1 . \]
+Put $\cR=\cK_0/(h\,\chi_z\chi_z^+)$.
 
-\emph{Obstruction.} Let $\Pi$ be the projection onto the monomials $z^{j+1}w^j$. The equation $\nu^+-\lambda\nu=t$ is solvable only if $\Pi t=0$. This is not true, but $\Pi t$ is quadratically small.
-To see this, put $g=b/a$. Then
-\[ t\omega=k(\lambda^{-1}g^+-\lambda g) . \]
-Since $\Pi(G^+)=\lambda\Pi G$, we have $\Pi(kg^+)=\lambda\Pi(k^-g)$, whence
+\emph{Obstruction.} Let $\Pi$ be the projection onto the monomials $z^{j+1}w^j$. The equation $U^+-\lambda U=\cR$ is solvable only if $\Pi\cR=0$. This is not true, but $\Pi\cR$ is quadratically small.
+To see this, put $g=\chi_w/\chi_z$. Then
+\[ \cR\,\omega=\cK_0(\lambda^{-1}g^+-\lambda g) . \]
+Since $\Pi(G^+)=\lambda\Pi G$, we have $\Pi(\cK_0g^+)=\lambda\Pi(\cK_0^-g)$, whence
 \[
- \Pi(t\omega)=\Pi(k^-g)-\lambda\Pi(kg)=-\lambda\Pi\bigl(g(k-\lambda^{-1}k^-)\bigr)=\lambda\Pi(bF)=0
+ \Pi(\cR\,\omega)=\Pi(\cK_0^-g)-\lambda\Pi(\cK_0g)=-\lambda\Pi\bigl(g(\cK_0-\lambda^{-1}\cK_0^-)\bigr)=\lambda\Pi(\chi_wF)=0
 \]
 by \eqref{eq:res}. As $\Pi$ commutes with multiplication by functions of $zw$,
 \begin{equation}\label{eq:obs}
- \Pi t=\Pi\Bigl(\frac{t\,(\av\omega-\omega)}{\av\omega}\Bigr),\qquad \nr{\Pi t}{re^{-4\delta}}\le CM_\delta^2\epsilon_1\epsilon_2 .
+ \Pi\cR=\Pi\Bigl(\frac{\cR\,(\av\omega-\omega)}{\av\omega}\Bigr),\qquad \nr{\Pi\cR}{re^{-4\delta}}\le CM_\delta^2\varepsilon_1\varepsilon_2 .
 \end{equation}
 
-\emph{Inner equation.} Let $\nu$ solve $\nu^+-\lambda\nu=t-\Pi t$ with $\Pi\nu=0$. By \ref{N2},
-\[ \nr\nu{re^{-5\delta}}\le CM_\delta^2\epsilon_1 . \]
-Put $u_0=a\nu$. By \eqref{eq:fact},
-with $Q=h\,a\,a^+\Pi t$,
+\emph{Inner equation.} Let $U$ solve $U^+-\lambda U=\cR-\Pi\cR$ with $\Pi U=0$. By \ref{N2},
+\[ \nr U{re^{-5\delta}}\le CM_\delta^2\varepsilon_1 . \]
+Put $u_0=\chi_zU$. By \eqref{eq:fact}, with $Q=h\,\chi_z\chi_z^+\,\Pi\cR$,
 \begin{equation}\label{eq:exact}
- \cL u_0+F=\nu F_z-a^{-1}(Q-\lambda^{-1}Q^-),
+ \cL u_0+F=UF_z-\chi_z^{-1}(Q-\lambda^{-1}Q^-),
 \end{equation}
-so $\nr{\cL u_0+F}{re^{-5\delta}}\le CM_\delta^2\epsilon_1\epsilon_2$. 
+so $\nr{\cL u_0+F}{re^{-5\delta}}\le CM_\delta^2\varepsilon_1\varepsilon_2$.
 
 \emph{Symmetrization.} Finally put
 \[ u=\tfrac12(u_0+\sigma u_0) . \]
@@ -575,14 +576,14 @@ We have
 \[
  \cE(q+\Delta q,\chi+u)=(F+\cL u)+\bigl[\cE(q+\Delta q,\chi+u)-\cE(q+\Delta q,\chi)-\cL u\bigr].
 \]
-The first term is at most $C\delta^{-2\tau}\cdot\delta^{-3}\epsilon\cdot r^{-1}\delta^{-4}\epsilon$. For the second put $\hat q=q+\Delta q$ and let $m_u,d_u$ be formed from $u$ as $m,d$ from $\chi$ in \eqref{eq:md}, so that
-$\nr{m_u}{}\le|\kappa|\nr u{}$ and $\nr{d_u}{}\le\nr u{}$. By \eqref{eq:E} the bracket is a sum of rotated second-order Taylor remainders of products $g(m)s(d)$, where $g\in\{\hat q,\hat q'\}$ and $s\in\{\cos,\sin\}$ up to constant factors. Such a remainder equals
+We estimate both terms on radius $re^{-5\delta}$. The first term is at most $C\delta^{-2\tau}\cdot\delta^{-3}\varepsilon\cdot r^{-1}\delta^{-4}\varepsilon$. For the second put $\hat q=q+\Delta q$ and let $m_u,d_u$ be formed from $u$ as $m,d$ from $\chi$ in \eqref{eq:md}, so that
+$\nr{m_u}{re^{-5\delta}}\le\frac1{2|c_0|}\nr u{re^{-5\delta}}$ and $\nr{d_u}{re^{-5\delta}}\le\nr u{re^{-5\delta}}$. By \eqref{eq:E} the bracket is a sum of rotated second-order Taylor remainders of products $g_1(m)g_2(d)$, where $g_1\in\{\hat q,\hat q'\}$ and $g_2\in\{\cos,\sin\}$ up to constant factors. Such a remainder equals
 \begin{multline*}
- \bigl[g(m+m_u)-g(m)-g'(m)m_u\bigr]s(d+d_u)+g'(m)m_u\bigl[s(d+d_u)-s(d)\bigr]\\+g(m)\bigl[s(d+d_u)-s(d)-s'(d)d_u\bigr].
+ \bigl[g_1(m+m_u)-g_1(m)-g_1'(m)m_u\bigr]g_2(d+d_u)+g_1'(m)m_u\bigl[g_2(d+d_u)-g_2(d)\bigr]\\+g_1(m)\bigl[g_2(d+d_u)-g_2(d)-g_2'(d)d_u\bigr].
 \end{multline*}
 By Lemma~\ref{lem:control}, $\hat q$ is $(A,R)$-controlled at $m$ on radius $r e^{-2\delta}$ with $A=C\delta^{-2}$, $R=r\delta/54$, so $\hat q'$ is $(A/R,R/2)$-controlled. Applying \ref{N4} to each bracket and using $R\le1$, the remainder is at most
-\[ C\,\frac AR\Bigl(\frac{\nr u{}}R\Bigr)^2\le Cr^{-3}\delta^{-5}\bigl(\delta^{-3-2\tau}\epsilon\bigr)^2 .\]
-The condition $y\le R/2$ (here $R/4$) in \ref{N4} holds because $\nr u{}\le C\delta^{-3-2\tau}\epsilon$ is less than a small multiple of $r\delta$ by hypothesis. This
+\[ C\,\frac AR\Bigl(\frac{\nr u{re^{-5\delta}}}R\Bigr)^2\le Cr^{-3}\delta^{-5}\bigl(\delta^{-3-2\tau}\varepsilon\bigr)^2 .\]
+The condition $y\le R/2$ (here $R/4$) in \ref{N4} holds because $\nr u{re^{-5\delta}}\le C\delta^{-3-2\tau}\varepsilon$ is less than a small multiple of $r\delta$ by hypothesis. This
 gives \eqref{eq:quad} and completes the proof of Proposition~\ref{prop:newton}.\qed
 
 \section{Persistence of the hypotheses}\label{sec:persist}
@@ -592,29 +593,29 @@ $\chi$ and changes at every step. We have to show that the hypotheses are preser
 of $\zeta$ (Lemma~\ref{lem:stab}). The rest is a standard induction.
 
 \begin{definition}\label{def:St}
-Fix $K\geq 0$ and $h_0,\omega_0\ne0$. The pair $(q,\chi)$ satisfies $\mathbf H(r,t)$ if the two sums in \eqref{eq:small} and
+Fix $K\geq 0$ and $h_0,\omega_0\ne0$. The pair $(q,\chi)$ satisfies $\mathbf H(r,\beta)$ if the two sums in \eqref{eq:small} and
 \[
  \nr{v'-1}r,\quad\nr\chi r,\quad\nr{\chi_z-1}r,\quad\nr{q\circ v}r-K,\quad\nr{h-h_0}r,\quad\nr{\omega-\omega_0}r
 \]
-are all at most $t$.
+are all at most $\beta$.
 \end{definition}
 
-All these quantities are nondecreasing in $r$. If $t\le t_*:=\min\{\frac1{400},\frac{|h_0|}4,\frac{|\omega_0|}4\}$, then $\mathbf H(r,t)$ implies $\mathbf G(r,\delta)$ with $K+1$ in place of $K$. Note that $\nr\chi r\le t$ forces $r$ to be small, $2r\le t$; in the application $t$ is a large multiple of $r$. In this section we write $r_{(i)}=r e^{-i\delta}$. As $8\delta\le1$, these radii exceed $r/3$ for $i\le8$.
+All these quantities are nondecreasing in $r$. If $\beta\le \beta_*:=\min\{\frac1{400},\frac{|h_0|}4,\frac{|\omega_0|}4\}$, then $\mathbf H(r,\beta)$ implies $\mathbf G(r,\delta)$ with $K+1$ in place of $K$. Note that $\nr\chi r\le \beta$ forces $r$ to be small, $2r\le \beta$; in the application $\beta$ is a large multiple of $r$. In this section we write $r_{(i)}=r e^{-i\delta}$. As $8\delta\le1$, these radii exceed $r/3$ for $i\le8$.
 
 \begin{lemma}[Stability of the adapted coordinate]\label{lem:stab}
-Let $\mathbf H(r,t)$ hold with $t\le t_*$ and let $\chi'=\chi+u$, where $u=O_3$ is odd and symmetric with $\nr u{re^{-5\delta}}\le\beta$, and let $r\le1$, $8\delta\le1$. There is $C$ such that if
-$Cr^{-2}\delta^{-10}\beta\le1$, then $\nr{\zeta_{\chi'}-\zeta_\chi}{re^{-7\delta}}\le C\delta^{-4}\beta$.
+Let $\mathbf H(r,\beta)$ hold with $\beta\le \beta_*$ and let $\hat\chi=\chi+u$, where $u=O_3$ is odd and symmetric with $\nr u{re^{-5\delta}}\le b$, and let $r\le1$, $8\delta\le1$. There is $C$ such that if
+$Cr^{-2}\delta^{-10}b\le1$, then $\nr{\zeta_{\hat\chi}-\zeta_\chi}{re^{-7\delta}}\le C\delta^{-4}b$.
 \end{lemma}
 \begin{proof}
-Let $\zeta=\zeta_\chi$, $\eta=\zeta_{\chi'}-\zeta$, $V=v_{\chi'}$, and let $m_u,v_u$ be formed from $u$ as $m,v$ from $\chi$; they are linear in $u$ and bounded by $|\kappa|\beta$. By definition
+Let $\zeta=\zeta_\chi$, $\eta=\zeta_{\hat\chi}-\zeta$, $V=v_{\hat\chi}$, and let $m_u,v_u$ be formed from $u$ as $m,v$ from $\chi$; they are linear in $u$ and bounded by $\frac1{2|c_0|}b$ on radius $r_{(5)}$. By definition
 \[ V(\zeta+\eta)=m+m_u,\qquad V(\zeta)=m+v_u(\zeta) . \]
 Hence
 \begin{equation}\label{eq:fix}
  \eta=\frac{1}{V'(\zeta)}\bigl(\alpha-\mathcal Q(\eta)\bigr),\qquad \alpha=m_u-v_u(\zeta),\quad \mathcal Q(\eta)=V(\zeta+\eta)-V(\zeta)-V'(\zeta)\eta .
 \end{equation}
 \emph{Bounds for $V$.} We have $V=v+v_u$, so by \ref{N1}
-\[ \nr{V'-1}{r_{(6)}}\le t+Cr^{-1}\delta^{-1}\beta\le\tfrac12,\qquad \nr{1/V'}{r_{(6)}}\le2,\qquad \nr{1/V'(\zeta)}{r_{(7)}}\le8\delta^{-2}, \]
-the last by Lemma~\ref{lem:control}(a), which also gives $\nr\alpha{r_{(7)}}\le C\delta^{-2}\beta$. As $\nr V{r_{(5)}}\le3$, applying \ref{N1} $k$ times with $\delta/k$ yields $\nr{V^{(k)}}{r_{(6)}}\le3\,k!\,(27/r\delta)^k$. So $V$ is
+\[ \nr{V'-1}{r_{(6)}}\le \beta+Cr^{-1}\delta^{-1}b\le\tfrac12,\qquad \nr{1/V'}{r_{(6)}}\le2,\qquad \nr{1/V'(\zeta)}{r_{(7)}}\le8\delta^{-2}, \]
+the last by Lemma~\ref{lem:control}(a), which also gives $\nr\alpha{r_{(7)}}\le C\delta^{-2}b$. As $\nr V{r_{(5)}}\le3$, applying \ref{N1} $k$ times with $\delta/k$ yields $\nr{V^{(k)}}{r_{(6)}}\le3\,k!\,(27/r\delta)^k$. So $V$ is
 $(12\delta^{-2},r\delta/27)$-controlled at $\zeta$ on radius $r_{(7)}$. By \ref{N4}, if $\eta_*=O_1$ and $\nr{\eta_*}{r_{(7)}}\le y\le r\delta/54$, then
 \begin{equation}\label{eq:Qbd}
  \nr{\mathcal Q(\eta_*)}{r_{(7)}}\le C\delta^{-2}(y/r\delta)^2 .
@@ -622,52 +623,54 @@ $(12\delta^{-2},r\delta/27)$-controlled at $\zeta$ on radius $r_{(7)}$. By \ref{
 
 \emph{Induction on the degree.} The bound \eqref{eq:Qbd} cannot be applied to $\eta$ itself, whose norm is not known to be small. Let $\eta_{\le n}$ be the sum of the terms of $\eta$ of degree at most $n$. As $\mathcal Q$ has no terms of order less than two in $\eta$ and $\eta=O_1$, the terms of degree at most $n$ in $\mathcal Q(\eta)$
 coincide with those of $\mathcal Q(\eta_{\le n-1})$. Truncation does not increase the norm. So \eqref{eq:fix} gives, if $\nr{\eta_{\le n-1}}{r_{(7)}}\le y$,
-\[ \nr{\eta_{\le n}}{r_{(7)}}\le8\delta^{-2}\bigl(C\delta^{-2}\beta+C\delta^{-2}(y/r\delta)^2\bigr). \]
-Take $y=C'\delta^{-4}\beta$ with $C'$ twice the constant obtained from the first term. The second term is at most $y/2$ if $Cr^{-2}\delta^{-6}y\le1$, that is, if $Cr^{-2}\delta^{-10}\beta\le1$, and then also $y\le r\delta/54$. By induction all $\eta_{\le n}$, and hence $\eta$, are bounded by $y$.
+\[ \nr{\eta_{\le n}}{r_{(7)}}\le8\delta^{-2}\bigl(C\delta^{-2}b+C\delta^{-2}(y/r\delta)^2\bigr). \]
+Take $y=C_1\delta^{-4}b$ with $C_1$ twice the constant obtained from the first term. The second term is at most $y/2$ if $Cr^{-2}\delta^{-6}y\le1$, that is, if $Cr^{-2}\delta^{-10}b\le1$, and then also $y\le r\delta/54$. By induction all $\eta_{\le n}$, and hence $\eta$, are bounded by $y$.
 \end{proof}
 
 \begin{proposition}\label{prop:next}
-There is $C$ such that if $(q,\chi)$ satisfies $\mathbf H(r,t)$ with $t\le t_*$, $r\le1$, $8\delta\le1$, $\nr{\cE(q,\chi)}r\le\epsilon$, $\cE(q,\chi)=O_{n_0}$ with $n_0\geq2$, and
-$Cr^{-3}\delta^{-13-4\tau}\epsilon\le1$, then the corrections of Proposition~\ref{prop:newton} satisfy: $(q+\Delta q,\chi+u)$ has property $\mathbf H\bigl(r e^{-8\delta},\,t+Cr^{-3}\delta^{-13-4\tau}\epsilon\bigr)$,
-the new error is $O_{n_0}$, and its norm on $r e^{-8\delta}$ is at most $Cr^{-3}\delta^{-13-4\tau}\epsilon^2$.
+There is $C$ such that if $(q,\chi)$ satisfies $\mathbf H(r,\beta)$ with $\beta\le \beta_*$, $r\le1$, $8\delta\le1$, $\nr{\cE(q,\chi)}r\le\varepsilon$, $\cE(q,\chi)=O_{n_0}$ with $n_0\geq2$, and
+$Cr^{-3}\delta^{-13-4\tau}\varepsilon\le1$, then the corrections of Proposition~\ref{prop:newton} satisfy: $(q+\Delta q,\chi+u)$ has property $\mathbf H\bigl(r e^{-8\delta},\,\beta+Cr^{-3}\delta^{-13-4\tau}\varepsilon\bigr)$,
+the new error is $O_{n_0}$, and its norm on $r e^{-8\delta}$ is at most $Cr^{-3}\delta^{-13-4\tau}\varepsilon^2$.
 \end{proposition}
 \begin{proof}
-Put $\hat q=q+\Delta q$, $\chi'=\chi+u$, and let $\beta=C\delta^{-3-2\tau}\epsilon$ be the bound for $\nr u{r_{(5)}}$ from \eqref{eq:corr}. Since
+Put $\hat q=q+\Delta q$, $\hat\chi=\chi+u$, and let $b=C\delta^{-3-2\tau}\varepsilon$ be the bound for $\nr u{r_{(5)}}$ from \eqref{eq:corr}. Since
 \begin{equation}\label{eq:budget}
- r^{-3}\delta^{-10}(\beta+\delta^{-3}\epsilon)\le Cr^{-3}\delta^{-13-4\tau}\epsilon ,
+ r^{-3}\delta^{-10}(b+\delta^{-3}\varepsilon)\le Cr^{-3}\delta^{-13-4\tau}\varepsilon ,
 \end{equation}
 the hypothesis, with $C$ large, allows us to assume that the left side of \eqref{eq:budget} is as small as we need; in particular Lemma~\ref{lem:stab} applies. We bound the increment of each quantity in Definition~\ref{def:St} on radius $r_{(8)}$ by a constant times this left side. Let $m_u,d_u,v_u$ be formed from $u$ as before.
 
-\emph{$\chi$, $\chi_z$, $v'$.} By \ref{N1} the increments are at most $\beta$, $Cr^{-1}\delta^{-1}\beta$ and $Cr^{-1}\delta^{-1}\beta$.
+\emph{$\chi$, $\chi_z$, $v'$.} By \ref{N1} the increments are at most $b$, $Cr^{-1}\delta^{-1}b$ and $Cr^{-1}\delta^{-1}b$.
 
 \emph{The sums \eqref{eq:small}.} Since $(N+1)^3e^{-\delta N}\le C\delta^{-3}$, for every $G$ with $G(0,0)=0$
-\[ \sum|G_{jk}|(j+k+1)^3(r' e^{-\delta})^{j+k}\le C\delta^{-3}\nr Gr' ,\]
-and the exponent $j+k-1$ costs another factor $Cr^{-1}$. By \ref{N4}, $\nr{\cos(d+d_u)-\cos d}{r_{(5)}}\le6\beta$, so the second sum changes by at most $C\delta^{-3}\beta$. By Lemma~\ref{lem:stab} the first changes by at most $Cr^{-1}\delta^{-3}\cdot\delta^{-4}\beta$.
+\[ \sum|G_{jk}|(j+k+1)^3r_{(8)}^{j+k}\le C\delta^{-3}\nr G{r_{(7)}} ,\]
+and the exponent $j+k-1$ costs another factor $Cr^{-1}$. By \ref{N4}, $\nr{\cos(d+d_u)-\cos d}{r_{(5)}}\le6b$, so the second sum changes by at most $C\delta^{-3}b$. By Lemma~\ref{lem:stab} the first changes by at most $Cr^{-1}\delta^{-3}\cdot\delta^{-4}b$.
 
-\emph{$q\circ v$.} With $V=v+v_u$ we have $\hat q\circ V-q\circ v=\Delta q\circ v+(\hat q\circ V-\hat q\circ v)$. The first term is at most $9r\epsilon$. As $\nr{\hat q\circ v}r\le K+1+9$, by Lemma~\ref{lem:control}(b) $\hat q$ is $(K+10,r\delta/54)$-controlled at $v$ on radius $r_{(1)}$, and \ref{N4} with $n=1$ bounds the second by $Cr^{-1}\delta^{-1}\beta$.
+\emph{$q\circ v$.} With $V=v+v_u$ we have $\hat q\circ V-q\circ v=\Delta q\circ v+(\hat q\circ V-\hat q\circ v)$. The first term is at most $9r\varepsilon$. As $\nr{\hat q\circ v}r\le K+1+9$, by Lemma~\ref{lem:control}(b) $\hat q$ is $(K+10,r\delta/54)$-controlled at $v$ on radius $r_{(1)}$, and \ref{N4} with $n=1$ bounds the second by $Cr^{-1}\delta^{-1}b$.
 
-\emph{$h$.} The change of $q$ contributes at most $Cr^{-1}\delta^{-4}\epsilon$, as in Section~\ref{sec:newton}. For the change of $\chi$ recall that $\hat q$ is $(A,R)$-controlled at $m$ on radius $r_{(2)}$ with $A=C\delta^{-2}$, $R=r\delta/54$; so $\hat q''$ is $(2A/R^2,R/4)$-controlled. By \ref{N4}
-\[ \nr{\hat q''(m+m_u)-\hat q''(m)}{r_{(5)}}\le C\,\frac{A}{R^2}\cdot\frac\beta R\le Cr^{-3}\delta^{-5}\beta . \]
+\emph{$h$.} The change of $q$ contributes at most $Cr^{-1}\delta^{-4}\varepsilon$, as in Section~\ref{sec:newton}. For the change of $\chi$ recall that $\hat q$ is $(A,R)$-controlled at $m$ on radius $r_{(2)}$ with $A=C\delta^{-2}$, $R=r\delta/54$; so $\hat q''$ is $(2A/R^2,R/4)$-controlled. By \ref{N4}
+\[ \nr{\hat q''(m+m_u)-\hat q''(m)}{r_{(5)}}\le C\,\frac{A}{R^2}\cdot\frac bR\le Cr^{-3}\delta^{-5}b . \]
 The changes of $\hat q(m)$ and of $\cos d$ contribute less.
 
-\emph{$\omega$.} This is $h$ times a quadratic polynomial in the rotated first derivatives of $\chi$. All factors are bounded by $C$, so the increment is at most $C(r^{-1}\delta^{-1}\beta+r^{-1}\delta^{-4}\epsilon+r^{-3}\delta^{-5}\beta)$.
+\emph{$\omega$.} This is $h$ times a quadratic polynomial in the rotated first derivatives of $\chi$. All factors are bounded by $C$, so the increment is at most $C(r^{-1}\delta^{-1}b+r^{-1}\delta^{-4}\varepsilon+r^{-3}\delta^{-5}b)$.
 
-This proves the statement about $\mathbf H$, by \eqref{eq:budget}. The new error is bounded by \eqref{eq:quad}. It is $O_{n_0}$ because $\cE(\hat q,\chi')-\cE(q,\chi)$ involves only $u=O_{n_0}$ and $\Delta q'=O_{n_0}$.
+This proves the statement about $\mathbf H$, by \eqref{eq:budget}. The new error is bounded by \eqref{eq:quad}. It is $O_{n_0}$ because $\cE(\hat q,\hat\chi)-\cE(q,\chi)$ involves only $u=O_{n_0}$ and $\Delta q'=O_{n_0}$.
 \end{proof}
 
+We now iterate this step. The $n$-th approximation is denoted by $(q_{[n]},\chi_{[n]})$, to distinguish it from the Taylor coefficients $q_n$ and $\chi_{jk}$. We write $v_{[n]}$ for the series $v$ formed from $\chi_{[n]}$.
+
 \begin{proposition}\label{prop:all}
-There is $C$ with the following property. Let $(q_0,\chi_0)$ satisfy $\mathbf H(r_0,t_0)$, $r_0\le1$, $\cE(q_0,\chi_0)=O_{n_0}$ with $n_0\geq2$, $\nr{\cE(q_0,\chi_0)}{r_0}\le\epsilon_0$, and let
-$Y:=Cr_0^{-3}\epsilon_0\le\frac12$, $t_0+2Y\le t_*$. Then there are $(q_n,\chi_n)$, $n\ge0$, and radii $r_n\in[\frac{r_0}2,r_0]$ such that $(q_n,\chi_n)$ satisfies $\mathbf H(r_n,t_0+2Y)$ and
+There is $C$ with the following property. Let $(q_{[0]},\chi_{[0]})$ satisfy $\mathbf H(r_0,\beta_0)$, $r_0\le1$, $\cE(q_{[0]},\chi_{[0]})=O_{n_0}$ with $n_0\geq2$, $\nr{\cE(q_{[0]},\chi_{[0]})}{r_0}\le\varepsilon_0$, and let
+$Y:=Cr_0^{-3}\varepsilon_0\le\frac12$, $\beta_0+2Y\le \beta_*$. Then there are $(q_{[n]},\chi_{[n]})$, $n\ge0$, and radii $r_n\in[\frac{r_0}2,r_0]$ such that $(q_{[n]},\chi_{[n]})$ satisfies $\mathbf H(r_n,\beta_0+2Y)$ and
 \[
- \nr{\cE(q_n,\chi_n)}{r_n}\le Y^{2^n},\quad \nr{\chi_{n+1}-\chi_n}{r_0/2}\le Y^{2^n},\quad \nr{(q_{n+1}-q_n)\circ v_n}{r_n}\le9\,Y^{2^n},
+ \nr{\cE(q_{[n]},\chi_{[n]})}{r_n}\le Y^{2^n},\quad \nr{\chi_{[n+1]}-\chi_{[n]}}{r_0/2}\le Y^{2^n},\quad \nr{(q_{[n+1]}-q_{[n]})\circ v_{[n]}}{r_n}\le9\,Y^{2^n},
 \]
-and $q_{n+1}-q_n=O_{n_0+1}$.
+and $q_{[n+1]}-q_{[n]}=O_{n_0+1}$.
 \end{proposition}
 \begin{proof}
-Take $\delta_n=2^{-n}/24$ and $r_{n+1}=r_ne^{-8\delta_n}$. As $\sum8\delta_n=\frac23<\log2$, all radii exceed $r_0/2$. With $\alpha=2^{13+4\tau}$ and $D_0=C'r_0^{-3}\ge1$ the constant of the $n$-th step in
-Proposition~\ref{prop:next} is at most $D_0\alpha^n$. Define $\epsilon_{n+1}=D_0\alpha^n\epsilon_n^2$. By induction
-\[ D_0\alpha^{n+1}\epsilon_n\le Y^{2^n},\qquad Y=D_0\alpha\epsilon_0 . \]
- In particular $\epsilon_n\le Y^{2^n}$, and the bounds for the corrections follow from \eqref{eq:corr}. The loss in $t$ at step $n$ is at most $D_0\alpha^n\epsilon_n\le Y^{2^n}$, and
+Take $\delta_n=2^{-n}/24$ and $r_{n+1}=r_ne^{-8\delta_n}$. As $\sum8\delta_n=\frac23<\log2$, all radii exceed $r_0/2$. With $\alpha=2^{13+4\tau}$ and $D_0=C_1r_0^{-3}\ge1$ the constant of the $n$-th step in
+Proposition~\ref{prop:next} is at most $D_0\alpha^n$. Define $\varepsilon_{n+1}=D_0\alpha^n\varepsilon_n^2$. By induction
+\[ D_0\alpha^{n+1}\varepsilon_n\le Y^{2^n},\qquad Y=D_0\alpha\varepsilon_0 . \]
+ In particular $\varepsilon_n\le Y^{2^n}$, and the bounds for the corrections follow from \eqref{eq:corr}. The loss in $\beta$ at step $n$ is at most $D_0\alpha^n\varepsilon_n\le Y^{2^n}$, and
 $\sum_nY^{2^n}\le2Y$. Hence the hypotheses of Proposition~\ref{prop:next} hold at every step with the same constants.
 \end{proof}
 
@@ -677,76 +680,76 @@ It remains to find a good initial approximation, to pass to the limit, and to pr
 leading terms of $\cE$. As in \cite{Tre17}, they determine the coefficients of the table and of the conjugacy one after another.
 
 \subsection{Leading terms}
-In this subsection $\chi$ is not assumed to be symmetric or odd. Put $\Lambda=\frac{\kappa^2}2q_2$, where $q_i$ are the coefficients of $q$ and $q_0=1$, and
+In this subsection $\chi$ is not assumed to be symmetric or odd. Put $\Lambda=\frac{q_2}{8c_0^2}$, where $q_i$ are the coefficients of $q$ and $q_0=1$, and
 \begin{equation}\label{eq:mult}
- \mathsf m(s)=2(\Lambda-\tfrac14)+(\Lambda+\tfrac14)(\lambda^s+\lambda^{-s}).
+ \Theta(s)=2(\Lambda-\tfrac14)+(\Lambda+\tfrac14)(\lambda^s+\lambda^{-s}).
 \end{equation}
 \begin{lemma}\label{lem:lead}
 Let $n\ge1$, $\chi=O_1$, $\chi+u=z+w+O_2$, $u=O_n$ and $\Delta q=O_{n+1}$. For $j+k=n$ the coefficient of $z^jw^k$ in $\cE(q+\Delta q,\chi+u)-\cE(q,\chi)$ is
 \begin{equation}\label{eq:lead}
- \mathsf m(j-k)\,u_{jk}+\frac\kappa2\bigl(\mu^{j-k}+\mu^{k-j}\bigr)(n+1)\,\Delta q_{n+1}\,2^{-n}\binom nj ,
+ \Theta(j-k)\,u_{jk}+\frac1{4c_0}\bigl(\mu^{j-k}+\mu^{k-j}\bigr)(n+1)\,\Delta q_{n+1}\,2^{-n}\binom nj ,
 \end{equation}
 and all coefficients of lower degree vanish.
 \end{lemma}
 \begin{proof}
-By \eqref{eq:L} the first term comes from the values of $h$ and $B$ at $0$, namely $\Lambda+\frac14$ and $2(\Lambda-\frac14)$. The second comes from $\frac\kappa2\Delta q'(m)$ and $m=\frac{z+w}2+O_2$.
+By \eqref{eq:L} the first term comes from the values of $h$ and $B$ at $0$, namely $\Lambda+\frac14$ and $2(\Lambda-\frac14)$. The second comes from $\frac1{4c_0}\Delta q'(m)$ and $m=\frac{z+w}2+O_2$.
 \end{proof}
-Taking $n=1$ and $\chi=0$, we see that $\cE(q,\chi)=O_2$ for $\chi=z+w+O_2$ if and only if $\mathsf m(1)=0$. This determines $q_2$: in the original variable, $f_2=\frac12\tan^2(\theta/2)$. Then $\Lambda+\frac14\ne0$, since otherwise $\mathsf m(1)=-1$; and
+Taking $n=1$ and $\chi=0$, we see that $\cE(q,\chi)=O_2$ for $\chi=z+w+O_2$ if and only if $\Theta(1)=0$. This determines $q_2$: in the original variable, $f_2=\frac12\tan^2(\theta/2)$. Then $\Lambda+\frac14\ne0$, since otherwise $\Theta(1)=-1$; and
 \begin{equation}\label{eq:nonres}
- \mathsf m(s)=(\Lambda+\tfrac14)(\lambda^s+\lambda^{-s}-\lambda-\lambda^{-1})=(\Lambda+\tfrac14)\lambda^{-s}(\lambda^{s}-\lambda)(\lambda^{s}-\lambda^{-1})\ne0\quad\text{for }s\ne\pm1 .
+ \Theta(s)=(\Lambda+\tfrac14)(\lambda^s+\lambda^{-s}-\lambda-\lambda^{-1})=(\Lambda+\tfrac14)\lambda^{-s}(\lambda^{s}-\lambda)(\lambda^{s}-\lambda^{-1})\ne0\quad\text{for }s\ne\pm1 .
 \end{equation}
 
 \subsection{The starting point}
-Choose $q_2$ as above and start with $1+q_2x^2$ and $z+w$. The error is $O_3$, by the choice of $q_2$ and by parity. Add $q_4x^4$ and $\chi_{30}(z^3+w^3)$. In degree $3$, \eqref{eq:lead} for $(j,k)=(2,1)$ has $\mathsf m(1)=0$ and a nonzero factor at $q_4$, so
-$q_4$ can be chosen to remove this coefficient; that of $zw^2$ disappears by symmetry. As $\mathsf m(\pm3)\ne0$, $\chi_{30}$ removes the remaining two. By parity we obtain polynomials $q_{(0)}$, $\chi_{(0)}$ with
+Choose $q_2$ as above and start with $1+q_2x^2$ and $z+w$. The error is $O_3$, by the choice of $q_2$ and by parity. Add $q_4x^4$ and $\chi_{30}(z^3+w^3)$. In degree $3$, \eqref{eq:lead} for $(j,k)=(2,1)$ has $\Theta(1)=0$ and a nonzero factor at $q_4$, so
+$q_4$ can be chosen to remove this coefficient; that of $zw^2$ disappears by symmetry. As $\Theta(\pm3)\ne0$, $\chi_{30}$ removes the remaining two. By parity we obtain polynomials $q_{[0]}$, $\chi_{[0]}$ with
 \[
- \cE(q_{(0)},\chi_{(0)})=O_5 .
+ \cE(q_{[0]},\chi_{[0]})=O_5 .
 \]
 Let $K=1$, and let $h_0=\Lambda+\frac14\neq0$ and $\omega_0=h_0(\lambda^{-1}-\lambda)\ne0$ be the values of $h$ and $\omega$ at $0$. Each quantity in Definition~\ref{def:St} is, on radius $r$, the norm of a fixed convergent series without constant term, or, for \eqref{eq:small} and for
 $\nr{q\circ v}{r}-1$, is bounded by such a norm. Here $\zeta$ converges because $v$ is a convergent series with $v'(0)=1$. Hence there are $L,r_*>0$ such that for $0<r\le r_*$
 \[
- (q_{(0)},\chi_{(0)})\ \text{satisfies}\ \mathbf H(r,Lr)\quad\text{and}\quad \nr{\cE(q_{(0)},\chi_{(0)})}r\le Lr^5 .
+ (q_{[0]},\chi_{[0]})\ \text{satisfies}\ \mathbf H(r,Lr)\quad\text{and}\quad \nr{\cE(q_{[0]},\chi_{[0]})}r\le Lr^5 .
 \]
 The constant $C$ of Proposition~\ref{prop:all} does not depend on $r$, and $Cr^{-3}\cdot Lr^5\to0$, $Lr\to0$ as $r\to0$. So the proposition applies with $r_0=r$ small enough.
 
 \subsection{The limit}
-By Proposition~\ref{prop:all} the $\chi_n$ converge in $\nr\cdot{r_0/2}$. The corrections of $q$ are bounded only in the coordinates $v_n$, which change with $n$.
+By Proposition~\ref{prop:all} the $\chi_{[n]}$ converge in $\nr\cdot{r_0/2}$. The corrections of $q$ are bounded only in the coordinates $v_{[n]}$, which change with $n$.
 
 \begin{lemma}\label{lem:unsub}
 Let $v=x+O(x^2)$ and $\nr{v'-1}r\le\frac12$. Then $\nr g{r/2}\le\nr{g\circ v}r$ for every one-variable series $g$.
 \end{lemma}
 \begin{proof}
-Let $\xi$ be the inverse series of $v$, and $W=v-x$. Then $\nr Wr\le r\nr{v'-1}r\le r/2$ and $\xi=x-W(\xi)$. As $W=O(x^2)$, the terms of degree at most $n$ of $W(\xi)$ depend only on terms of $\xi$ of degree less than $n$. By induction, the truncations of $\xi$ satisfy $\nr\xi{r/2}\le\frac r2+\nr Wr\le r$. Hence
-$\nr g{r/2}=\nr{(g\circ v)\circ\xi}{r/2}\le\nr{g\circ v}r$.
+Let $v^{-1}$ be the inverse series of $v$, and $W=v-x$. Then $\nr Wr\le r\nr{v'-1}r\le r/2$ and $v^{-1}=x-W(v^{-1})$. As $W=O(x^2)$, the terms of degree at most $n$ of $W(v^{-1})$ depend only on terms of $v^{-1}$ of degree less than $n$. By induction, the truncations of $v^{-1}$ satisfy $\nr{v^{-1}}{r/2}\le\frac r2+\nr Wr\le r$. Hence
+$\nr g{r/2}=\nr{(g\circ v)\circ v^{-1}}{r/2}\le\nr{g\circ v}r$.
 \end{proof}
-We apply this on radius $r_0/2$ to $q_{n+1}-q_n$ and to $q_n$. So the $q_n$ converge in $\nr\cdot{r_0/4}$ and the limit $q$ has finite norm. Each coefficient of $\cE(q,\chi)$ is a polynomial in finitely many coefficients of $q$ and $\chi$, and those of $\cE(q_n,\chi_n)$ tend to $0$. So the limits satisfy
-$\cE(q,\chi)=0$. Symmetry, parity and normalization pass to the limit. With $f(x)=q(\kappa x)$ this gives a solution as in (ii) with $f$ convergent.
+We apply this on radius $r_0/2$ to $q_{[n+1]}-q_{[n]}$ and to $q_{[n]}$. So the $q_{[n]}$ converge in $\nr\cdot{r_0/4}$ and the limit $q$ has finite norm. Each coefficient of $\cE(q,\chi)$ is a polynomial in finitely many coefficients of $q$ and $\chi$, and those of $\cE(q_{[n]},\chi_{[n]})$ tend to $0$. So the limits satisfy
+$\cE(q,\chi)=0$. Symmetry, parity and normalization pass to the limit. With $f(x)=q(x/(2c_0))$ this gives a solution as in (ii) with $f$ convergent.
 
 \subsection{Uniqueness and reality}
-Let $(q,\chi)$ be the solution constructed and $(q',\chi')$ any formal solution, in the variables of \eqref{eq:E}. We show by induction on $n\ge1$ that, after replacing $\chi'$ by another $\chi'$ solving the equation with the same $q'$,
+Let $(q,\chi)$ be the solution constructed and $(\tilde q,\tilde\chi)$ any formal solution, in the variables of \eqref{eq:E}. We show by induction on $n\ge1$ that, after replacing $\tilde\chi$ by another series that solves the equation with the same $\tilde q$,
 \[
- \chi'-\chi=O_n,\qquad q'-q=O_{n+1}.
+ \tilde\chi-\chi=O_n,\qquad \tilde q-q=O_{n+1}.
 \]
-For $n=1$ this holds since $q,q'$ are even with $q(0)=q'(0)=1$. Assume it for $n$, and put $u=\chi'-\chi$. Since $\cE(q',\chi')=\cE(q,\chi)=0$, \eqref{eq:lead} vanishes for $j+k=n$. If $n=2l+1$, take $(j,k)=(l+1,l)$. Then $\mathsf m(1)=0$ and $\kappa(\mu+\mu^{-1})=1$, so $q'_{n+1}=q_{n+1}$; for even $n$ this is
-trivial by parity. Now \eqref{eq:lead} and \eqref{eq:nonres} give $u_{jk}=0$ for $j+k=n$, $j-k\ne\pm1$. For $n$ even, or $n=1$ (by the normalization), nothing remains. For $n=2l+1\ge3$ the change of variables
+For $n=1$ this holds since $q,\tilde q$ are even with $q(0)=\tilde q(0)=1$. Assume it for $n$, and put $u=\tilde\chi-\chi$. Since $\cE(\tilde q,\tilde\chi)=\cE(q,\chi)=0$, \eqref{eq:lead} vanishes for $j+k=n$. If $n=2\ell+1$, take $(j,k)=(\ell+1,\ell)$. Then $\Theta(1)=0$ and $\mu+\mu^{-1}=2c_0\ne0$, so $\tilde q_{n+1}=q_{n+1}$; for even $n$ this is
+trivial by parity. Now \eqref{eq:lead} and \eqref{eq:nonres} give $u_{jk}=0$ for $j+k=n$, $j-k\ne\pm1$. For $n$ even, or $n=1$ (by the normalization), nothing remains. For $n=2\ell+1\ge3$ the change of variables
 \[
- z\mapsto z-u_{l+1,l}\,z^{l+1}w^l,\qquad w\mapsto w-u_{l,l+1}\,z^lw^{l+1}
+ z\mapsto z-u_{\ell+1,\ell}\,z^{\ell+1}w^\ell,\qquad w\mapsto w-u_{\ell,\ell+1}\,z^\ell w^{\ell+1}
 \]
-commutes with all $\Rot_\nu$, so it maps solutions to solutions with the same $q'$. It changes $\chi'=z+w+O_2$ by $-u_{l+1,l}z^{l+1}w^l-u_{l,l+1}z^lw^{l+1}+O_{n+1}$, which removes the remaining terms. This completes the induction, and $q'=q$. This proves (iii).
+commutes with all $\Rot_\nu$, so it maps solutions to solutions with the same $\tilde q$. It changes $\tilde\chi=z+w+O_2$ by $-u_{\ell+1,\ell}z^{\ell+1}w^\ell-u_{\ell,\ell+1}z^\ell w^{\ell+1}+O_{n+1}$, which removes the remaining terms. This completes the induction, and $\tilde q=q$. This proves (iii).
 
 Finally let $\bar f,\bar\chi$ have complex conjugate coefficients. They solve the equation with $\bar\lambda=\lambda^{-1}$ in place of $\lambda$. Since $S(a,b)=S(b,a)$, replacing $\lambda$ by $\lambda^{-1}$ does not change \eqref{eq:main}. So $(\bar f,\bar\chi)$ is a formal solution
 and $\bar f=f$ by (iii). This completes the proof of Theorem~\ref{thm:main}.\qed
 
 \subsection{The first coefficients}
 \begin{lemma}\label{lem:f4}
-With $\mathsf T=\tan^2(\theta/2)$ the series $f$ of Theorem~\ref{thm:main} satisfies
+The series $f$ of Theorem~\ref{thm:main} satisfies
 \begin{equation}\label{eq:f4}
- f_2=\frac{\mathsf T}2,\qquad f_4=\frac{\mathsf T^2}{24}.
+ f_2=\tfrac12\tan^2(\theta/2),\qquad f_4=\tfrac1{24}\tan^4(\theta/2).
 \end{equation}
 \end{lemma}
 \begin{proof}
 The first formula was found above. By \eqref{eq:avid}, whose proof uses only the chain rule, $\av{S(\chi,\chi^+)}$ is constant. Let $\chi=\chi_1+\chi_3+\cdots$ be the decomposition into homogeneous parts, $\chi_1=z+w$. The terms of degree four in $\av S$ that contain $\chi_3$ are the average of the derivative of the quadratic part of
-$S$ in the direction $\chi_3$. After summation by parts this is $\av{\chi_3\,\cE_1}$, where $\cE_1$ is the linear part of $\cE$ at $\chi_1$, and $\cE_1=\mathsf m(1)(z+w)=0$. So $\chi$ may be replaced by $z+w$. With $c_0=\cos\frac\theta2$, $s_0=\sin\frac\theta2$ we have, in the variables shifted by $\mu$, $\frac{a+b}2=c_0(z+w)$, $\frac{a-b}2=-is_0(z-w)$, and
+$S$ in the direction $\chi_3$. After summation by parts this is $\av{\chi_3\,\cE_1}$, where $\cE_1$ is the linear part of $\cE$ at $\chi_1$, and $\cE_1=\Theta(1)(z+w)=0$. So $\chi$ may be replaced by $z+w$. With $c_0=\cos\frac\theta2$, $s_0=\sin\frac\theta2$ we have, in the variables shifted by $\mu$, $\frac{a+b}2=c_0(z+w)$, $\frac{a-b}2=-is_0(z-w)$, and
 \[
  S=\bigl(1+f_2c_0^2(z+w)^2+f_4c_0^4(z+w)^4+\cdots\bigr)\bigl(1+\tfrac{s_0^2}2(z-w)^2+\tfrac{s_0^4}{24}(z-w)^4+\cdots\bigr).
 \]
@@ -756,7 +759,7 @@ The coefficient of $(zw)^2$ is $6c_0^4f_4-c_0^2s_0^2f_2+\frac14s_0^4$. It vanish
 \section{The billiard: proof of Theorem \ref{thm:billiard}}\label{sec:billiard}
 
 \subsection{The domain}
-Let $f$ be the series of Theorem~\ref{thm:main}, and let $r>0$ be smaller than its radius of convergence. The radius of curvature of the boundary is $f+f''$, and at $\psi=0$ it equals $1+2f_2=1+\mathsf T>0$. Decrease $r$ so that $f+f''>0$ on $|\psi|\le r$ and $\frac12\int_{0}^{r}(f+f'')\sin\psi\,d\psi<\frac14$.
+Let $f$ be the series of Theorem~\ref{thm:main}, and let $r>0$ be smaller than its radius of convergence. The radius of curvature of the boundary is $f+f''$, and at $\psi=0$ it equals $1+2f_2=1+\tan^2(\theta/2)>0$. Decrease $r$ so that $f+f''>0$ on $|\psi|\le r$ and $\frac12\int_{0}^{r}(f+f'')\sin\psi\,d\psi<\frac14$.
 Choose a positive, even, $\pi$-periodic $C^\infty$ function $P$ equal to $f+f''$ on $|\psi|\le r$ and such that $\frac12\int_0^\pi P\sin\psi\,d\psi=1$. This is possible, since the prescribed part of $P$ contributes less than $\frac12$ and the rest can be adjusted. The equation $g''+g=P$ has a unique
 $\pi$-periodic solution $g$; it is even, and $g(0)=\frac12\int_0^\pi P\sin\psi\,d\psi=1$. On $|\psi|\le r$ the function $g-f$ is an even solution of the homogeneous equation vanishing at $0$, so $g=f$ there. 
 
@@ -764,17 +767,17 @@ Then $g$ is the support function of a strictly convex domain $\Omega$ satisfying
 
 Suppose that an ellipse $E$ contains the arcs of $\partial\Omega$ near both bounce points. The reflections in the coordinate axes map the union of these arcs, if they are chosen symmetric, to itself. Two ellipses with a common arc coincide, so $E$ is invariant under both reflections. Hence its axes lie on the coordinate axes, its support function is $\sqrt{\cos^2\psi+(1+2f_2)\sin^2\psi}$, and near $0$
 \[ f(\psi)=\sqrt{1+2f_2\sin^2\psi}=1+f_2\psi^2-\bigl(\tfrac13f_2+\tfrac12f_2^2\bigr)\psi^4+\cdots, \]
-with a negative coefficient of $\psi^4$. This contradicts $f_4>0$ in \eqref{eq:f4}; note that $\mathsf T\ne0$ because $\lambda\neq1$.
+with a negative coefficient of $\psi^4$. This contradicts $f_4>0$ in \eqref{eq:f4}; note that $\tan(\theta/2)\ne0$ because $\lambda\neq1$.
 
 \subsection{The conjugacy}
-We have $\partial_1\partial_2S(0,0)=\frac14(f(0)+f''(0))=\frac14(1+\mathsf T)\ne0$, so \eqref{eq:EL} defines a real-analytic map $T(t_1,t_2)=(t_2,t_3)$ near $0$; we use the same letter for its extension to $\C^2$. Let $\Phi(z,w)=(\chi^-,\chi)$ with $\chi$ from Theorem~\ref{thm:main}. By \eqref{eq:main}, $T\circ\Phi=\Phi\circ\rho$,
+We have $\partial_1\partial_2S(0,0)=\frac14(f(0)+f''(0))=\frac14\bigl(1+\tan^2(\theta/2)\bigr)\ne0$, so \eqref{eq:EL} defines a real-analytic map $T(t_1,t_2)=(t_2,t_3)$ near $0$; we use the same letter for its extension to $\C^2$. Let $\Phi(z,w)=(\chi^-,\chi)$ with $\chi$ from Theorem~\ref{thm:main}. By \eqref{eq:main}, $T\circ\Phi=\Phi\circ\rho$,
 $\rho(z,w)=(\lambda z,\lambda^{-1}w)$. The determinant of $D\Phi(0)$ is $\lambda^{-1}-\lambda\ne0$, so $\Phi$ is biholomorphic near $0$. All statements below refer to polydiscs $|z|,|w|<r$ so small that $\Phi$ maps them into the domain of $T$.
 
 The coefficients of $\chi$ need not be real, so we construct a real conjugacy by averaging. Let $L=D\Phi(0)$ and $\mathsf A=DT(0)=L\rho L^{-1}$, a real matrix. On a small invariant neighbourhood $\Phi(\{|z|,|w|<r\})$ all iterates of $T$ are defined. Put
 \[
  H_N=\frac1N\sum_{k=0}^{N-1}\mathsf A^{-k}T^k .
 \]
-With $\Psi=L^{-1}\Phi$ we have $\mathsf A^{-k}T^k\circ\Phi=L\,\rho^{-k}\Psi\circ\rho^k$. This multiplies the coefficient of $z^jw^l$ in the first component of $\Psi$ by $\lambda^{k(j-l-1)}$ and in the second by $\lambda^{k(j-l+1)}$. Since $\lambda$ is not a root of unity, the averages over $k$ converge for every coefficient, and by dominated convergence $H_N\circ\Phi$ converges uniformly on
+With $\Psi=L^{-1}\Phi$ we have $\mathsf A^{-k}T^k\circ\Phi=L\,\rho^{-k}\Psi\circ\rho^k$. This multiplies the coefficient of $z^jw^\ell$ in the first component of $\Psi$ by $\lambda^{k(j-\ell-1)}$ and in the second by $\lambda^{k(j-\ell+1)}$. Since $\lambda$ is not a root of unity, the averages over $k$ converge for every coefficient, and by dominated convergence $H_N\circ\Phi$ converges uniformly on
 smaller polydiscs. The limit $H$ is analytic, real on real points, and satisfies $H(0)=0$, $DH(0)=\id$. From
 $H_N\circ T=\mathsf A\cdot\frac1N\sum_{k=1}^{N}\mathsf A^{-k}T^{k}$ we get $H\circ T=\mathsf A H$. The real matrix $\mathsf A$ has eigenvalues $\lambda^{\pm1}$, $\lambda\ne\bar\lambda$, so it is conjugate over $\R$ to the rotation by $\theta$ (after a reflection if necessary). Finally, the billiard map $\mathcal B$ commutes with the map $I$ induced by the central symmetry, and $T$ represents $I\mathcal B$. So $\mathcal B^2=(I\mathcal B)^2$ is conjugate to the rotation by $2\theta$. This proves Theorem~\ref{thm:billiard}.\qed
 
