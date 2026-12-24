@@ -32,7 +32,7 @@
 \author{Dmitrii Pukhov}
 \date{\today}
 \subjclass[2020]{37C83, 37J40, 70H08, 68V20}
-\keywords{Billiards, Birkhoff--Poritsky conjecture, small divisors, linearization, formal verification}
+\keywords{Billiards, small divisors, linearization, formal verification}
 
 \begin{document}
 
@@ -42,8 +42,8 @@ two-periodic orbit lying on one of them. Treschev constructed a formal power ser
 rigid rotation, and conjectured that the series converges if the rotation angle is Diophantine. Wang and Zhang proved
 that the series is of Gevrey class. We prove that it has a positive radius of convergence and that the conjugacy can be
 chosen analytic. As a consequence there are strictly convex smooth tables, analytic near the bounce points of an
-elliptic two-periodic orbit and not contained in an ellipse near them, for which the second iterate of the billiard map is
-analytically conjugate to a rotation near each point of this orbit. The convergence theorem has been formally verified in Lean~4.
+elliptic two-periodic orbit, for which the second iterate of the billiard map is
+analytically conjugate to a rotation near each point of this orbit. The convergence theorem and this consequence have been formally verified in Lean~4.
 \end{abstract}
 
 \maketitle
@@ -102,30 +102,23 @@ Then there is a power series $f$ such that
 \end{enumerate}
 \end{theorem}
 
-Theorem~\ref{thm:main} has been verified in Lean~4, see Section~\ref{sec:lean}. The next statement is its consequence for
-billiards. It is proved in Section~\ref{sec:billiard} in the usual way and is not part of the formalization.
+The next statement is the consequence of Theorem~\ref{thm:main} for billiards. It is proved in Section~\ref{sec:billiard}. Both
+theorems have been verified in Lean~4, see Section~\ref{sec:lean}.
 
 \begin{theorem}\label{thm:billiard}
 Let $\lambda=e^{i\theta}$ satisfy the Diophantine condition \eqref{eq:dio}. There is a strictly convex domain $\Omega$ satisfying \eqref{eq:symm},
 with boundary of class $C^\infty$, real-analytic near the two bounce points of its horizontal two-periodic orbit, such that
-\begin{enumerate}[label=\textup{(\alph*)}]
-\item the reduced billiard map $T$ is real-analytically conjugate near its fixed point to the rotation by $\theta$; consequently the second iterate of the billiard map is
-real-analytically conjugate, near each point of the two-periodic orbit, to the rotation by $2\theta$;
-\item no ellipse contains the boundary arcs near both bounce points, however short the arcs.
-\end{enumerate}
+the reduced billiard map $T$ is real-analytically conjugate near its fixed point to the rotation by $\theta$; consequently the second iterate of the billiard map is
+real-analytically conjugate, near each point of the two-periodic orbit, to the rotation by $2\theta$.
 \end{theorem}
+
+Such a table is of course not an ellipse: near an elliptic two-periodic orbit of the billiard in an ellipse the rotation number changes from one
+trajectory to another, so the billiard map there is not conjugate to a rigid rotation.
 
 \begin{remark}\label{rem:gauge}
 The series $\chi$ is not unique. Equation \eqref{eq:main} is invariant under changes of variables commuting with the
 rotation, for instance $(z,w)\mapsto(z\alpha(zw),w\alpha(zw))$. This is the gauge symmetry of \cite{Tre17}. So one can only
 claim that $\chi$ may be \emph{chosen} convergent.
-\end{remark}
-
-\begin{remark}
-Property (b) of Theorem~\ref{thm:billiard} is the relevant one. A smooth table that is not an ellipse but has an integrable
-neighbourhood of a two-periodic orbit is obtained trivially, by changing an ellipse away from the bounce points.
-Theorem~\ref{thm:billiard} says that integrability near the orbit does not force the boundary to lie on an ellipse even near the
-two bounce points. In this sense the local analogue of the Birkhoff--Poritsky conjecture, as discussed in \cite{WZ}, is false.
 \end{remark}
 
 \begin{remark}
@@ -151,7 +144,7 @@ multiplier there. Then
  T\Phi(z,w)=\Phi(-\lambda_*z,-\lambda_*^{-1}w).
 \]
 The second component of $\Phi$ is $\alpha z+\beta w+O_2$ with $\alpha\beta\ne0$. Rescaling $z$ and $w$ we obtain a formal solution, and (iii)
-applies. Hence Treschev's table with multiplier $\lambda_*$ is the table of Theorem~\ref{thm:main} with
+applies. Hence Treschev's table with multiplier $\lambda_*$ is, up to a homothety, the table of Theorem~\ref{thm:main} with
 \[
  \lambda=-\lambda_* .
 \]
@@ -174,9 +167,7 @@ Treschev's doubly symmetric tables. For these \cite{Kov} states the convergence 
 bounds slower than any power of a factorial. The divergence results suggest that the symmetry, and possibly the linearity of the
 normal form, matter for convergence.
 
-The Birkhoff--Poritsky conjecture \cite{Por50} states that ellipses are the only integrable convex billiards. For recent progress see
-\cite{ADSK16,KS18,BM22}; in those works a part of the phase space is assumed to be foliated by essential invariant curves. For the
-use of uniqueness results of the above type in inverse spectral problems see Zelditch \cite{Zel0,Zel}.
+For the use of uniqueness results of the above type in inverse spectral problems see Zelditch \cite{Zel0,Zel}.
 
 \subsection{Derivation of the equation}\label{sec:derivation}
 An oriented line is written as $\{x:x\cdot n(\phi)=p\}$, $n(\phi)=(\cos\phi,\sin\phi)$, where $\phi$ is the angle of its normal and
@@ -765,10 +756,6 @@ $\pi$-periodic solution $g$; it is even, and $g(0)=\frac12\int_0^\pi P\sin\psi\,
 
 Then $g$ is the support function of a strictly convex domain $\Omega$ satisfying \eqref{eq:symm}, since $g''+g=P>0$, and its boundary is analytic near $\psi=0,\pi$.
 
-Suppose that an ellipse $E$ contains the arcs of $\partial\Omega$ near both bounce points. The reflections in the coordinate axes map the union of these arcs, if they are chosen symmetric, to itself. Two ellipses with a common arc coincide, so $E$ is invariant under both reflections. Hence its axes lie on the coordinate axes, its support function is $\sqrt{\cos^2\psi+(1+2f_2)\sin^2\psi}$, and near $0$
-\[ f(\psi)=\sqrt{1+2f_2\sin^2\psi}=1+f_2\psi^2-\bigl(\tfrac13f_2+\tfrac12f_2^2\bigr)\psi^4+\cdots, \]
-with a negative coefficient of $\psi^4$. This contradicts $f_4>0$ in \eqref{eq:f4}; note that $\tan(\theta/2)\ne0$ because $\lambda\neq1$.
-
 \subsection{The conjugacy}
 We have $\partial_1\partial_2S(0,0)=\frac14(f(0)+f''(0))=\frac14\bigl(1+\tan^2(\theta/2)\bigr)\ne0$, so \eqref{eq:EL} defines a real-analytic map $T(t_1,t_2)=(t_2,t_3)$ near $0$; we use the same letter for its extension to $\C^2$. Let $\Phi(z,w)=(\chi^-,\chi)$ with $\chi$ from Theorem~\ref{thm:main}. By \eqref{eq:main}, $T\circ\Phi=\Phi\circ\rho$,
 $\rho(z,w)=(\lambda z,\lambda^{-1}w)$. The determinant of $D\Phi(0)$ is $\lambda^{-1}-\lambda\ne0$, so $\Phi$ is biholomorphic near $0$. All statements below refer to polydiscs $|z|,|w|<r$ so small that $\Phi$ maps them into the domain of $T$.
@@ -783,11 +770,11 @@ $H_N\circ T=\mathsf A\cdot\frac1N\sum_{k=1}^{N}\mathsf A^{-k}T^{k}$ we get $H\ci
 
 \section{Formal verification}\label{sec:lean}
 
-Theorem~\ref{thm:main} is formalized in Lean~4 \cite{Lean4} (version 4.38.0-rc2) with the library Mathlib \cite{Mathlib} (commit \lean{3b556f815b81}). The development has about 6500 lines, contains no \lean{sorry}, and the final theorem depends only on the standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+Theorems~\ref{thm:main} and~\ref{thm:billiard}, Lemma~\ref{lem:f4} and the comparison in Section~\ref{sec:compare} are formalized in Lean~4 \cite{Lean4} (version 4.38.0-rc2) with the library Mathlib \cite{Mathlib} (commit \lean{3b556f815b81}). The development has about 9900 lines, contains no \lean{sorry}, and the final theorems depend only on the standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
 The source is available at \url{https://github.com/puhoshville/treschev-billiard}.
 
-The statement is \lean{Treschev.treschev} in \lean{Final.lean}. Double series are power series in one variable whose coefficients are power series in the other; \lean{cf F (j,k)} is the coefficient of $z^jw^k$, \lean{comp c G} is $c\circ G$, and \lean{EL} is the left side of \eqref{eq:main} written out. Convergence is stated as summability of $|f_i|r^i$ and $|\chi_{jk}|r^{j+k}$ for some $r>0$.
-A reader who trusts Lean needs to check only the statement and the definitions on which it depends: \lean{DS}, \lean{cf}, \lean{ofCf}, \lean{K}, \lean{mult}, \lean{rot}, \lean{dd}, \lean{comp}, \lean{cosc}, \lean{sinc}, \lean{EL} and \lean{Formal}. In Lean the conjugacy $\chi$ is denoted by $\varphi$ and the radius $r$ by $\rho$. The correspondence with the text is as follows.
+The statement of Theorem~\ref{thm:main} is \lean{Treschev.treschev} in \lean{Final.lean}. Double series are the power series in two variables of Mathlib; \lean{cf F (j,k)} is the coefficient of $z^jw^k$, \lean{comp c G} is $c\circ G$, the substitution of Mathlib, and \lean{EL} is the left side of \eqref{eq:main} written out. Convergence is stated as summability of $|f_i|r^i$ and $|\chi_{jk}|r^{j+k}$ for some $r>0$.
+A reader who trusts Lean needs to check only the statement and the definitions on which it depends: \lean{DS}, \lean{ix}, \lean{cf}, \lean{ofCf}, \lean{K}, \lean{mult}, \lean{rot}, \lean{dd}, \lean{comp}, \lean{cosc}, \lean{sinc}, \lean{EL} and \lean{Formal}. In Lean the conjugacy $\chi$ is denoted by $\varphi$ and the radius $r$ by $\rho$. The correspondence with the text is as follows.
 \begin{center}
 \begin{tabular}{ll}
 \toprule
@@ -803,24 +790,41 @@ starting point & \lean{start\_St} (\lean{Start.lean})\\
 Lemma \ref{lem:unsub}, limit & \lean{unsubst} (\lean{Germ.lean}), \lean{limit\_solution} (\lean{Limit.lean})\\
 uniqueness & \lean{q\_unique} (\lean{Gauge.lean})\\
 Theorem \ref{thm:main} & \lean{treschev} (\lean{Final.lean})\\
+\eqref{eq:EL} from the reflection law & \lean{Supp.trajectory\_iff} (\lean{Table/Chord.lean})\\
+Section \ref{sec:compare}, coordinates & \lean{graph\_converges} (\lean{Table/Graph.lean})\\
+Section \ref{sec:compare}, reduction & \lean{to\_graph}, \lean{of\_graph} (\lean{Table/GraphEq.lean})\\
+Theorem \ref{thm:main} for graphs & \lean{treschev\_graph} (\lean{Table/GraphMain.lean})\\
+Lemma \ref{lem:f4} & \lean{f\_coeff} (\lean{Table/Coeff.lean})\\
+Theorem \ref{thm:billiard} & \lean{billiard} (\lean{Table/Main.lean})\\
 \bottomrule
 \end{tabular}
 \end{center}
-Not formalized are the derivation of \eqref{eq:EL} from the reflection law, the comparison with Treschev's graph coordinates, Lemma~\ref{lem:f4}, and Section~\ref{sec:billiard}. In Lean the constants are explicit in many places where the text has $C$.
+In Lean the constants are explicit in many places where the text has $C$.
+
+Theorem~\ref{thm:billiard} is \lean{Treschev.billiard}. There the domain is a set in the plane, and the billiard is defined by the
+reflection law: \lean{Bounce} says of three boundary points $a,x,b$, $x\ne a,b$, that the unit vector from $x$ to $b$ is the image of the unit
+vector from $a$ to $x$ under the reflection in a supporting line at $x$. The formal proof differs from Section~\ref{sec:billiard} in three places. The
+support function $f$ is continued by gluing it to that of an ellipse. The real conjugacy is the first component of $\Phi^{-1}$, a
+complex-valued function on the real plane, so no averaging is needed. Finally, the map $T$ is written in the normal angles of two
+consecutive bounce points, and not in the directions of the chords. The formal statement also
+says that no ellipse contains the boundary arcs near both bounce points; this is checked by comparing coefficients.
+
+The comparison with \cite{Tre17} is \lean{Treschev.treschev\_graph}. It states Theorem~\ref{thm:main} for the graph of the boundary and the multiplier
+$\lambda_*$. The boundary is the graph of $F$ with $F(0)=f_0<0$, and its support function is $-f_0f$, where $f$ is the series of
+Theorem~\ref{thm:main} with $\lambda=-\lambda_*$. As in \cite{Tre17}, uniqueness is stated for odd conjugacies, and the conjugacy found
+there is also real, that is, $\chi_{kj}=\overline{\chi_{jk}}$. Besides \lean{Formal}, the statement uses \lean{GraphSol},
+\lean{chordSq}, \lean{force}, \lean{IsGraph}, \lean{px} and \lean{py}.
 
 \subsection*{Acknowledgements}
 The proof, the formalization and the text were prepared with substantial use of an AI system (Claude, Anthropic).
 
 \begin{thebibliography}{99}
-\bibitem{ADSK16} A.~Avila, J.~De~Simoi, V.~Kaloshin, \emph{An integrable deformation of an ellipse of small eccentricity is an ellipse}, Ann. of Math. \textbf{184} (2016), no.~2, 527--558.
 \bibitem{BM22} M.~Bialy, A.~E.~Mironov, \emph{The Birkhoff--Poritsky conjecture for centrally-symmetric billiard tables}, Ann. of Math. \textbf{196} (2022), no.~1, 389--413.
 \bibitem{CdV} Y.~Colin de Verdi\`ere, \emph{Sur les longueurs des trajectoires p\'eriodiques d'un billard}, S\'eminaire de th\'eorie spectrale et g\'eom\'etrie \textbf{1}, Institut Fourier, 1982--1983, pp.~1--18.
-\bibitem{KS18} V.~Kaloshin, A.~Sorrentino, \emph{On the local Birkhoff conjecture for convex billiards}, Ann. of Math. \textbf{188} (2018), no.~1, 315--380.
 \bibitem{Kov} I.~Koval, \emph{Billiard tables with analytic Birkhoff normal form are generically Gevrey divergent}, preprint, arXiv:2403.14448.
 \bibitem{LM} M.~Levi, J.~Moser, \emph{A Lagrangian proof of the invariant curve theorem for twist mappings}, in: Smooth Ergodic Theory and Its Applications, Proc. Sympos. Pure Math. \textbf{69}, Amer. Math. Soc., Providence, RI, 2001, pp.~733--746.
 \bibitem{Mathlib} The mathlib Community, \emph{The Lean mathematical library}, in: Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), ACM, 2020, pp.~367--381.
 \bibitem{Lean4} L.~de~Moura, S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in: Automated Deduction -- CADE 28, Lecture Notes in Comput. Sci. \textbf{12699}, Springer, 2021, pp.~625--635.
-\bibitem{Por50} H.~Poritsky, \emph{The billiard ball problem on a table with a convex boundary -- an illustrative dynamical problem}, Ann. of Math. \textbf{51} (1950), no.~2, 446--470.
 \bibitem{Tre13} D.~Treschev, \emph{Billiard map and rigid rotation}, Phys. D \textbf{255} (2013), 31--34.
 \bibitem{Tre15} D.~V.~Treschev, \emph{On a conjugacy problem in billiard dynamics}, Proc. Steklov Inst. Math. \textbf{289} (2015), no.~1, 291--299.
 \bibitem{Tre17} D.~Treschev, \emph{A locally integrable multi-dimensional billiard system}, Discrete Contin. Dyn. Syst. \textbf{37} (2017), no.~10, 5271--5284.

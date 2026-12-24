@@ -38,7 +38,7 @@ theorem start_base {κ μ : ℂ} {γ τ : ℝ} (μ0 : μ ≠ 0) (hκ : κ * (μ 
     have hi : μ * μ⁻¹ = 1 := mul_inv_cancel₀ μ0
     set ν := μ⁻¹
     linear_combination (κ * (μ + ν) + 1) * (1 - (μ * μ + ν * ν + 2) / 4) * hκ - 2 * κ ^ 2 * hi
-  set L : DS := X + ww with hL
+  set L : DS := zz + ww with hL
   have cL : ∀ p : ℕ × ℕ, cf L p = if p.1 + p.2 = 1 then ((1 : ℕ).choose p.1 : ℂ) else 0 := fun p => by
     have := cf_lin_pow 1 p; rwa [pow_one] at this
   have oL : Ord 1 L := fun p hp => by rw [cL, if_neg (by omega)]
@@ -56,7 +56,7 @@ theorem start_base {κ μ : ℂ} {γ τ : ℝ} (μ0 : μ ≠ 0) (hκ : κ * (μ 
   have m1 : mlt κ (μ * μ) q1 1 = 0 := M1 q1 q10 (by rw [cq1]; simp)
   have hM3 : M3 ≠ 0 := mlt_ne hγ hd l0 q10 m1 (by norm_num) (by norm_num)
   set c3 : ℂ := -(cf E1 (3, 0) + κ / 2 * (μ ^ (3 : ℤ) + μ⁻¹ ^ (3 : ℤ)) * (c4 * 4) * (1 / 8)) / M3 with hc3
-  set u : DS := K c3 * (X ^ 3 + ww ^ 3) with hu
+  set u : DS := K c3 * (zz ^ 3 + ww ^ 3) with hu
   have cu : ∀ p : ℕ × ℕ, cf u p = c3 * ((if p = (3, 0) then 1 else 0) + if p = (0, 3) then 1 else 0) := fun p => by
     rw [hu, cf_K_mul, cf_add, cf_Xpow, cf_wpow]
   have ou : Ord 3 u := fun p hp => by
@@ -86,7 +86,7 @@ theorem start_base {κ μ : ℂ} {γ τ : ℝ} (μ0 : μ ≠ 0) (hκ : κ * (μ 
       rw [cf_emb, cf_K, PowerSeries.coeff_C]
       rcases p with ⟨a, b⟩
       by_cases h : a = 0 <;> by_cases h' : b = 0 <;> simp [h, h']
-    have eX : emb (X : PowerSeries ℂ) = X := by rw [emb_comp, comp_X ord_X]
+    have eX : emb (X : PowerSeries ℂ) = zz := by rw [emb_comp, comp_X ord_X]
     rw [hq1, hdq, map_add, map_add, map_one, map_mul, map_mul, map_pow, map_pow, eC, eC, eX]
     exact (cv_one.add ((cv_K _).mul (cv_X.pow 2))).add ((cv_K _).mul (cv_X.pow 4))
   · have eo : OddS (EE κ μ (q1 + dq) (L + u)) := even_of_par (par_all nrm.o (par_of_odd odd) even).1
@@ -172,7 +172,7 @@ theorem start_St {θ γ τ : ℝ} (hθ : Real.cos (θ / 2) ≠ 0) (hγ : 0 < γ)
     have := E_deg1 (κ := ka θ) μ0 hκ (even 1 (by decide)) nrm (p := (1, 0)) rfl
     rw [oE (1, 0) (by simp), nrm.a] at this; simpa using this.symm
   have h00 : h0 ≠ 0 := fun h => by
-    rw [hh0, h00_eq, q0] at h
+    rw [hh0, h00_eq nrm.o, q0] at h
     rw [mlt, q0, h, zero_mul, add_zero] at m1
     have : (1 : ℂ) = 0 := by linear_combination 2 * h - m1
     exact one_ne_zero this
@@ -204,7 +204,7 @@ theorem start_St {θ γ τ : ℝ} (hθ : Real.cos (θ / 2) ≠ 0) (hγ : 0 < γ)
   have csq : Cv (emb (PowerSeries.subst (vS φ θ) q)) := by rw [← comp_emb _ _ v0]; exact cq.comp cv (emb_ord v0)
   have osq : Ord 1 (emb (PowerSeries.subst (vS φ θ) q) - K 1) := by
     have := near (emb (PowerSeries.subst (vS φ θ) q))
-    rwa [show cf (emb (PowerSeries.subst (vS φ θ) q)) (0, 0) = 1 by rw [← comp_emb _ _ v0, cf00_comp, q0]] at this
+    rwa [show cf (emb (PowerSeries.subst (vS φ θ) q)) (0, 0) = 1 by rw [← comp_emb _ _ v0, cf00_comp (emb_ord v0), q0]] at this
   obtain ⟨r, L, hr, hL, A⟩ := (cz.wz.and (ce.we.and ((cdv.evs odv).and ((cφ.evs nrm.o).and (((cφ.dz.sub cv_one).evs ofz).and
     (((csq.sub (cv_K 1)).evs osq).and (((ch.sub (cv_K h0)).evs (near _)).and ((cW.sub (cv_K w0)).evs (near _)))))))))
   obtain ⟨r', L', hr', hL', B⟩ := cE.low oE

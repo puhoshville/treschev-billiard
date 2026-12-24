@@ -17,15 +17,13 @@ def EvenS (F : DS) : Prop := ∀ p : ℕ × ℕ, Odd (p.1 + p.2) → cf F p = 0
 @[simp] theorem cf_zero (p) : cf 0 p = 0 := by simp [cf]
 theorem cf_sum {ι} (s : Finset ι) (F : ι → DS) (p) : cf (∑ i ∈ s, F i) p = ∑ i ∈ s, cf (F i) p := by simp [cf]
 /-- scalar multiplication -/
-noncomputable def sc (a : ℂ) (F : DS) : DS := PowerSeries.C (PowerSeries.C a) * F
+noncomputable def sc (a : ℂ) (F : DS) : DS := MvPowerSeries.C a * F
 @[simp] theorem cf_sc (a : ℂ) (F : DS) (p) : cf (sc a F) p = a * cf F p := by
-  simp [sc, cf, PowerSeries.coeff_C_mul]
-theorem cf_one (p : ℕ × ℕ) : cf 1 p = if p = (0, 0) then 1 else 0 := by
-  rcases p with ⟨a, b⟩
-  by_cases h : a = 0 <;> by_cases h' : b = 0 <;> simp [cf, PowerSeries.coeff_one, h, h']
+  rw [sc, cf, MvPowerSeries.coeff_C_mul, cf]
 /-- series from its coefficients -/
-noncomputable def ofCf (c : ℕ × ℕ → ℂ) : DS := PowerSeries.mk fun j => PowerSeries.mk fun k => c (j, k)
-@[simp] theorem cf_ofCf (c) (p) : cf (ofCf c) p = c p := by simp [cf, ofCf]
+noncomputable def ofCf (c : ℕ × ℕ → ℂ) : DS := fun n => c (n 0, n 1)
+@[simp] theorem cf_ofCf (c) (p) : cf (ofCf c) p = c p := by
+  rw [cf, MvPowerSeries.coeff_apply, ofCf, ix_0, ix_1]
 
 theorem Ord.mul {K L : ℕ} {F G : DS} (hF : Ord K F) (hG : Ord L G) : Ord (K + L) (F * G) := fun p hp => by
   rw [cf_mul]

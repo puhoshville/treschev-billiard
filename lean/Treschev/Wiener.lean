@@ -6,13 +6,60 @@ open scoped ENNReal
 namespace Treschev
 
 /-- Formal series in z, w. -/
-abbrev DS := PowerSeries (PowerSeries ℂ)
+abbrev DS := MvPowerSeries (Fin 2) ℂ
+/-- The exponent (j, k) of the monomial z^j w^k. -/
+noncomputable def ix (p : ℕ × ℕ) : Fin 2 →₀ ℕ := Finsupp.single 0 p.1 + Finsupp.single 1 p.2
 /-- Coefficient of z^j w^k. -/
-noncomputable def cf (F : DS) (p : ℕ × ℕ) : ℂ := PowerSeries.coeff p.2 (PowerSeries.coeff p.1 F)
+noncomputable def cf (F : DS) (p : ℕ × ℕ) : ℂ := MvPowerSeries.coeff (ix p) F
+/-- the series z -/
+noncomputable def zz : DS := MvPowerSeries.X 0
+/-- the series w -/
+noncomputable def ww : DS := MvPowerSeries.X 1
+
+@[simp] theorem ix_0 (p : ℕ × ℕ) : ix p 0 = p.1 := by simp [ix]
+@[simp] theorem ix_1 (p : ℕ × ℕ) : ix p 1 = p.2 := by simp [ix]
+theorem ix_mk (n : Fin 2 →₀ ℕ) : ix (n 0, n 1) = n := by ext i; fin_cases i <;> simp
+theorem ix_inj {p q : ℕ × ℕ} (h : ix p = ix q) : p = q :=
+  Prod.ext (by rw [← ix_0, h, ix_0]) (by rw [← ix_1, h, ix_1])
+theorem ix_add (p q : ℕ × ℕ) : ix (p + q) = ix p + ix q := by ext i; fin_cases i <;> simp
+theorem ix_zero : ix (0, 0) = 0 := by ext i; fin_cases i <;> simp
 
 theorem cf_mul (F G : DS) (p : ℕ × ℕ) :
     cf (F * G) p = ∑ a ∈ antidiagonal p.1, ∑ b ∈ antidiagonal p.2, cf F (a.1, b.1) * cf G (a.2, b.2) := by
-  simp [cf, PowerSeries.coeff_mul, map_sum]
+  rw [cf, MvPowerSeries.coeff_mul, ← sum_product']
+  refine sum_nbij' (fun x => ((x.1 0, x.2 0), (x.1 1, x.2 1))) (fun q => (ix (q.1.1, q.2.1), ix (q.1.2, q.2.2))) ?_ ?_ ?_ ?_ ?_
+  · intro x hx
+    rw [HasAntidiagonal.mem_antidiagonal] at hx
+    simp only [mem_product, HasAntidiagonal.mem_antidiagonal]
+    rw [← Finsupp.add_apply, ← Finsupp.add_apply, hx, ix_0, ix_1]; exact ⟨rfl, rfl⟩
+  · intro q hq
+    simp only [mem_product, HasAntidiagonal.mem_antidiagonal] at hq ⊢
+    rw [← ix_add]; exact congrArg ix (Prod.ext hq.1 hq.2)
+  · intro x _; simp only [ix_mk]
+  · intro q _; simp
+  · intro x _; simp only [cf, ix_mk]
+theorem cf_Xpow (i : ℕ) (p : ℕ × ℕ) : cf (zz ^ i) p = if p = (i, 0) then 1 else 0 := by
+  have : ix (i, 0) = Finsupp.single 0 i := by simp [ix]
+  rw [cf, zz, MvPowerSeries.coeff_X_pow, ← this]
+  exact if_congr ⟨ix_inj, congrArg ix⟩ rfl rfl
+theorem cf_wpow (i : ℕ) (p : ℕ × ℕ) : cf (ww ^ i) p = if p = (0, i) then 1 else 0 := by
+  have : ix (0, i) = Finsupp.single 1 i := by simp [ix]
+  rw [cf, ww, MvPowerSeries.coeff_X_pow, ← this]
+  exact if_congr ⟨ix_inj, congrArg ix⟩ rfl rfl
+theorem cf_X_mul (F : DS) (j k : ℕ) : cf (zz * F) (j + 1, k) = cf F (j, k) := by
+  have : ix (j + 1, k) = Finsupp.single 0 1 + ix (j, k) := by ext i; fin_cases i <;> simp [add_comm]
+  rw [cf, this, zz, MvPowerSeries.X, MvPowerSeries.coeff_add_monomial_mul, one_mul, cf]
+theorem cf_X_mul0 (F : DS) (k : ℕ) : cf (zz * F) (0, k) = 0 :=
+  MvPowerSeries.X_dvd_iff.mp (dvd_mul_right _ F) _ (by simp)
+theorem cf_ww_mul (F : DS) (j k : ℕ) : cf (ww * F) (j, k + 1) = cf F (j, k) := by
+  have : ix (j, k + 1) = Finsupp.single 1 1 + ix (j, k) := by ext i; fin_cases i <;> simp [add_comm]
+  rw [cf, this, ww, MvPowerSeries.X, MvPowerSeries.coeff_add_monomial_mul, one_mul, cf]
+theorem cf_ww_mul0 (F : DS) (j : ℕ) : cf (ww * F) (j, 0) = 0 :=
+  MvPowerSeries.X_dvd_iff.mp (dvd_mul_right _ F) _ (by simp)
+theorem cf_one (p : ℕ × ℕ) : cf 1 p = if p = (0, 0) then 1 else 0 := by
+  have := cf_Xpow 0 p; rwa [pow_zero] at this
+theorem cf_const (F : DS) : cf F (0, 0) = MvPowerSeries.constantCoeff F := by
+  rw [cf, ix_zero, MvPowerSeries.coeff_zero_eq_constantCoeff_apply]
 
 /-- Substitution z = xT, w = yT. -/
 noncomputable def Phi (x y : ℂ) (F : DS) : PowerSeries ℂ :=
@@ -46,16 +93,9 @@ theorem Phi_mul (x y : ℂ) (F G : DS) : Phi x y (F * G) = Phi x y F * Phi x y G
 
 theorem Phi_one (x y : ℂ) : Phi x y 1 = 1 := by
   ext N
-  simp only [Phi, coeff_mk, cf, PowerSeries.coeff_one]
-  rcases Nat.eq_zero_or_pos N with rfl | h
-  · simp
-  · rw [if_neg h.ne']
-    refine sum_eq_zero fun p hp => ?_
-    rw [HasAntidiagonal.mem_antidiagonal] at hp
-    by_cases h1 : p.1 = 0
-    · have : p.2 ≠ 0 := by omega
-      simp [h1, PowerSeries.coeff_one, this]
-    · simp [h1]
+  simp only [Phi, coeff_mk, cf_one, PowerSeries.coeff_one, ite_mul, one_mul, zero_mul]
+  rw [sum_ite_eq' (antidiagonal N) (0, 0) fun p : ℕ × ℕ => x ^ p.1 * y ^ p.2]
+  simp [HasAntidiagonal.mem_antidiagonal, eq_comm]
 
 theorem Phi_pow (x y : ℂ) (F : DS) (n : ℕ) : Phi x y (F ^ n) = Phi x y F ^ n := by
   induction n with

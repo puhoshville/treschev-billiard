@@ -27,21 +27,21 @@ theorem Lim.pow (h : Lim F F') (i : ℕ) : Lim (fun n => F n ^ i) (F' ^ i) := by
   induction i with
   | zero => simp only [pow_zero]; exact lim_const 1
   | succ i ih => simp only [pow_succ]; exact ih.mul h
-theorem Lim.comp {c : ℕ → PowerSeries ℂ} {c' : PowerSeries ℂ} (hc : LimQ c c') (h : Lim F F') :
+theorem Lim.comp {c : ℕ → PowerSeries ℂ} {c' : PowerSeries ℂ} (hc : LimQ c c') (o : ∀ n, Ord 1 (F n)) (o' : Ord 1 F') (h : Lim F F') :
     Lim (fun n => comp (c n) (F n)) (comp c' F') := fun p => by
-  simp only [Treschev.comp, cf_ofCf]
+  simp only [cf_comp o', fun n => cf_comp (o n)]
   exact tendsto_finsetSum _ fun i _ => (hc i).mul (h.pow i p)
 theorem LimQ.dd {c : ℕ → PowerSeries ℂ} {c' : PowerSeries ℂ} (hc : LimQ c c') : LimQ (fun n => dd (c n)) (dd c') := fun i => by
   simp only [coeff_dd]; exact (hc _).mul_const _
 
-theorem Lim.EE {κ μ : ℂ} {c : ℕ → PowerSeries ℂ} {c' : PowerSeries ℂ} (hc : LimQ c c') (h : Lim F F') :
+theorem Lim.EE {κ μ : ℂ} {c : ℕ → PowerSeries ℂ} {c' : PowerSeries ℂ} (hc : LimQ c c') (o : ∀ n, Ord 1 (F n)) (o' : Ord 1 F') (h : Lim F F') :
     Lim (fun n => EE κ μ (c n) (F n)) (EE κ μ c' F') := by
   have m : Lim (fun n => mm κ μ (F n)) (mm κ μ F') := (lim_const _).mul ((h.rot _).add (h.rot _))
   have d : Lim (fun n => dm μ (F n)) (dm μ F') := (lim_const _).mul ((h.rot _).sub (h.rot _))
-  have C : Lim (fun n => CC μ (F n)) (CC μ F') := Lim.comp (fun _ => tendsto_const_nhds) d
-  have S : Lim (fun n => SS μ (F n)) (SS μ F') := Lim.comp (fun _ => tendsto_const_nhds) d
-  have Q0 : Lim (fun n => QQ κ μ (F n) (c n)) (QQ κ μ F' c') := Lim.comp hc m
-  have Q1 : Lim (fun n => QQ κ μ (F n) (Treschev.dd (c n))) (QQ κ μ F' (Treschev.dd c')) := Lim.comp hc.dd m
+  have C : Lim (fun n => CC μ (F n)) (CC μ F') := Lim.comp (fun _ => tendsto_const_nhds) (fun n => dm_ord (o n)) (dm_ord o') d
+  have S : Lim (fun n => SS μ (F n)) (SS μ F') := Lim.comp (fun _ => tendsto_const_nhds) (fun n => dm_ord (o n)) (dm_ord o') d
+  have Q0 : Lim (fun n => QQ κ μ (F n) (c n)) (QQ κ μ F' c') := Lim.comp hc (fun n => mm_ord (o n)) (mm_ord o') m
+  have Q1 : Lim (fun n => QQ κ μ (F n) (Treschev.dd (c n))) (QQ κ μ F' (Treschev.dd c')) := Lim.comp hc.dd (fun n => mm_ord (o n)) (mm_ord o') m
   have a := ((lim_const (kk κ)).mul Q1).mul C
   have b := ((lim_const ll).mul Q0).mul S
   exact ((a.sub b).rot μ).add ((a.add b).rot μ⁻¹)
@@ -117,7 +117,7 @@ theorem limit_solution {θ K1 : ℝ} {N0 : ℕ} {h0 w0 : ℂ} (hθ : Real.cos (�
       rwa [map_sub, ih, sub_eq_zero] at this
   · refine ext_cf fun p => ?_
     rw [cf_zero]
-    refine tendsto_nhds_unique (Lim.EE hq hφ p) (squeeze_zero_norm (a := fun n => (1 / 2 : ℝ) ^ n / (ρ0 / 2) ^ (p.1 + p.2)) (fun n => ?_) ?_)
+    refine tendsto_nhds_unique (Lim.EE hq (fun n => (H n).1.zord.1) (fun p hp => pass (hφ p) fun n => (H n).1.zord.1 p hp) hφ p) (squeeze_zero_norm (a := fun n => (1 / 2 : ℝ) ^ n / (ρ0 / 2) ^ (p.1 + p.2)) (fun n => ?_) ?_)
     · have e := (nm_mono _ (H n).2.1 _).trans ((H n).2.2.2.1.trans (le (dbl_exp Y0 Y1 n)))
       exact cf_bound (by positivity) (by positivity) e p
     · have := (tendsto_pow_atTop_nhds_zero_of_lt_one (r := (1 / 2 : ℝ)) (by norm_num) (by norm_num)).div_const ((ρ0 / 2) ^ (p.1 + p.2))

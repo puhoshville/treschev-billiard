@@ -71,23 +71,14 @@ theorem Cv.dw {F : DS} (h : Cv F) : Cv (dw F) := by
   have : Treschev.dw F = Treschev.sw (Treschev.dz (Treschev.sw F)) := by rw [dz_sw, sw_sw, sw_sw]
   rw [this]; exact h.sw.dz.sw
 
-theorem cf_Xpow (i : ℕ) (p : ℕ × ℕ) : cf ((X : DS) ^ i) p = if p = (i, 0) then 1 else 0 := by
-  rcases p with ⟨a, b⟩
-  by_cases h : a = i <;> by_cases h' : b = 0 <;> simp [cf, PowerSeries.coeff_X_pow, PowerSeries.coeff_one, h, h']
-theorem cf_wpow (i : ℕ) (p : ℕ × ℕ) : cf (ww ^ i) p = if p = (0, i) then 1 else 0 := by
-  rcases p with ⟨a, b⟩
-  rw [ww, ← map_pow, cf, PowerSeries.coeff_C]
-  by_cases h : a = 0
-  · by_cases h' : b = i <;> simp [PowerSeries.coeff_X_pow, h, h']
-  · simp [h]
-theorem nm_X (r : ℝ) : nm r (X : DS) = ENNReal.ofReal r := by
+theorem nm_X (r : ℝ) : nm r zz = ENNReal.ofReal r := by
   have c := cf_Xpow 1
   rw [pow_one] at c
   unfold nm
   rw [tsum_eq_single (1, 0) (fun p hp => by rw [c, if_neg hp]; simp), c]; simp
-theorem cv_X : Cv (X : DS) := ⟨1, one_pos, by rw [nm_X]; exact ENNReal.ofReal_ne_top⟩
+theorem cv_X : Cv zz := ⟨1, one_pos, by rw [nm_X]; exact ENNReal.ofReal_ne_top⟩
 theorem cv_ww : Cv ww := by
-  have : ww = sw (X : DS) := ext_cf fun p => by
+  have : ww = sw zz := ext_cf fun p => by
     have a := cf_wpow 1 p; have b := cf_Xpow 1 p.swap
     rw [pow_one] at a b; rw [cf_sw, a, b]
     rcases p with ⟨x, y⟩; simp [and_comm]
@@ -97,8 +88,8 @@ theorem nm_pow_le (r : ℝ) (G : DS) (i : ℕ) : nm r (G ^ i) ≤ nm r G ^ i := 
   induction i with
   | zero => rw [pow_zero, pow_zero, ← K_one, nm_K]; simp
   | succ i ih => rw [pow_succ, pow_succ]; exact (nm_mul r _ _).trans (mul_le_mul' ih le_rfl)
-theorem comp_le {r y : ℝ} (c : PowerSeries ℂ) {G : DS} (h : nm r G ≤ ENNReal.ofReal y) : nm r (comp c G) ≤ n1 y c :=
-  (comp_norm r c G).trans (ENNReal.tsum_le_tsum fun i => mul_le_mul' le_rfl ((nm_pow_le r G i).trans (pow_le_pow_left' h i)))
+theorem comp_le {r y : ℝ} (c : PowerSeries ℂ) {G : DS} (o : Ord 1 G) (h : nm r G ≤ ENNReal.ofReal y) : nm r (comp c G) ≤ n1 y c :=
+  (comp_norm o r c).trans (ENNReal.tsum_le_tsum fun i => mul_le_mul' le_rfl ((nm_pow_le r G i).trans (pow_le_pow_left' h i)))
 
 theorem Cv.comp {c : PowerSeries ℂ} {G : DS} (hc : Cv (emb c)) (hG : Cv G) (o : Ord 1 G) : Cv (comp c G) := by
   obtain ⟨y, hy, f⟩ := hc
@@ -106,7 +97,7 @@ theorem Cv.comp {c : PowerSeries ℂ} {G : DS} (hc : Cv (emb c)) (hG : Cv G) (o 
   have s0 : 0 < min r (y / (L + 1)) := lt_min hr (by positivity)
   refine ⟨min r (y / (L + 1)), s0, ne_top_of_le_ne_top f ?_⟩
   rw [← n1_emb]
-  refine comp_le c ((b _ s0 (min_le_left _ _)).trans (ENNReal.ofReal_le_ofReal ?_))
+  refine comp_le c o ((b _ s0 (min_le_left _ _)).trans (ENNReal.ofReal_le_ofReal ?_))
   rw [pow_one]
   calc L * min r (y / (L + 1)) ≤ L * (y / (L + 1)) := by gcongr; exact min_le_right _ _
     _ ≤ (L + 1) * (y / (L + 1)) := by gcongr; linarith
@@ -169,7 +160,7 @@ theorem zeta_bd {v : PowerSeries ℂ} {m ζ : DS} {r M : ℝ} (hM : 0 ≤ M) (v0
   have W0 : coeff 0 W = 0 := by rw [hWd, map_sub, v0]; simp
   have W1 : coeff 0 (dd W) = 0 := by rw [coeff_dd, hWd, map_sub, zero_add, v1]; simp
   have eq : comp W ζ = m - ζ := by
-    have : comp (W + X) ζ = comp W ζ + ζ := by rw [comp_add, comp_X oz]
+    have : comp (W + X) ζ = comp W ζ + ζ := by rw [comp_add oz, comp_X oz]
     rw [← h, show v = W + X by rw [hWd]; ring, this]; ring
   refine nm_of_trd r ζ _ fun n => ?_
   induction n with
@@ -188,7 +179,7 @@ theorem zeta_bd {v : PowerSeries ℂ} {m ζ : DS} {r M : ℝ} (hM : 0 ≤ M) (v0
     have e : trd (n + 1) ζ = trd (n + 1) (m - comp W (trd n ζ)) := trd_congr (by
       have := o.symm; rw [eq] at this; convert this using 1; ring)
     rw [e]
-    refine (trd_le r _ _).trans ((nm_sub r _ _).trans ((add_le_add hm ((comp_le W ih).trans hW)).trans ?_))
+    refine (trd_le r _ _).trans ((nm_sub r _ _).trans ((add_le_add hm ((comp_le W ot ih).trans hW)).trans ?_))
     rw [← ENNReal.ofReal_add hM hM]; exact ENNReal.ofReal_le_ofReal (by linarith)
 
 theorem zeta_sol {v : PowerSeries ℂ} {m : DS} (v0 : coeff 0 v = 0) (v1 : coeff 1 v = 1) (om : Ord 1 m) :
@@ -205,15 +196,10 @@ theorem zeta_sol {v : PowerSeries ℂ} {m : DS} (v0 : coeff 0 v = 0) (v1 : coeff
     congr 1
   rw [this]; exact b
 
-theorem emb_comp (a : PowerSeries ℂ) : emb a = comp a (X : DS) := ext_cf fun p => by
-  rw [cf_emb, comp, cf_ofCf]
-  simp only [cf_Xpow]
-  split_ifs with h
-  · rw [sum_eq_single p.1 (fun b _ hb => by rw [if_neg (by rintro rfl; exact hb rfl), mul_zero])
-      (fun hh => absurd (mem_range.mpr (by omega)) hh), if_pos (show p = (p.1, 0) from Prod.ext rfl h), mul_one]
-  · exact (sum_eq_zero fun b _ => by rw [if_neg (by rintro rfl; exact h rfl), mul_zero]).symm
+theorem emb_comp (a : PowerSeries ℂ) : emb a = comp a zz :=
+  congrFun (PowerSeries.coe_substAlgHom (HasSubst.X (0 : Fin 2))) a
 
-theorem ord_X : Ord 1 (X : DS) := fun p hp => by
+theorem ord_X : Ord 1 zz := fun p hp => by
   have := cf_Xpow 1 p; rw [pow_one] at this
   rw [this, if_neg]; rintro rfl; simp at hp
 
@@ -246,7 +232,7 @@ theorem unsubst {ρ : ℝ} (hρ : 0 < ρ) {v : PowerSeries ℂ} (v0 : coeff 0 v 
     rw [← ENNReal.ofReal_mul hρ.le]; exact ENNReal.ofReal_le_ofReal (by linarith)
   rw [show 2 * (ρ / 2) = ρ by ring] at nz
   rw [n1_emb, emb_comp, ← h, ← comp_subst oz a v v0]
-  exact comp_le _ nz
+  exact comp_le _ oz nz
 
 theorem cv_zeta {v : PowerSeries ℂ} {m ζ : DS} (v0 : coeff 0 v = 0) (v1 : coeff 1 v = 1) (om : Ord 1 m) (oz : Ord 1 ζ)
     (h : comp v ζ = m) (cv : Cv (emb v)) (cm : Cv m) : Cv ζ := by

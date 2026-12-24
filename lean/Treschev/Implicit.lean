@@ -176,7 +176,7 @@ theorem comp_emb (c g : PowerSeries ℂ) (h : coeff 0 g = 0) : comp c (emb g) = 
     have xp : ∀ i, cf (emb X ^ i) p = if p = (i, 0) then 1 else 0 := fun i => by
       rw [← map_pow, cf_emb, coeff_X_pow]; rcases p with ⟨a, b⟩
       simp only [Prod.mk.injEq]; split_ifs <;> simp_all
-    rw [comp, cf_ofCf, cf_emb]
+    rw [cf_comp oX, cf_emb]
     simp only [xp]
     rcases p with ⟨a, b⟩
     simp only [Prod.mk.injEq]

@@ -101,8 +101,8 @@ theorem step_explicit (hμ : ‖μ‖ = 1) (hγ : 0 < γ) (hτ : 0 < τ) (hδ : 
   -- new residual
   set F := EE κ μ (q + dq) φ with hF
   have nF : nm r2 F ≤ ENNReal.ofReal e1 := by
-    rw [hF, EE_add_q, he1]
-    exact badd ((nm_mono ρ le2 _).trans nE) (E_bound hμ A10 R0 T1 nd2) he (by positivity)
+    rw [hF, EE_add_q G.ford, he1]
+    exact badd ((nm_mono ρ le2 _).trans nE) (E_bound hμ A10 R0 T1 nd2 G.ford) he (by positivity)
   have nFz : nm r3 (dz F) ≤ ENNReal.ofReal e2 := by
     rw [he2, ENNReal.ofReal_mul (by positivity)]
     exact (dz_bound r2 F δ r20 hδ hδ1).trans (mul_le_mul' le_rfl nF)
@@ -110,7 +110,7 @@ theorem step_explicit (hμ : ‖μ‖ = 1) (hγ : 0 < γ) (hτ : 0 < τ) (hδ : 
   have nFw : nm r3 (dw F) ≤ ENNReal.ofReal e2 := by
     have : dw F = sw (dz F) := by rw [dz_sw, sw_sw, sF]
     rw [this, nm_sw]; exact nFz
-  have ndh : nm r2 (hh κ μ dq φ) ≤ ENNReal.ofReal (3 * (‖κ‖ ^ 2 * (A1 / R ^ 2) + A1)) := h_bound hμ A10 R0 T1 nd2
+  have ndh : nm r2 (hh κ μ dq φ) ≤ ENNReal.ofReal (3 * (‖κ‖ ^ 2 * (A1 / R ^ 2) + A1)) := h_bound hμ A10 R0 T1 nd2 G.ford
   set H := 3 * (‖κ‖ ^ 2 * (A1 / R ^ 2) + A1) with hH
   have H0 : 0 ≤ H := by rw [hH]; positivity
   have na2 := (nm_mono ρ le2 _).trans (near G.fz)
@@ -119,11 +119,11 @@ theorem step_explicit (hμ : ‖μ‖ = 1) (hγ : 0 < γ) (hτ : 0 < τ) (hδ : 
   have D : Data (μ * μ) r3 e1 e2 h0 w0 (dz φ) (dw φ) (hh κ μ (q + dq) φ) (BB κ μ (q + dq) φ) F (dz F) (dw F) := by
     refine ⟨chainz μ0 G.ford, chainw μ0 G.ford, fw, sw_h G.ford G.fsym μ0, sw_B G.ford G.fsym, sF, ?_, G.h0n, G.w0n,
       ?_, ?_, ?_, ?_, e10, e20, (nm_mono r2 le3 _).trans nF, nFz, nFw⟩
-    · exact res_of_average μ0 G.ford fun j hj => by rw [Sf_add_q]; exact davg j hj
+    · exact res_of_average μ0 G.ford fun j hj => by rw [Sf_add_q G.ford]; exact davg j hj
     · rw [K_one]; exact (nm_mono ρ (le3.trans le2) _).trans G.fz
     · rw [K_one]; exact (nm_mono ρ (le3.trans le2) _).trans nz'
     · refine (nm_mono r2 le3 _).trans ?_
-      rw [hh_add_q, show hh κ μ q φ + hh κ μ dq φ - K h0 = (hh κ μ q φ - K h0) + hh κ μ dq φ by ring]
+      rw [hh_add_q G.ford, show hh κ μ q φ + hh κ μ dq φ - K h0 = (hh κ μ q φ - K h0) + hh κ μ dq φ by ring]
       exact (badd G.hc ndh (by positivity) H0).trans (ENNReal.ofReal_le_ofReal (by linarith))
     · refine (nm_mono r2 le3 _).trans ?_
       have w := bmul ndh (bsub (bK li.le (bmul na2 ((nm_rot r2 hl _).trans nb2) (by norm_num)) zero_le_one)
@@ -131,7 +131,7 @@ theorem step_explicit (hμ : ‖μ‖ = 1) (hγ : 0 < γ) (hτ : 0 < τ) (hδ : 
       have ee : hh κ μ (q + dq) φ * (K (μ * μ)⁻¹ * (dz φ * rot (μ * μ) (dw φ)) - K (μ * μ) * (rot (μ * μ) (dz φ) * dw φ)) - K w0 =
           (Wr (μ * μ) (hh κ μ q φ) (dz φ) (dw φ) - K w0) +
           hh κ μ dq φ * (K (μ * μ)⁻¹ * (dz φ * rot (μ * μ) (dw φ)) - K (μ * μ) * (rot (μ * μ) (dz φ) * dw φ)) := by
-        rw [hh_add_q, Wr]; ring
+        rw [hh_add_q G.ford, Wr]; ring
       rw [ee]
       exact (badd G.wc w (by positivity) (by positivity)).trans (ENNReal.ofReal_le_ofReal (by linarith))
   obtain ⟨u, us, un, ur, uo⟩ := inner_step hl hγ hτ hδ hδ1 r30 hd D
@@ -171,14 +171,14 @@ theorem step_explicit (hμ : ‖μ‖ = 1) (hγ : 0 < γ) (hτ : 0 < τ) (hδ : 
   have oF : ∀ n, Ord n (EE κ μ q φ) → Ord n F := fun n hn => by
     have c0 := dord n hn
     have low : ∀ (c : PowerSeries ℂ) (N : ℕ), (∀ i < N, coeff i c = 0) → Ord N (comp c (mm κ μ φ)) := fun c N hc p hp => by
-      rw [comp, cf_ofCf]
+      rw [cf_comp (mm_ord G.ford)]
       refine sum_eq_zero fun i hi => ?_
       rw [hc i (by have := mem_range.mp hi; omega), zero_mul]
     have o0 : Ord n (QQ κ μ φ dq) := low _ _ fun i hi => c0 i (by omega)
     have o1 : Ord n (QQ κ μ φ (dd dq)) := low _ _ fun i hi => by rw [coeff_dd, c0 _ (by omega), zero_mul]
     have oa : Ord n (Ya κ μ dq φ) := ((o1.mull _).mulr _).sub ((o0.mull _).mulr _)
     have ob : Ord n (Yb κ μ dq φ) := ((o1.mull _).mulr _).add ((o0.mull _).mulr _)
-    rw [hF, EE_add_q]
+    rw [hF, EE_add_q G.ford]
     exact hn.add ((oa.mult _).add (ob.mult _))
   have ou1 : Ord 1 u' := by
     refine uo' 1 fun p hp => ?_

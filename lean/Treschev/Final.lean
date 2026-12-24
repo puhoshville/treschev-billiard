@@ -24,10 +24,10 @@ structure Formal (lam : ℂ) (f : PowerSeries ℂ) (φ : DS) : Prop where
   z2 : cf φ (0, 1) = 1
   eq : EL lam f φ = 0
 
-theorem comp_scale {κ t : ℂ} (κ0 : κ ≠ 0) {c c' : PowerSeries ℂ} (h : ∀ i, coeff i c' = t * κ⁻¹ ^ i * coeff i c) (G : DS) :
+theorem comp_scale {κ t : ℂ} (κ0 : κ ≠ 0) {c c' : PowerSeries ℂ} (h : ∀ i, coeff i c' = t * κ⁻¹ ^ i * coeff i c) {G : DS} (o : Ord 1 G) :
     comp c' (K κ * G) = K t * comp c G := ext_cf fun p => by
-  have Kp : ∀ n, K κ ^ n = K (κ ^ n) := fun n => by rw [K, K, map_pow, map_pow]
-  rw [cf_K_mul, comp, comp, cf_ofCf, cf_ofCf, mul_sum]
+  have Kp : ∀ n, K κ ^ n = K (κ ^ n) := fun n => by rw [K, K, map_pow]
+  rw [cf_K_mul, cf_comp o, cf_comp (o.K _), mul_sum]
   refine sum_congr rfl fun i _ => ?_
   rw [h, mul_pow, Kp, cf_K_mul, inv_pow]; field_simp
 
@@ -51,13 +51,15 @@ theorem EL_eq {κ μ : ℂ} (κ0 : κ ≠ 0) (μ0 : μ ≠ 0) (f : PowerSeries �
   obtain ⟨m2, d2⟩ := go μ⁻¹ mi (rot (μ * μ)⁻¹ φ) φ (by rw [rot_rot, e2]) (by rw [rot_rot, inv_mul_cancel₀ μ0, rot_one'])
   have om := mm_ord (κ := κ) (μ := μ) o
   have od := dm_ord (μ := μ) o
+  have oA : Ord 1 (K (1 / 2) * (φ + rot (μ * μ) φ)) := (o.add (o.mult _)).K _
+  have oB : Ord 1 (K (1 / 2) * (rot (μ * μ)⁻¹ φ + φ)) := ((o.mult _).add o).K _
   have H1 := hom_rot μ0
   have H2 := hom_rot mi
   have k1 : ∀ ν : ℂ, rot ν (kk κ) = K (κ / 2) := fun ν => rot_K _
   have l1 : ∀ ν : ℂ, rot ν ll = K (1 / 2) := fun ν => rot_K _
   rw [EE, Ya, Yb, H1.sub, H2.add]
   simp only [H1.mul, H2.mul, k1, l1, QQ, CC, SS, hom_comp H1 om, hom_comp H2 om, hom_comp H1 od, hom_comp H2 od, m1, m2, d1, d2,
-    comp_scale κ0 c0, comp_scale κ0 c1, kk1, K_one, one_mul]
+    comp_scale κ0 c0 oA, comp_scale κ0 c1 oA, comp_scale κ0 c0 oB, comp_scale κ0 c1 oB, kk1, K_one, one_mul]
   rw [EL]; ring
 
 theorem Dio.max {lam : ℂ} {γ τ : ℝ} (hγ : 0 < γ) (h : Dio lam γ τ) : Dio lam γ (max τ 1) := fun s hs => by
@@ -156,14 +158,15 @@ theorem treschev_complex (θ γ τ : ℝ) (hγ : 0 < γ)
 
 /-! ### Reality -/
 noncomputable def cj1 : PowerSeries ℂ →+* PowerSeries ℂ := PowerSeries.map (starRingEnd ℂ)
-noncomputable def cj : DS →+* DS := PowerSeries.map cj1
+noncomputable def cj : DS →+* DS := MvPowerSeries.map (starRingEnd ℂ)
 theorem coeff_cj1 (i : ℕ) (c : PowerSeries ℂ) : coeff i (cj1 c) = starRingEnd ℂ (coeff i c) := PowerSeries.coeff_map _ _ _
 theorem cf_cj (F : DS) (p : ℕ × ℕ) : cf (cj F) p = starRingEnd ℂ (cf F p) := by
-  rw [cf, cj, PowerSeries.coeff_map, coeff_cj1]; rfl
+  rw [cf, cj, MvPowerSeries.coeff_map, cf]
 theorem cj_K (c : ℂ) : cj (K c) = K (starRingEnd ℂ c) := ext_cf fun p => by
   rw [cf_cj, cf_K, cf_K]; split_ifs <;> simp
-theorem cj_comp (c : PowerSeries ℂ) (G : DS) : cj (comp c G) = comp (cj1 c) (cj G) := ext_cf fun p => by
-  rw [cf_cj, comp, comp, cf_ofCf, cf_ofCf, map_sum]
+theorem cj_ord {n : ℕ} {F : DS} (h : Ord n F) : Ord n (cj F) := fun p hp => by rw [cf_cj, h p hp, map_zero]
+theorem cj_comp (c : PowerSeries ℂ) {G : DS} (o : Ord 1 G) : cj (comp c G) = comp (cj1 c) (cj G) := ext_cf fun p => by
+  rw [cf_cj, cf_comp o, cf_comp (cj_ord o), map_sum]
   exact sum_congr rfl fun i _ => by rw [map_mul, coeff_cj1, ← map_pow, cf_cj]
 theorem cj_rot (ν : ℂ) (F : DS) : cj (rot ν F) = rot (starRingEnd ℂ ν) (cj F) := ext_cf fun p => by
   rw [cf_cj, cf_rot, cf_rot, cf_cj, map_mul, map_zpow₀]
@@ -171,21 +174,25 @@ theorem cj_dd (c : PowerSeries ℂ) : cj1 (dd c) = dd (cj1 c) := by
   ext i; rw [coeff_cj1, coeff_dd, coeff_dd, coeff_cj1, map_mul]; congr 1; simp
 theorem cj_two : starRingEnd ℂ 2 = 2 := map_ofNat _ 2
 theorem cj_cos : cj1 cosc = cosc := by
-  ext i; rw [coeff_cj1, cosc, coeff_mk]; simp [add_comm, cj_two]
+  ext i; rw [coeff_cj1, coeff_cosc]; simp [add_comm, cj_two]
 theorem cj_sin : cj1 sinc = sinc := by
-  ext i; rw [coeff_cj1, sinc, coeff_mk]
+  ext i; rw [coeff_cj1, coeff_sinc]
   simp only [map_div₀, map_sub, map_mul, map_pow, map_neg, Complex.conj_I, neg_neg, map_natCast, map_ofNat]
   rw [show (-Complex.I) ^ i - Complex.I ^ i = -(Complex.I ^ i - (-Complex.I) ^ i) by ring,
     show 2 * -Complex.I * (i.factorial : ℂ) = -(2 * Complex.I * i.factorial) by ring, neg_div_neg_eq]
 
-theorem EL_inv (lam : ℂ) (f : PowerSeries ℂ) (φ : DS) : EL lam⁻¹ f φ = EL lam f φ := by
+theorem EL_inv (lam : ℂ) (f : PowerSeries ℂ) {φ : DS} (o : Ord 1 φ) : EL lam⁻¹ f φ = EL lam f φ := by
+  have o1 : Ord 1 (rot lam φ) := o.mult _
+  have o2 : Ord 1 (rot lam⁻¹ φ) := o.mult _
   have e : ∀ A B : DS, K (1 / 2) * (A - B) = -(K (1 / 2) * (B - A)) := fun A B => by ring
-  rw [EL, EL, inv_inv, add_comm (rot lam φ) φ, e (rot lam φ) φ, comp_cos_neg, comp_sin_neg,
-    add_comm φ (rot lam⁻¹ φ), e φ (rot lam⁻¹ φ), comp_cos_neg, comp_sin_neg]
+  rw [EL, EL, inv_inv, add_comm (rot lam φ) φ, e (rot lam φ) φ, comp_cos_neg ((o.sub o1).K _), comp_sin_neg ((o.sub o1).K _),
+    add_comm φ (rot lam⁻¹ φ), e φ (rot lam⁻¹ φ), comp_cos_neg ((o2.sub o).K _), comp_sin_neg ((o2.sub o).K _)]
   ring
-theorem EL_cj (lam : ℂ) (f : PowerSeries ℂ) (φ : DS) : cj (EL lam f φ) = EL (starRingEnd ℂ lam) (cj1 f) (cj φ) := by
+theorem EL_cj (lam : ℂ) (f : PowerSeries ℂ) {φ : DS} (o : Ord 1 φ) : cj (EL lam f φ) = EL (starRingEnd ℂ lam) (cj1 f) (cj φ) := by
   have h : cj (K (1 / 2)) = K (1 / 2) := by rw [cj_K]; congr 1; simp [cj_two]
-  simp only [EL, map_add, map_sub, map_mul, cj_comp, cj_rot, cj_dd, cj_cos, cj_sin, h, map_inv₀]
+  have o1 : Ord 1 (rot lam φ) := o.mult _
+  have o2 : Ord 1 (rot lam⁻¹ φ) := o.mult _
+  simp only [EL, map_add, map_sub, map_mul, cj_comp _ ((o2.add o).K _), cj_comp _ ((o2.sub o).K _), cj_comp _ ((o.add o1).K _), cj_comp _ ((o.sub o1).K _), cj_rot, cj_dd, cj_cos, cj_sin, h, map_inv₀]
 
 /-- **Main theorem.** Let λ = e^{iθ} satisfy |λ^s - 1| ≥ γ|s|^{-τ} for all integers s ≠ 0. Then the formal series f exists,
 is unique, is real and has a positive radius of convergence; the conjugating series φ can be chosen convergent,
@@ -205,8 +212,10 @@ theorem treschev (θ γ τ : ℝ) (hγ : 0 < γ)
   have h' : Formal (Complex.exp (θ * Complex.I)) (cj1 f) (cj φ) := by
     refine ⟨fun i hi => by rw [coeff_cj1, h.even i hi, map_zero], by rw [coeff_cj1, h.f0, map_one], by rw [cf_cj, h.z0, map_zero],
       by rw [cf_cj, h.z1, map_one], by rw [cf_cj, h.z2, map_one], ?_⟩
-    have := EL_cj (Complex.exp (θ * Complex.I)) f φ
-    rwa [h.eq, map_zero, hl, EL_inv, eq_comm] at this
+    have o : Ord 1 φ := fun p hp => by
+      rw [show p = (0, 0) from Prod.ext (by simp only; omega) (by simp only; omega)]; exact h.z0
+    have := EL_cj (Complex.exp (θ * Complex.I)) f o
+    rwa [h.eq, map_zero, hl, EL_inv _ _ (cj_ord o), eq_comm] at this
   have := congrArg (coeff i) (u _ _ h')
   rw [coeff_cj1] at this
   exact Complex.conj_eq_iff_im.mp this

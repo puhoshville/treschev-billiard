@@ -70,9 +70,9 @@ theorem E_incr_ord {κ μ : ℂ} {u : DS} (hφ : Ord 1 φ) (hu : Ord 1 u) {n : �
   refine ext_cf fun p => ?_
   simp only [EE, cf_sub, cf_add, cf_rot, cf_mult]; ring
 
-theorem E_dq_ord {κ μ : ℂ} {dq : PowerSeries ℂ} {n : ℕ} (c0 : ∀ i < n + 1, coeff i dq = 0) : Ord n (EE κ μ dq φ) := by
+theorem E_dq_ord (hφ : Ord 1 φ) {κ μ : ℂ} {dq : PowerSeries ℂ} {n : ℕ} (c0 : ∀ i < n + 1, coeff i dq = 0) : Ord n (EE κ μ dq φ) := by
   have low : ∀ (c : PowerSeries ℂ) (N : ℕ), (∀ i < N, coeff i c = 0) → Ord N (comp c (mm κ μ φ)) := fun c N hc p hp => by
-    rw [comp, cf_ofCf]
+    rw [cf_comp (mm_ord hφ)]
     refine sum_eq_zero fun i hi => ?_
     rw [hc i (by have := mem_range.mp hi; omega), zero_mul]
   have o0 : Ord n (QQ κ μ φ dq) := low _ _ fun i hi => c0 i (by omega)
@@ -96,7 +96,7 @@ theorem h_incr {κ μ : ℂ} {u : DS} {r A R U : ℝ} (hμ : ‖μ‖ = 1) (hφ 
   have s1 : s ≤ 1 := by rw [hs', div_le_one hR]; linarith
   have nα : nm r (mm κ μ u) ≤ ENNReal.ofReal V := (nm_mm hμ hU nu).trans (ENNReal.ofReal_le_ofReal (by nlinarith))
   have nβ : nm r (dm μ u) ≤ ENNReal.ofReal V := (nm_dm hμ hU nu).trans (ENNReal.ofReal_le_ofReal (by nlinarith))
-  have tc := tay_exp nd _ cos_coef
+  have tc := tay_exp (dm_ord hφ) nd _ cos_coef
   have T2 := (T.deriv hA hR).deriv (by positivity) (by positivity)
   have a := (rem_bounds (mm_ord hφ) (mm_ord hu) hA hR T V0 nα (by linarith) (s := s) (by rw [hs']; gcongr; linarith)).1
   have b := (rem_bounds (mm_ord hφ) (mm_ord hu) (by positivity) (by positivity) T2 V0 nα (by linarith) (s := s)
@@ -166,17 +166,17 @@ theorem zeta_stable {u : DS} {r δ ω k x y : ℝ} (hk : k = ‖ka θ‖) (hr : 
   set V := vS (φ + u) θ with hV
   obtain ⟨iv, hi, ni⟩ := n1_inv _ dV
   have d4 : 4 / δ ^ 2 = 4 * y ^ 2 := by rw [eδ]; field_simp
-  have nI := (comp_zeta ad6 t4 hδ hδ1 iv).trans (mul_le_mul' le_rfl ni)
+  have nI := (comp_zeta zo ad6 t4 hδ hδ1 iv).trans (mul_le_mul' le_rfl ni)
   rw [← ENNReal.ofReal_mul (by positivity), d4] at nI
   have hI : comp (dd V) (zS φ θ) * comp iv (zS φ θ) = 1 := by rw [← comp_mul zo, hi, comp_one zo]
   have nw := n1_vS (θ := θ) u hω nu
   rw [← hk] at nw
-  have cw := (comp_zeta ad6 t4 hδ hδ1 (vS u θ)).trans (mul_le_mul' le_rfl ((n1_mono l6 _).trans nw))
+  have cw := (comp_zeta zo ad6 t4 hδ hδ1 (vS u θ)).trans (mul_le_mul' le_rfl ((n1_mono l6 _).trans nw))
   rw [← ENNReal.ofReal_mul (by positivity), d4] at cw
   have nmu := nm_mm (κ := ka θ) (mu_norm (θ := θ)) hω ((nm_mono r (l7.trans l6) u).trans nu)
   rw [← hk] at nmu
   have ha : nm (r * E * E) (mm (ka θ) (mu θ) (φ + u) - comp V (zS φ θ)) ≤ ENNReal.ofReal (5 * y ^ 2 * (k * ω)) := by
-    rw [mm_add, hV, vS_add, comp_add, vz,
+    rw [mm_add, hV, vS_add, comp_add zo, vz,
       show mm (ka θ) (mu θ) φ + mm (ka θ) (mu θ) u - (mm (ka θ) (mu θ) φ + comp (vS u θ) (zS φ θ)) =
         mm (ka θ) (mu θ) u - comp (vS u θ) (zS φ θ) by ring]
     refine (bsub nmu cw (by positivity) (by positivity)).trans (ENNReal.ofReal_le_ofReal ?_)
