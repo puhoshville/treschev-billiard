@@ -6,18 +6,22 @@ Consider a billiard table symmetric about two axes. There is exactly one formal 
 
 **Theorem.** Let λ = e^{iθ} satisfy |λ^s − 1| ≥ γ|s|^{−τ} for all integers s ≠ 0, with some γ > 0. Then the series of the table (as a support function) has real coefficients and a positive radius of convergence, it is the only formal solution, and the conjugacy to the rotation can be chosen convergent.
 
+**Any dimension.** A second paper proves the same for billiards in R^{n+1} symmetric with respect to all coordinate hyperplanes, for every n ≥ 1. This is Conjecture 1 of Treschev's paper [arXiv:1612.00187](https://arxiv.org/abs/1612.00187): the series of the boundary converges and is unique. The conjugacy is not unique, and it can be chosen convergent.
+
 ## Status
 
-- The theorem above is fully checked by Lean. There is no `sorry`, and only the standard axioms `propext`, `Classical.choice` and `Quot.sound` are used.
+- The planar theorem above is fully checked by Lean. There is no `sorry`, and only the standard axioms `propext`, `Classical.choice` and `Quot.sound` are used.
 - Also checked by Lean: the derivation of the functional equation from the reflection law, the coefficients f₂ and f₄, the consequence for actual billiard tables (Theorem 1.3 of the paper), and the same theorem in Treschev's own coordinates, where the boundary is a graph (Section 1.3).
-- The paper has not been peer reviewed. Comments and corrections are welcome.
+- The convergence theorem in any dimension is also fully checked by Lean, under the same conditions. Its consequence for actual domains in R^{n+1} (Theorem 1.3 of the second paper) is **not** formalized; it has an ordinary proof in the paper.
+- The papers have not been peer reviewed. Comments and corrections are welcome.
 
 ## Contents
 
 | Path | What it is |
 |---|---|
-| [`paper/`](paper/) | The paper: [PDF](paper/treschev-convergence.pdf) and LaTeX source |
-| [`lean/`](lean/) | The Lean 4 formalization, about 9900 lines |
+| [`paper/treschev-convergence`](paper/) | The planar paper: [PDF](paper/treschev-convergence.pdf), LaTeX source and annotated HTML |
+| [`paper/treschev-ndim`](paper/) | The paper on any dimension: [PDF](paper/treschev-ndim.pdf), LaTeX source and annotated HTML |
+| [`lean/`](lean/) | The Lean 4 formalization: about 9900 lines for the planar case and 9400 for any dimension (`lean/Treschev/N/`) |
 | [`numerics/`](numerics/) | Python checks and their output; they are not part of the proof |
 
 ## Checking the proof
@@ -33,7 +37,7 @@ lake build
 Lean (v4.38.0-rc2) and Mathlib are pinned in `lean-toolchain` and `lake-manifest.json`. To list the axioms used by the theorems:
 
 ```sh
-printf 'import Treschev\n#print axioms Treschev.treschev\n#print axioms Treschev.billiard\n#print axioms Treschev.treschev_graph\n' | lake env lean --stdin
+printf 'import Treschev\n#print axioms Treschev.treschev\n#print axioms Treschev.billiard\n#print axioms Treschev.treschev_graph\n#print axioms Treschev.N.treschev_conjecture\n' | lake env lean --stdin
 ```
 
 The main theorem is `Treschev.treschev` in [`lean/Treschev/Final.lean`](lean/Treschev/Final.lean). To trust the result you need to read only its statement and the definitions it uses: `EL` (the functional equation) and `Formal` (a formal solution) in the same file, and the basic operations on double power series `DS`, `ix`, `cf`, `ofCf`, `K`, `mult`, `rot`, `dd`, `comp`, `cosc`, `sinc` (most of them are short names for Mathlib objects: `DS` is `MvPowerSeries (Fin 2) ℂ`, `cf` its `coeff` at the exponent `ix (j,k)`, `K` its `C`, `comp` is `PowerSeries.subst`, and `dd`, `cosc`, `sinc` are the derivative, cosine and sine series; `rot_eq_rescale` shows that `rot` is `MvPowerSeries.rescale`).
@@ -43,7 +47,9 @@ Two more theorems are stated in [`lean/Treschev/Table/`](lean/Treschev/Table/):
 - `Treschev.billiard` in `Main.lean`: the convex table whose billiard map is analytically conjugate to a rotation near a two-periodic orbit (Theorem 1.3 of the paper). The Lean statement also says that the boundary does not lie on an ellipse near the bounce points. Besides Mathlib it uses one definition, `Bounce` in `Chord.lean` (the reflection law).
 - `Treschev.treschev_graph` in `GraphMain.lean`: the theorem for the boundary given as a graph, with Treschev's multiplier λ_* = −λ. Besides `Formal` and the definitions above it uses `GraphSol`, `chordSq`, `force` in `GraphEq.lean` and `IsGraph`, `px`, `py` in `Graph.lean`.
 
-### From the paper to the code
+The theorem in any dimension is `Treschev.N.treschev_conjecture` in [`lean/Treschev/N/Final.lean`](lean/Treschev/N/Final.lean). Its statement, `TreschevConjecture`, is in [`lean/Treschev/N/Conjecture.lean`](lean/Treschev/N/Conjecture.lean), which imports only Mathlib, so it can be read separately from the proof. The table for this part is in Section 9 of the second paper.
+
+### From the planar paper to the code
 
 | Paper | Lean | File in `lean/Treschev/` |
 |---|---|---|
@@ -75,9 +81,11 @@ python final_check.py            # the equation from the Lean theorem on the com
 python series.py 40 gold 0 1500  # order, angle (gold | sqrt2 | e), third derivative, precision in bits
 ```
 
+`ndim_solve.py`, `ndim_newton.py` and `ndim_averaging.py` are experiments for n = 2.
+
 ## License
 
-The code in `lean/` and `numerics/` is released under the [Apache License 2.0](LICENSE). The text of the paper in `paper/` is © Dmitrii Pukhov.
+The code in `lean/` and `numerics/` is released under the [Apache License 2.0](LICENSE). The text of the papers in `paper/` is © Dmitrii Pukhov.
 
 ## Use of AI
 
