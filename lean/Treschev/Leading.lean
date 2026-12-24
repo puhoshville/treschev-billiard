@@ -8,7 +8,7 @@ namespace Treschev
 
 theorem comp_low {c : PowerSeries ℂ} {N : ℕ} (hc : ∀ i < N, coeff i c = 0) {G : DS} (hG : Ord 1 G) : Ord N (comp c G) :=
   fun p hp => by
-    rw [comp, cf_ofCf]
+    rw [cf_comp hG]
     refine sum_eq_zero fun i hi => ?_
     rw [hc i (by have := mem_range.mp hi; omega), zero_mul]
 
@@ -22,8 +22,8 @@ theorem lead_mul {n : ℕ} {u : DS} (hu : Ord n u) (A : DS) {p : ℕ × ℕ} (hp
   exact this
 
 theorem cf00_mul (A B : DS) : cf (A * B) (0, 0) = cf A (0, 0) * cf B (0, 0) := lead_mul (Ord.zero B) A rfl
-theorem cf00_comp (c : PowerSeries ℂ) (G : DS) : cf (comp c G) (0, 0) = coeff 0 c := by
-  rw [comp, cf_ofCf]; simp [cf_one]
+theorem cf00_comp {G : DS} (hG : Ord 1 G) (c : PowerSeries ℂ) : cf (comp c G) (0, 0) = coeff 0 c := by
+  rw [cf_comp hG]; simp [cf_one]
 
 theorem lin_quad {c : PowerSeries ℂ} {G η : DS} {n : ℕ} (hn : 1 ≤ n) (hG : Ord 1 G) (hη : Ord n η) :
     Ord (n + 1) (comp c (G + η) - comp c G - comp (dd c) G * η) := by
@@ -60,7 +60,7 @@ theorem E_lin (μ0 : μ ≠ 0) {n : ℕ} (hn : 1 ≤ n) (hφ : Ord 1 φ) (hu : O
   have p1 := (prod_quad hn b1 c1 (lin_quad hn om oα) (lin_quad hn od oβ)).mull (kk κ)
   have p2 := (prod_quad hn a1 d1 (lin_quad hn om oα) (lin_quad hn od oβ)).mull ll
   have cn : comp (dd cosc) (dm μ φ) = -comp sinc (dm μ φ) := by
-    rw [dd_cos]; exact comp_neg hφ der_Dw _ _
+    rw [dd_cos]; exact comp_negl (dm_ord hφ) _
   have na := p1.sub p2
   have nb := p1.add p2
   have ea : Ya κ μ q (φ + u) - Ya κ μ q φ - (Haa κ μ q φ * rot μ⁻¹ u + Hab κ μ q φ * rot μ u) =
@@ -106,27 +106,25 @@ noncomputable def mlt (κ lam : ℂ) (q : PowerSeries ℂ) (s : ℤ) : ℂ :=
 
 theorem coeff0_dd2 (q : PowerSeries ℂ) : coeff 0 (dd (dd q)) = 2 * coeff 2 q := by
   rw [coeff_dd, coeff_dd]; push_cast; ring
-theorem C00 : cf (CC μ φ) (0, 0) = 1 := by rw [CC, cf00_comp, cosc, coeff_mk]; simp
-theorem S00 : cf (SS μ φ) (0, 0) = 0 := by rw [SS, cf00_comp, sinc, coeff_mk]; simp
+theorem C00 (hφ : Ord 1 φ) : cf (CC μ φ) (0, 0) = 1 := by rw [CC, cf00_comp (dm_ord hφ), coeff_cosc]; simp
+theorem S00 (hφ : Ord 1 φ) : cf (SS μ φ) (0, 0) = 0 := by rw [SS, cf00_comp (dm_ord hφ), coeff_sinc]; simp
 theorem k00 : cf (kk κ) (0, 0) = κ / 2 := by rw [kk, cf_K, if_pos rfl]
 theorem l00 : cf ll (0, 0) = 1 / 2 := by rw [ll, cf_K, if_pos rfl]
-theorem h00_eq : cf (hh κ μ q φ) (0, 0) = Aq κ q + coeff 0 q / 4 := by
-  rw [hh, diag_rot, Hab, cf_add]; simp only [cf00_mul, C00, k00, l00, QQ, cf00_comp, coeff0_dd2, Aq]; ring
-theorem B00_eq : cf (BB κ μ q φ) (0, 0) = 2 * (Aq κ q - coeff 0 q / 4) := by
+theorem h00_eq (hφ : Ord 1 φ) : cf (hh κ μ q φ) (0, 0) = Aq κ q + coeff 0 q / 4 := by
+  rw [hh, diag_rot, Hab, cf_add]; simp only [cf00_mul, C00 hφ, k00, l00, QQ, cf00_comp (mm_ord hφ), coeff0_dd2, Aq]; ring
+theorem B00_eq (hφ : Ord 1 φ) : cf (BB κ μ q φ) (0, 0) = 2 * (Aq κ q - coeff 0 q / 4) := by
   rw [BB, cf_add, diag_rot, diag_rot, Haa, Hbb, cf_sub, cf_sub, cf_sub, cf_add]
-  simp only [cf00_mul, C00, S00, k00, l00, QQ, cf00_comp, coeff0_dd2, Aq]; ring
+  simp only [cf00_mul, C00 hφ, S00 hφ, k00, l00, QQ, cf00_comp (mm_ord hφ), coeff0_dd2, Aq]; ring
 
-theorem Lop_lead {n : ℕ} (hu : Ord n u) {p : ℕ × ℕ} (hp : p.1 + p.2 = n) :
+theorem Lop_lead (hφ : Ord 1 φ) {n : ℕ} (hu : Ord n u) {p : ℕ × ℕ} (hp : p.1 + p.2 = n) :
     cf (Lop (μ * μ) (hh κ μ q φ) (BB κ μ q φ) u) p = mlt κ (μ * μ) q ((p.1 : ℤ) - p.2) * cf u p := by
   have hr : ∀ ν : ℂ, Ord n (rot ν u) := fun ν => hu.mult _
-  rw [Lop, cf_add, cf_add, lead_mul (hr _) _ hp, lead_mul hu _ hp, lead_mul (hr _) _ hp, diag_rot, h00_eq, B00_eq,
+  rw [Lop, cf_add, cf_add, lead_mul (hr _) _ hp, lead_mul hu _ hp, lead_mul (hr _) _ hp, diag_rot, h00_eq hφ, B00_eq hφ,
     cf_rot, cf_rot, mlt]
   ring
 
 /-! ### Binomial coefficients of m^n -/
-theorem cf_X_mul (F : DS) (j k : ℕ) : cf (X * F) (j + 1, k) = cf F (j, k) := by simp [cf, PowerSeries.coeff_succ_X_mul]
-theorem cf_X_mul0 (F : DS) (k : ℕ) : cf (X * F) (0, k) = 0 := by simp [cf]
-theorem cf_lin_pow (n : ℕ) : ∀ p : ℕ × ℕ, cf (((X : DS) + ww) ^ n) p = if p.1 + p.2 = n then (n.choose p.1 : ℂ) else 0 := by
+theorem cf_lin_pow (n : ℕ) : ∀ p : ℕ × ℕ, cf ((zz + ww) ^ n) p = if p.1 + p.2 = n then (n.choose p.1 : ℂ) else 0 := by
   induction n with
   | zero =>
     rintro ⟨a, b⟩
@@ -159,7 +157,7 @@ structure Nrm (φ : DS) : Prop where
   a : cf φ (1, 0) = 1
   b : cf φ (0, 1) = 1
 
-theorem Nrm.sub_lin (h : Nrm φ) : Ord 2 (φ - (X + ww)) := by
+theorem Nrm.sub_lin (h : Nrm φ) : Ord 2 (φ - (zz + ww)) := by
   have l := cf_lin_pow 1
   rw [pow_one] at l
   rintro ⟨a, b⟩ hp
@@ -172,9 +170,9 @@ theorem Nrm.sub_lin (h : Nrm φ) : Ord 2 (φ - (X + ww)) := by
 
 theorem mm_pow_lead (hκ : κ * (μ + μ⁻¹) = 1) (h : Nrm φ) (n : ℕ) {p : ℕ × ℕ} (hp : p.1 + p.2 = n) :
     cf (mm κ μ φ ^ n) p = (n.choose p.1 : ℂ) / 2 ^ n := by
-  have ol : Ord 1 ((X : DS) + ww) := fun r hr => by
+  have ol : Ord 1 (zz + ww) := fun r hr => by
     have := cf_lin_pow 1 r; rw [pow_one] at this; rw [this, if_neg (by omega)]
-  have e1 : mm κ μ ((X : DS) + ww) = K (1 / 2) * (X + ww) := by
+  have e1 : mm κ μ (zz + ww) = K (1 / 2) * (zz + ww) := by
     have l := cf_lin_pow 1
     rw [pow_one] at l
     refine ext_cf ?_
@@ -186,17 +184,17 @@ theorem mm_pow_lead (hκ : κ * (μ + μ⁻¹) = 1) (h : Nrm φ) (n : ℕ) {p : 
       · simp; linear_combination hκ / 2
       · simp; linear_combination hκ / 2
     · simp
-  have o2 : Ord 2 (mm κ μ φ - K (1 / 2) * (X + ww)) := by
-    have e : mm κ μ φ - K (1 / 2) * (X + ww) = mm κ μ (φ - (X + ww)) := by
-      rw [← e1]; have := mm_add (κ := κ) (μ := μ) (φ := φ - (X + ww)) (u := X + ww)
+  have o2 : Ord 2 (mm κ μ φ - K (1 / 2) * (zz + ww)) := by
+    have e : mm κ μ φ - K (1 / 2) * (zz + ww) = mm κ μ (φ - (zz + ww)) := by
+      rw [← e1]; have := mm_add (κ := κ) (μ := μ) (φ := φ - (zz + ww)) (u := zz + ww)
       rw [sub_add_cancel] at this; rw [this]; ring
     rw [e]; exact ((h.sub_lin.mult _).add (h.sub_lin.mult _)).K _
-  have key : cf (mm κ μ φ ^ n) p = cf ((K (1 / 2) * (X + ww)) ^ n) p := by
+  have key : cf (mm κ μ φ ^ n) p = cf ((K (1 / 2) * (zz + ww)) ^ n) p := by
     rcases n with _ | n
     · simp
     · have := Ord.pow_sub (mm_ord h.o) (ol.K _) o2 n p (by omega)
       rwa [cf_sub, sub_eq_zero] at this
-  have kp0 : ∀ (c : ℂ) n, K c ^ n = K (c ^ n) := fun c n => by rw [K, K, map_pow, map_pow]
+  have kp0 : ∀ (c : ℂ) n, K c ^ n = K (c ^ n) := fun c n => by rw [K, K, map_pow]
   have kp := kp0 (1 / 2)
   rw [key, mul_pow, kp, cf_K_mul, cf_lin_pow, if_pos hp]
   rw [one_div, inv_pow]; field_simp
@@ -208,11 +206,11 @@ theorem E_dq_lead (hκ : κ * (μ + μ⁻¹) = 1) (h : Nrm φ) {dq : PowerSeries
   have o0 : Ord (n + 1) (QQ κ μ φ dq) := comp_low hd (mm_ord h.o)
   have o1 : Ord n (QQ κ μ φ (dd dq)) := comp_low (fun i hi => by rw [coeff_dd, hd _ (by omega), zero_mul]) (mm_ord h.o)
   have c1 : cf (QQ κ μ φ (dd dq)) p = coeff (n + 1) dq * ((n : ℂ) + 1) * ((n.choose p.1 : ℂ) / 2 ^ n) := by
-    rw [QQ, comp, cf_ofCf, sum_eq_single n (fun i hi hne => by
+    rw [QQ, cf_comp (mm_ord h.o), sum_eq_single n (fun i hi hne => by
       have := mem_range.mp hi; rw [coeff_dd, hd _ (by omega), zero_mul, zero_mul]) (fun hh => absurd (mem_range.mpr (by omega)) hh),
       coeff_dd, mm_pow_lead hκ h n hp]
   have a1 : cf (kk κ * QQ κ μ φ (dd dq) * CC μ φ) p = κ / 2 * cf (QQ κ μ φ (dd dq)) p := by
-    rw [mul_comm, lead_mul (o1.mull _) _ hp, C00, one_mul, lead_mul o1 _ hp, k00]
+    rw [mul_comm, lead_mul (o1.mull _) _ hp, C00 h.o, one_mul, lead_mul o1 _ hp, k00]
   have a2 : cf (ll * QQ κ μ φ dq * SS μ φ) p = 0 := ((o0.mull _).mulr _) p (by omega)
   rw [EE, cf_add, cf_rot, cf_rot, Ya, Yb, cf_sub, cf_add, a1, a2, c1]; ring
 
@@ -223,8 +221,8 @@ theorem lead_all (μ0 : μ ≠ 0) (hκ : κ * (μ + μ⁻¹) = 1) {n : ℕ} (hn 
       κ / 2 * (μ ^ ((p.1 : ℤ) - p.2) + μ⁻¹ ^ ((p.1 : ℤ) - p.2)) *
       (coeff (n + 1) dq * ((n : ℂ) + 1)) * ((n.choose p.1 : ℂ) / 2 ^ n) := by
   have a := E_lin (κ := κ) (q := q) μ0 hn hφ hu p (by omega)
-  rw [cf_sub, cf_sub, Lop_lead hu hp] at a
-  rw [EE_add_q, cf_add, E_dq_lead hκ h' hd hp]
+  rw [cf_sub, cf_sub, Lop_lead hφ hu hp] at a
+  rw [EE_add_q h'.o, cf_add, E_dq_lead hκ h' hd hp]
   linear_combination a
 
 theorem EE_zero (hq : coeff 1 q = 0) : EE κ μ q 0 = 0 := by
@@ -238,7 +236,7 @@ theorem EE_zero (hq : coeff 1 q = 0) : EE κ μ q 0 = 0 := by
   have m0 : mm κ μ 0 = 0 := by rw [mm, r0, r0]; ring
   have d0 : dm μ 0 = 0 := by rw [dm, r0, r0]; ring
   have k0 : K (0 : ℂ) = 0 := by simp [K]
-  have s0 : SS μ 0 = 0 := by rw [SS, d0, c0, sinc, coeff_mk]; simp [k0]
+  have s0 : SS μ 0 = 0 := by rw [SS, d0, c0, coeff_sinc]; simp [k0]
   have q1 : QQ κ μ 0 (dd q) = 0 := by rw [QQ, m0, c0, coeff_dd, zero_add, hq, zero_mul, k0]
   rw [EE, Ya, Yb, s0, q1]
   simp only [mul_zero, zero_mul, sub_zero, add_zero, r0]

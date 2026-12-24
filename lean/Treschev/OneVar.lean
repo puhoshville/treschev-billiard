@@ -8,9 +8,18 @@ open scoped ENNReal
 namespace Treschev
 
 /-- one-variable series as a double series -/
-noncomputable def emb : PowerSeries ℂ →+* DS := PowerSeries.map (PowerSeries.C (R := ℂ))
+noncomputable def emb : PowerSeries ℂ →+* DS := (PowerSeries.substAlgHom (R := ℂ) (S := ℂ) (HasSubst.X (0 : Fin 2))).toRingHom
 theorem cf_emb (g) (p : ℕ × ℕ) : cf (emb g) p = if p.2 = 0 then coeff p.1 g else 0 := by
-  simp [cf, emb, PowerSeries.coeff_C]
+  have o : Ord 1 zz := fun q hq => by
+    have := cf_Xpow 1 q; rw [pow_one] at this
+    rw [this, if_neg]; rintro rfl; simp at hq
+  have e : emb g = comp g zz := congrFun (PowerSeries.coe_substAlgHom (HasSubst.X (0 : Fin 2))) g
+  rw [e, cf_comp o]
+  simp only [cf_Xpow]
+  split_ifs with h
+  · rw [sum_eq_single p.1 (fun b _ hb => by rw [if_neg (by rintro rfl; exact hb rfl), mul_zero])
+      (fun hh => absurd (mem_range.mpr (by omega)) hh), if_pos (show p = (p.1, 0) from Prod.ext rfl h), mul_one]
+  · exact sum_eq_zero fun b _ => by rw [if_neg (by rintro rfl; exact h rfl), mul_zero]
 noncomputable def n1 (r : ℝ) (g : PowerSeries ℂ) : ℝ≥0∞ := ∑' i, ‖coeff i g‖ₑ * ENNReal.ofReal r ^ i
 theorem n1_emb (r g) : n1 r g = nm r (emb g) := by
   rw [nm_iter]; unfold n1
@@ -28,17 +37,17 @@ theorem n1_dd {r δ : ℝ} (hr : 0 < r) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (g) :
 theorem n1_inv {r : ℝ} (g) (h : n1 r (g - 1) ≤ ENNReal.ofReal (1 / 2)) :
     ∃ g', g * g' = 1 ∧ n1 r g' ≤ ENNReal.ofReal 2 := by
   obtain ⟨G', h1, h2⟩ := exists_inv r (emb g) 1 one_ne_zero (by rw [K_one, ← map_one emb, ← map_sub, ← n1_emb]; simpa using h)
-  refine ⟨PowerSeries.map (PowerSeries.constantCoeff (R := ℂ)) G', ?_, ?_⟩
-  · have := congrArg (PowerSeries.map (PowerSeries.constantCoeff (R := ℂ))) h1
-    rw [map_mul, map_one] at this
-    convert this using 2
-    ext n; simp [emb]
+  refine ⟨PowerSeries.mk fun a => cf G' (a, 0), ?_, ?_⟩
+  · ext n
+    have := congrArg (fun F => cf F (n, 0)) h1
+    have a0 : antidiagonal 0 = {((0, 0) : ℕ × ℕ)} := rfl
+    simp only [cf_mul, cf_one, a0, sum_singleton, cf_emb, if_true] at this
+    rw [PowerSeries.coeff_mul, PowerSeries.coeff_one]
+    simp only [coeff_mk]; rw [this]; simp
   · rw [n1_emb]
     refine le_trans (ENNReal.tsum_le_tsum fun p => ?_) (h2.trans (by simp))
     rw [cf_emb]; split_ifs with h0
-    · have : coeff p.1 (PowerSeries.map (PowerSeries.constantCoeff (R := ℂ)) G') = cf G' p := by
-        rw [cf, h0]; simp
-      rw [this]
+    · rw [coeff_mk, show (p.1, 0) = p from Prod.ext rfl h0.symm]
     · simp
 
 /-- **Cauchy estimates in the adapted coordinate**: all derivatives of q, read through v. -/
@@ -234,9 +243,9 @@ theorem zpow_nm (h : Adapted ζ e ρ ε) (hε : ε ≤ 1 / 4) {δ : ℝ} (hδ : 
   exact ENNReal.ofReal_le_ofReal (zpow_coef h hε N p)
 
 /-- Composition with ζ costs δ^{-2}, uniformly in the degree. -/
-theorem comp_zeta (h : Adapted ζ e ρ ε) (hε : ε ≤ 1 / 4) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) (g) :
+theorem comp_zeta (hζ : Ord 1 ζ) (h : Adapted ζ e ρ ε) (hε : ε ≤ 1 / 4) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) (g) :
     nm (ρ * Real.exp (-δ)) (comp g ζ) ≤ ENNReal.ofReal (4 / δ ^ 2) * n1 ρ g := by
-  refine (comp_norm _ g ζ).trans ?_
+  refine (comp_norm hζ _ g).trans ?_
   unfold n1; rw [← ENNReal.tsum_mul_left]
   refine ENNReal.tsum_le_tsum fun i => ?_
   calc _ ≤ ‖coeff i g‖ₑ * (ENNReal.ofReal (4 / δ ^ 2) * ENNReal.ofReal ρ ^ i) := by gcongr; exact zpow_nm h hε hδ hδ1 i
@@ -251,7 +260,7 @@ theorem tay_of_adapted (h : Adapted ζ e ρ ε) (hε : ε ≤ 1 / 4) {δ B : ℝ
   have r0 : 0 < ρ * Real.exp (-δ) := by positivity
   have h' := h.mono r0 (mul_le_of_le_one_right ρ0.le (Real.exp_le_one_iff.mpr (by linarith)))
   rw [← comp_subst hζ _ v hv]
-  refine (comp_zeta h' hε hδ hδ1 _).trans ?_
+  refine (comp_zeta hζ h' hε hδ hδ1 _).trans ?_
   refine (mul_le_mul' le_rfl ((iter_bound ρ0 hδ hδ1 q v hv hv' k).trans (mul_le_mul' le_rfl hq))).trans (le_of_eq ?_)
   rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
   congr 1

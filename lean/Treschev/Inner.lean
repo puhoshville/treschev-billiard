@@ -17,6 +17,13 @@ noncomputable def dg (F : DS) : DS := mult (fun p => if p.1 = p.2 then 1 else 0)
 
 @[simp] theorem cf_mult (d) (F : DS) (p) : cf (mult d F) p = d p * cf F p := by simp [mult]
 @[simp] theorem cf_rot (lam) (F : DS) (p) : cf (rot lam F) p = lam ^ ((p.1 : ℤ) - p.2) * cf F p := by simp [rot]
+/-- For λ ≠ 0 this is the substitution z ↦ λz, w ↦ λ⁻¹w of Mathlib. -/
+theorem rot_eq_rescale {lam : ℂ} (hl : lam ≠ 0) (F : DS) : rot lam F = MvPowerSeries.rescale ![lam, lam⁻¹] F := by
+  refine MvPowerSeries.ext fun n => ?_
+  have h := cf_rot lam F (n 0, n 1)
+  rw [cf, cf, ix_mk] at h
+  rw [h, MvPowerSeries.coeff_rescale, Finsupp.prod_fintype _ _ (fun i => pow_zero _), Fin.prod_univ_two]
+  simp [zpow_sub₀ hl, div_eq_mul_inv]
 @[simp] theorem cf_sw (F : DS) (p) : cf (sw F) p = cf F p.swap := by simp [sw]
 @[simp] theorem cf_neg (F : DS) (p) : cf (-F) p = -cf F p := by simp [cf]
 

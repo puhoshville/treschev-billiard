@@ -15,7 +15,7 @@ theorem sum_double (f : ℕ → DS) (n : ℕ) : ∑ i ∈ range (2 * n), f i = �
 theorem nm_ww {r : ℝ} : nm r ww ≤ ENNReal.ofReal r := by
   have c : ∀ p : ℕ × ℕ, cf ww p = if p = (0, 1) then 1 else 0 := fun p => by
     rcases p with ⟨a, b⟩
-    by_cases h : a = 0 <;> by_cases h' : b = 1 <;> simp [ww, cf, PowerSeries.coeff_C, PowerSeries.coeff_X, h, h']
+    have := cf_wpow 1 (a, b); rw [pow_one] at this; rw [this]
   unfold nm
   rw [tsum_eq_single (0, 1) (fun p h => by rw [c, if_neg h]; simp), c, if_pos rfl]; simp
 

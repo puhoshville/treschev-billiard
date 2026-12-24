@@ -5,3 +5,5 @@ import Treschev.Persistence
 import Treschev.Prop2
 import Treschev.Iterate
 import Treschev.Final
+import Treschev.Table.Main
+import Treschev.Table.GraphMain

@@ -6,7 +6,33 @@ open Finset PowerSeries
 open scoped ENNReal
 namespace Treschev
 
-noncomputable def TP (Z W : DS) (D : ℕ) (F : DS) : DS := ∑ a ∈ range D, comp (coeff a F) W * Z ^ a
+/-- the coefficient of z^a, a series in w -/
+noncomputable def row (a : ℕ) (F : DS) : PowerSeries ℂ := PowerSeries.mk fun b => cf F (a, b)
+theorem coeff_row (a b : ℕ) (F : DS) : coeff b (row a F) = cf F (a, b) := coeff_mk _ _
+/-- F as a series in z whose coefficients are series in w -/
+noncomputable def nest (F : DS) : PowerSeries (PowerSeries ℂ) := PowerSeries.mk fun a => row a F
+theorem nest_mul (F G : DS) : nest (F * G) = nest F * nest G := by
+  ext a b
+  rw [nest, coeff_mk, coeff_row, cf_mul, PowerSeries.coeff_mul, map_sum]
+  refine sum_congr rfl fun x _ => ?_
+  rw [PowerSeries.coeff_mul]
+  exact sum_congr rfl fun y _ => by rw [nest, nest, coeff_mk, coeff_mk, coeff_row, coeff_row]
+theorem row_add (a : ℕ) (F G : DS) : row a (F + G) = row a F + row a G := by
+  ext b; rw [map_add, coeff_row, coeff_row, coeff_row, cf_add]
+theorem row_K (a : ℕ) (c : ℂ) (F : DS) : row a (K c * F) = PowerSeries.C c * row a F := by
+  ext b; rw [PowerSeries.coeff_C_mul, coeff_row, coeff_row, cf_K_mul]
+theorem row_one (a : ℕ) : row a 1 = if a = 0 then 1 else 0 := by
+  ext b; rw [coeff_row, cf_one]; split_ifs with h h' h' <;> simp_all [PowerSeries.coeff_one]
+theorem row_zz (a : ℕ) : row a zz = if a = 1 then 1 else 0 := by
+  ext b
+  have := cf_Xpow 1 (a, b); rw [pow_one] at this
+  rw [coeff_row, this]; split_ifs with h h' h' <;> simp_all [PowerSeries.coeff_one]
+theorem row_ww (a : ℕ) : row a ww = if a = 0 then PowerSeries.X else 0 := by
+  ext b
+  have := cf_wpow 1 (a, b); rw [pow_one] at this
+  rw [coeff_row, this]; split_ifs with h h' h' <;> simp_all [PowerSeries.coeff_X]
+
+noncomputable def TP (Z W : DS) (D : ℕ) (F : DS) : DS := ∑ a ∈ range D, comp (row a F) W * Z ^ a
 /-- F(Z,W) -/
 noncomputable def gT (Z W F : DS) : DS := ofCf fun p => cf (TP Z W (p.1 + p.2 + 1) F) p
 
@@ -22,13 +48,14 @@ theorem gT_part (F : DS) (D : ℕ) : Ord D (gT Z W F - TP Z W D F) := fun p hp =
 theorem gT_uniq (F : DS) {H : DS} (h : ∀ D, Ord D (H - TP Z W D F)) : H = gT Z W F :=
   eq_of_ord fun D => (h D).trans (gT_part hZ F D).symm
 
+include hW
 theorem gT_add (F H : DS) : gT Z W (F + H) = gT Z W F + gT Z W H := by
   refine (gT_uniq hZ _ fun D => ?_).symm
   have := (gT_part (W := W) hZ F D).add (gT_part (W := W) hZ H D)
   convert this using 1
   have : TP Z W D (F + H) = TP Z W D F + TP Z W D H := by
     rw [TP, TP, TP, ← sum_add_distrib]
-    exact sum_congr rfl fun a _ => by rw [map_add, comp_add]; ring
+    exact sum_congr rfl fun a _ => by rw [row_add, comp_add hW]; ring
   rw [this]; ring
 
 theorem gT_K (c : ℂ) (F : DS) : gT Z W (K c * F) = K c * gT Z W F := by
@@ -37,16 +64,15 @@ theorem gT_K (c : ℂ) (F : DS) : gT Z W (K c * F) = K c * gT Z W F := by
   convert this using 1
   rw [mul_sub]; congr 1
   rw [TP, TP, mul_sum]
-  exact sum_congr rfl fun a _ => by rw [K, PowerSeries.coeff_C_mul, comp_smul]; rw [K]; ring
+  exact sum_congr rfl fun a _ => by rw [row_K, comp_smul hW]; ring
 
-include hW
 theorem gT_one : gT Z W 1 = 1 := by
   refine (gT_uniq hZ _ fun D => ?_).symm
   rcases D with _ | D
   · exact Ord.zero _
-  · have z : comp (0 : PowerSeries ℂ) W = 0 := ext_cf fun p => by simp [comp]
-    rw [TP, sum_eq_single 0 (fun i _ hi => by rw [PowerSeries.coeff_one, if_neg hi, z, zero_mul]) (by simp),
-      PowerSeries.coeff_one, if_pos rfl, comp_one hW, pow_zero, mul_one, sub_self]
+  · have z : comp (0 : PowerSeries ℂ) W = 0 := comp_zero hW
+    rw [TP, sum_eq_single 0 (fun i _ hi => by rw [row_one, if_neg hi, z, zero_mul]) (by simp),
+      row_one, if_pos rfl, comp_one hW, pow_zero, mul_one, sub_self]
     intro p _; simp
 
 theorem gT_mul (F H : DS) : gT Z W (F * H) = gT Z W F * gT Z W H := by
@@ -55,12 +81,12 @@ theorem gT_mul (F H : DS) : gT Z W (F * H) = gT Z W F * gT Z W H := by
     { toFun := fun c => comp c W
       map_one' := comp_one hW
       map_mul' := fun a b => comp_mul hW a b
-      map_zero' := ext_cf fun p => by simp [comp]
-      map_add' := fun a b => comp_add a b }
-  have e : ∀ F, TP Z W D F = Polynomial.eval₂ f Z (trunc D F) := fun F => by
-    rw [eval₂_trunc_eq_sum_range]; rfl
-  rw [e, e, e, ← Polynomial.eval₂_mul, ← Polynomial.eval₂_sub]
-  obtain ⟨Q, hQ⟩ : Polynomial.X ^ D ∣ trunc D F * trunc D H - trunc D (F * H) := by
+      map_zero' := comp_zero hW
+      map_add' := fun a b => comp_add hW a b }
+  have e : ∀ F, TP Z W D F = Polynomial.eval₂ f Z (trunc D (nest F)) := fun F => by
+    rw [eval₂_trunc_eq_sum_range, TP]; exact sum_congr rfl fun a _ => by rw [nest, coeff_mk]; rfl
+  rw [e, e, e, nest_mul, ← Polynomial.eval₂_mul, ← Polynomial.eval₂_sub]
+  obtain ⟨Q, hQ⟩ : Polynomial.X ^ D ∣ trunc D (nest F) * trunc D (nest H) - trunc D (nest F * nest H) := by
     rw [Polynomial.X_pow_dvd_iff]
     intro d hd
     rw [Polynomial.coeff_sub, Polynomial.coeff_mul, coeff_trunc, if_pos hd, PowerSeries.coeff_mul, sub_eq_zero]
@@ -70,11 +96,11 @@ theorem gT_mul (F H : DS) : gT Z W (F * H) = gT Z W F * gT Z W H := by
   rw [hQ, Polynomial.eval₂_mul, Polynomial.eval₂_X_pow]
   exact (hZ.pow D).mulr _
 
-theorem term_ord {n : ℕ} {F : DS} (h : Ord n F) (a : ℕ) : Ord n (comp (coeff a F) W * Z ^ a) := by
-  have c : Ord (n - a) (comp (coeff a F) W) := comp_low (fun b hb => h (a, b) (by simp only; omega)) hW
+theorem term_ord {n : ℕ} {F : DS} (h : Ord n F) (a : ℕ) : Ord n (comp (row a F) W * Z ^ a) := by
+  have c : Ord (n - a) (comp (row a F) W) := comp_low (fun b hb => by rw [coeff_row]; exact h (a, b) (by simp only; omega)) hW
   exact (c.mul (hZ.pow a)).mono (by omega)
 
-theorem hom_gT : Hom (gT Z W) := ⟨gT_add hZ, gT_mul hZ hW, gT_K hZ, gT_one hZ hW, fun n F h => by
+theorem hom_gT : Hom (gT Z W) := ⟨gT_add hZ hW, gT_mul hZ hW, gT_K hZ hW, gT_one hZ hW, fun n F h => by
   have := (gT_part (W := W) hZ F n).add (Ord.sum (range n) _ fun a _ => term_ord hZ hW h a)
   rwa [TP, sub_add_cancel] at this⟩
 
@@ -98,25 +124,25 @@ theorem gT_rot {ν : ℂ} (hν : ν ≠ 0) (rZ : rot ν Z = K ν * Z) (rW : rot 
   rw [rs]
   refine sum_congr rfl fun i _ => ?_
   rw [hr.mul, rp, rZ, hom_comp hr hW, rW, mul_pow, Kp]
-  have : comp (coeff i (rot ν F)) W = K (ν ^ i) * comp (coeff i F) (K ν⁻¹ * W) := ext_cf fun p => by
-    rw [cf_K_mul, comp, comp, cf_ofCf, cf_ofCf, mul_sum]
+  have : comp (row i (rot ν F)) W = K (ν ^ i) * comp (row i F) (K ν⁻¹ * W) := ext_cf fun p => by
+    rw [cf_K_mul, cf_comp hW, cf_comp (hW.K _), mul_sum]
     refine sum_congr rfl fun b _ => ?_
-    have c : coeff b (coeff i (rot ν F)) = ν ^ ((i : ℤ) - b) * coeff b (coeff i F) := cf_rot ν F (i, b)
+    have c : coeff b (row i (rot ν F)) = ν ^ ((i : ℤ) - b) * coeff b (row i F) := by rw [coeff_row, coeff_row, cf_rot]
     rw [c, mul_pow, Kp, cf_K_mul, zpow_sub₀ hν, zpow_natCast, zpow_natCast, inv_pow]
     field_simp
   rw [this]; ring
 
 /-- Near-identity changes: Z = z+O_{2k+1}, W = w+O_{2k+1} move O_m by O_{m+2k}. -/
-theorem gT_near {k m : ℕ} (dZ : Ord (2 * k + 1) (Z - X)) (dW : Ord (2 * k + 1) (W - ww)) {F : DS} (hF : Ord m F) :
+theorem gT_near {k m : ℕ} (dZ : Ord (2 * k + 1) (Z - zz)) (dW : Ord (2 * k + 1) (W - ww)) {F : DS} (hF : Ord m F) :
     Ord (m + 2 * k) (gT Z W F - F) := by
-  have oX : Ord 1 (X : DS) := fun p hp => by
+  have oX : Ord 1 zz := fun p hp => by
     have : p = (0, 0) := Prod.ext (by simp only; omega) (by simp only; omega)
-    rw [this]; simp [cf]
+    have h0 := cf_X_mul0 1 0; rw [mul_one] at h0; rw [this, h0]
   have ow : Ord 1 ww := fun p hp => by
     have : p = (p.1, 0) := Prod.ext rfl (by simp only; omega)
     have := cf_ww_mul0 1 p.1; rw [mul_one] at this
     rw [show p = (p.1, 0) from Prod.ext rfl (by simp only; omega)]; exact this
-  have idF : F = gT X ww F := by
+  have idF : F = gT zz ww F := by
     refine gT_uniq oX F fun D => fun p hp => ?_
     rw [cf_sub, TP, cf_sum, sub_eq_zero]
     have wp : ∀ (b : ℕ) (r : ℕ × ℕ), cf (ww ^ b) r = if r = (0, b) then 1 else 0 := fun b => by
@@ -126,15 +152,24 @@ theorem gT_near {k m : ℕ} (dZ : Ord (2 * k + 1) (Z - X)) (dW : Ord (2 * k + 1)
         rintro ⟨x, _ | y⟩
         · rw [pow_succ', cf_ww_mul0]; simp
         · rw [pow_succ', cf_ww_mul, ih]; simp
-    have t : ∀ a, cf (comp (coeff a F) ww * X ^ a) p = if a = p.1 then cf F p else 0 := fun a => by
-      have cx : ∀ (H : DS), cf (H * X ^ a) p = if a ≤ p.1 then cf H (p.1 - a, p.2) else 0 := fun H => by
-        rw [cf, PowerSeries.coeff_mul_X_pow']; split_ifs <;> simp [cf]
-      have cw : ∀ r : ℕ × ℕ, cf (comp (coeff a F) ww) r = if r.1 = 0 then cf F (a, r.2) else 0 := fun r => by
-        rw [comp, cf_ofCf]
+    have t : ∀ a, cf (comp (row a F) ww * zz ^ a) p = if a = p.1 then cf F p else 0 := fun a => by
+      have cx : ∀ (H : DS), cf (H * zz ^ a) p = if a ≤ p.1 then cf H (p.1 - a, p.2) else 0 := fun H => by
+        obtain ⟨x, y⟩ := p
+        simp only
+        clear hp
+        induction a generalizing x with
+        | zero => simp
+        | succ a ih =>
+          rcases x with _ | x
+          · rw [show H * zz ^ (a + 1) = zz * (H * zz ^ a) by ring, cf_X_mul0, if_neg (by omega)]
+          · rw [show H * zz ^ (a + 1) = zz * (H * zz ^ a) by ring, cf_X_mul, ih]
+            simp only [Nat.add_le_add_iff_right, Nat.add_sub_add_right]
+      have cw : ∀ r : ℕ × ℕ, cf (comp (row a F) ww) r = if r.1 = 0 then cf F (a, r.2) else 0 := fun r => by
+        rw [cf_comp ow]
         simp only [wp]
         split_ifs with h0
         · rw [sum_eq_single r.2 (fun b _ hb => by rw [if_neg (by rintro rfl; exact hb rfl), mul_zero])
-            (fun hh => absurd (mem_range.mpr (by omega)) hh), if_pos (show r = (0, r.2) from Prod.ext h0 rfl), mul_one]; rfl
+            (fun hh => absurd (mem_range.mpr (by omega)) hh), if_pos (show r = (0, r.2) from Prod.ext h0 rfl), mul_one, coeff_row]
         · exact sum_eq_zero fun b _ => by rw [if_neg (by rintro rfl; exact h0 rfl), mul_zero]
       rw [cx]
       by_cases h1 : a ≤ p.1
@@ -156,17 +191,17 @@ theorem gT_near {k m : ℕ} (dZ : Ord (2 * k + 1) (Z - X)) (dW : Ord (2 * k + 1)
   refine (a1.trans ?_).trans a2.symm
   rw [TP, TP, ← sum_sub_distrib]
   refine Ord.sum _ _ fun a _ => ?_
-  have c1 : Ord (m - a + 2 * k) (comp (coeff a F) W - comp (coeff a F) ww) := fun p hp => by
-    rw [cf_sub, comp, comp, cf_ofCf, cf_ofCf, ← sum_sub_distrib]
+  have c1 : Ord (m - a + 2 * k) (comp (row a F) W - comp (row a F) ww) := fun p hp => by
+    rw [cf_sub, cf_comp hW, cf_comp ow, ← sum_sub_distrib]
     refine sum_eq_zero fun b _ => ?_
     by_cases hb : a + b < m
-    · have : coeff b (coeff a F) = 0 := hF (a, b) hb
+    · have : coeff b (row a F) = 0 := by rw [coeff_row]; exact hF (a, b) hb
       rw [this]; ring
     · have := pw hW ow dW b p (by omega)
       rw [cf_sub, sub_eq_zero] at this; rw [this, sub_self]
-  have c2 : Ord (m - a) (comp (coeff a F) ww) := comp_low (fun b hb => hF (a, b) (by simp only; omega)) ow
-  have e : comp (coeff a F) W * Z ^ a - comp (coeff a F) ww * X ^ a =
-      (comp (coeff a F) W - comp (coeff a F) ww) * Z ^ a + comp (coeff a F) ww * (Z ^ a - X ^ a) := by ring
+  have c2 : Ord (m - a) (comp (row a F) ww) := comp_low (fun b hb => by rw [coeff_row]; exact hF (a, b) (by simp only; omega)) ow
+  have e : comp (row a F) W * Z ^ a - comp (row a F) ww * zz ^ a =
+      (comp (row a F) W - comp (row a F) ww) * Z ^ a + comp (row a F) ww * (Z ^ a - zz ^ a) := by ring
   rw [e]
   exact ((c1.mul (hZ.pow a)).mono (by omega)).add ((c2.mul (pw hZ oX dZ a)).mono (by omega))
 end
@@ -194,13 +229,13 @@ theorem gauge_step {κ μ : ℂ} (μ0 : μ ≠ 0) {q : PowerSeries ℂ} {φ : DS
   let M : ℕ × ℕ → ℂ → DS := fun r c => ofCf fun p => if p = r then c else 0
   have cM : ∀ r c p, cf (M r c) p = if p = r then c else 0 := fun r c p => by simp only [M, cf_ofCf]
   have oM : ∀ r c, Ord (r.1 + r.2) (M r c) := fun r c p hp => by rw [cM, if_neg]; rintro rfl; omega
-  have oX : Ord 1 (X : DS) := fun p hp => by
+  have oX : Ord 1 zz := fun p hp => by
     have : p = (0, 0) := Prod.ext (by simp only; omega) (by simp only; omega)
-    rw [this]; simp [cf]
+    have h0 := cf_X_mul0 1 0; rw [mul_one] at h0; rw [this, h0]
   have ow : Ord 1 ww := fun p hp => by
     have := cf_ww_mul0 1 p.1; rw [mul_one] at this
     rw [show p = (p.1, 0) from Prod.ext rfl (by simp only; omega)]; exact this
-  set Z : DS := X + M (k + 1, k) β with hZd
+  set Z : DS := zz + M (k + 1, k) β with hZd
   set W : DS := ww + M (k, k + 1) β' with hWd
   have o1 : Ord (2 * k + 1) (M (k + 1, k) β) := (oM _ _).mono (by simp only; omega)
   have o2 : Ord (2 * k + 1) (M (k, k + 1) β') := (oM _ _).mono (by simp only; omega)
@@ -210,7 +245,7 @@ theorem gauge_step {κ μ : ℂ} (μ0 : μ ≠ 0) {q : PowerSeries ℂ} {φ : DS
     rw [cf_rot, cf_K_mul, cM]; split_ifs with hh
     · rw [hh]
     · simp
-  have eX : (X : DS) = M (1, 0) 1 := ext_cf fun p => by
+  have eX : zz = M (1, 0) 1 := ext_cf fun p => by
     have := cf_X_mul 1; have h0 := cf_X_mul0 1; rw [mul_one] at h0
     rcases p with ⟨_ | a, b⟩
     · rw [h0, cM]; simp
@@ -226,30 +261,30 @@ theorem gauge_step {κ μ : ℂ} (μ0 : μ ≠ 0) {q : PowerSeries ℂ} {φ : DS
     rw [hWd, ew, rot_add, rM, rM]; simp only
     rw [show (((0 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) = -1 by norm_num, show ((k : ℤ) - ((k + 1 : ℕ) : ℤ)) = -1 by push_cast; ring, zpow_neg_one]; ring
   have hT := hom_gT hZ hW
-  have dZ : Ord (2 * k + 1) (Z - X) := by rw [hZd, add_sub_cancel_left]; exact o1
+  have dZ : Ord (2 * k + 1) (Z - zz) := by rw [hZd, add_sub_cancel_left]; exact o1
   have dW : Ord (2 * k + 1) (W - ww) := by rw [hWd, add_sub_cancel_left]; exact o2
   have mi := inv_ne_zero μ0
   have big := gT_near hZ hW dZ dW h.sub_lin
   have cc : ∀ c : ℂ, comp (PowerSeries.C c) W = K c := fun c => by
-    have := comp_smul c 1 (G := W); rw [mul_one, comp_one hW, mul_one] at this; exact this
-  have c0 : comp (0 : PowerSeries ℂ) W = 0 := ext_cf fun p => by simp [comp]
-  have TX : gT Z W X = Z := by
+    have := comp_smul hW c 1; rw [mul_one, comp_one hW, mul_one] at this; exact this
+  have c0 : comp (0 : PowerSeries ℂ) W = 0 := comp_zero hW
+  have TX : gT Z W zz = Z := by
     refine (gT_uniq hZ _ fun D => ?_).symm
     rcases Nat.lt_or_ge 1 D with hD | hD
-    · rw [TP, sum_eq_single 1 (fun i _ hi => by rw [PowerSeries.coeff_X, if_neg hi, c0, zero_mul])
-        (fun hh => absurd (mem_range.mpr hD) hh), PowerSeries.coeff_X, if_pos rfl, comp_one hW, one_mul, pow_one, sub_self]
+    · rw [TP, sum_eq_single 1 (fun i _ hi => by rw [row_zz, if_neg hi, c0, zero_mul])
+        (fun hh => absurd (mem_range.mpr hD) hh), row_zz, if_pos rfl, comp_one hW, one_mul, pow_one, sub_self]
       intro p _; simp
     · refine (hZ.mono hD).sub (Ord.sum _ _ fun i hi => ?_)
       have := mem_range.mp hi
-      rw [PowerSeries.coeff_X, if_neg (by omega), c0, zero_mul]; intro p _; simp
+      rw [row_zz, if_neg (by omega), c0, zero_mul]; intro p _; simp
   have Tw : gT Z W ww = W := by
     refine (gT_uniq hZ _ fun D => ?_).symm
     rcases D with _ | D
     · exact Ord.zero _
-    · rw [TP, sum_eq_single 0 (fun i _ hi => by rw [ww, PowerSeries.coeff_C, if_neg hi, c0, zero_mul]) (by simp),
-        ww, PowerSeries.coeff_C, if_pos rfl, comp_X hW, pow_zero, mul_one, sub_self]
+    · rw [TP, sum_eq_single 0 (fun i _ hi => by rw [row_ww, if_neg hi, c0, zero_mul]) (by simp),
+        row_ww, if_pos rfl, comp_X hW, pow_zero, mul_one, sub_self]
       intro p _; simp
-  have dec : gT Z W φ - φ = (gT Z W (φ - (X + ww)) - (φ - (X + ww))) + (M (k + 1, k) β + M (k, k + 1) β') := by
+  have dec : gT Z W φ - φ = (gT Z W (φ - (zz + ww)) - (φ - (zz + ww))) + (M (k + 1, k) β + M (k, k + 1) β') := by
     rw [hT.sub, hT.add, TX, Tw, hZd, hWd]; ring
   have od : Ord (2 * k + 1) (gT Z W φ - φ) := by rw [dec]; exact (big.mono (by omega)).add (o1.add o2)
   have at1 : ∀ p : ℕ × ℕ, p.1 + p.2 < 2 * k + 1 → cf (gT Z W φ) p = cf φ p := fun p hp => by

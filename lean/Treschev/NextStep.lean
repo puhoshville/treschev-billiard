@@ -205,7 +205,7 @@ theorem next_core (hθ : Real.cos (θ / 2) ≠ 0) (hK : 0 ≤ K1) (h00 : h0 ≠ 
   have cinc : nm r5 (eS (φ + u) θ - eS φ θ) ≤ ENNReal.ofReal (2 * 3 * ω) := by
     rw [← CC_eq _ _ ford', ← CC_eq _ _ ford, CC, CC, dm_add]
     exact (rem_bounds (dm_ord ford) (dm_ord uo1) (by norm_num) one_pos
-      (tay_exp ((nm_mono ρ l5 _).trans nd) _ cos_coef) hω nβ (by linarith) (s := ω) (by rw [div_one])).1
+      (tay_exp (dm_ord ford) ((nm_mono ρ l5 _).trans nd) _ cos_coef) hω nβ (by linarith) (s := ω) (by rw [div_one])).1
   have cinc2 : we (r5 * E) (eS (φ + u) θ - eS φ θ) ≤ ENNReal.ofReal (486 * Ω) := by
     refine (we_nm r50 hδ hδ1 _).trans ((mul_le_mul' le_rfl cinc).trans ?_)
     rw [← ENNReal.ofReal_mul (by positivity)]
@@ -253,14 +253,14 @@ theorem next_core (hθ : Real.cos (θ / 2) ≠ 0) (hK : 0 ≤ K1) (h00 : h0 ≠ 
     have := tay_of_adapted G.ad t4 hδ hδ1 A00 (q + dq) _ v0 zo G.dv nqA j
     rw [vz] at this; exact (nm_mono _ l52 _).trans this
   have nd5 := (nm_mono ρ l5 _).trans nd
-  have h1 := h_bound (κ := ka θ) mu_norm (by positivity) Rp T1 nd5
+  have h1 := h_bound (κ := ka θ) mu_norm (by positivity) Rp T1 nd5 ford
   have h2 := h_incr (κ := ka θ) mu_norm ford uo1 (by positivity) Rp R1 T2 nd5 hω nu (by rw [← hk]; exact R108)
   rw [← hk] at h1 h2
   set φh := hh (ka θ) (mu θ) q φ with hφh
   have dh : nm r5 (hh (ka θ) (mu θ) (q + dq) (φ + u) - φh) ≤ ENNReal.ofReal (d7 * Ω) := by
     have e3 : hh (ka θ) (mu θ) (q + dq) (φ + u) - φh =
         hh (ka θ) (mu θ) dq φ + (hh (ka θ) (mu θ) (q + dq) (φ + u) - hh (ka θ) (mu θ) (q + dq) φ) := by
-      rw [hh_add_q q dq (φ := φ)]; ring
+      rw [hh_add_q s.zord.1 q dq]; ring
     rw [e3]
     refine (badd h1 h2 (by positivity) (by positivity)).trans (le ?_)
     have g1 : 3 * (k ^ 2 * (4 / δ ^ 2 * (9 * ρ * e) / (ρ * δ / 54) ^ 2) + 4 / δ ^ 2 * (9 * ρ * e)) ≤ C2 * Ω := by
@@ -344,7 +344,7 @@ theorem next_core (hθ : Real.cos (θ / 2) ≠ 0) (hK : 0 ≤ K1) (h00 : h0 ≠ 
   · exact (nm_mono _ L5 _).trans (hnew.trans (fin _ (by linarith)))
   · exact (nm_mono _ L6 _).trans (wnew.trans (fin _ (by linarith)))
   · have o1 := E_incr_ord (κ := ka θ) (μ := mu θ) (q := q + dq) ford uo1 uo
-    have o2 : Ord N0 (EE (ka θ) (mu θ) (q + dq) φ) := by rw [EE_add_q]; exact s.ord.add (E_dq_ord dc)
+    have o2 : Ord N0 (EE (ka θ) (mu θ) (q + dq) φ) := by rw [EE_add_q s.zord.1]; exact s.ord.add (E_dq_ord s.zord.1 dc)
     have := o1.add o2; rwa [sub_add_cancel] at this
 
 end Treschev

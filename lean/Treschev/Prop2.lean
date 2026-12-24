@@ -227,9 +227,9 @@ theorem CC_eq (h : Ord 1 φ) : CC (mu θ) φ = eS φ θ := by
   rw [a, cosS, cf_ofCf, part, sum_double, cf_sum]
   refine sum_congr rfl fun i _ => ?_
   have o : coeff (2 * i + 1) cosc = 0 := by
-    rw [cosc, coeff_mk, (odd_two_mul_add_one i).neg_pow, add_neg_cancel, zero_div]
+    rw [coeff_cosc, (odd_two_mul_add_one i).neg_pow, add_neg_cancel, zero_div]
   have ev : coeff (2 * i) cosc = (-1) ^ i / ((2 * i).factorial : ℂ) := by
-    rw [cosc, coeff_mk, (even_two_mul i).neg_pow, pow_mul, Complex.I_sq]; ring
+    rw [coeff_cosc, (even_two_mul i).neg_pow, pow_mul, Complex.I_sq]; ring
   rw [cf_add, cf_K_mul, cf_K_mul, o, ev, zero_mul, add_zero]
 
 set_option maxHeartbeats 1600000 in

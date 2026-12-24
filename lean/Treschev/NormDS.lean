@@ -10,7 +10,7 @@ namespace Treschev
 noncomputable def nm (r : ℝ) (F : DS) : ℝ≥0∞ := ∑' p : ℕ × ℕ, ‖cf F p‖ₑ * ENNReal.ofReal r ^ (p.1 + p.2)
 
 theorem ext_cf {F G : DS} (h : ∀ p, cf F p = cf G p) : F = G := by
-  ext j k; exact h (j, k)
+  ext n; have := h (n 0, n 1); rwa [cf, cf, ix_mk] at this
 
 theorem cauchy (A B : ℕ → ℝ≥0∞) : ∑' N, ∑ p ∈ antidiagonal N, A p.1 * B p.2 = (∑' a, A a) * ∑' b, B b := by
   rw [← ENNReal.tsum_mul_right]
@@ -64,7 +64,7 @@ theorem nm_sub (F G : DS) : nm r (F - G) ≤ nm r F + nm r G := by
   rw [sub_eq_add_neg]; exact (nm_add r _ _).trans (by rw [nm_neg])
 
 /-- constants -/
-noncomputable def K (c : ℂ) : DS := PowerSeries.C (PowerSeries.C c)
+noncomputable def K (c : ℂ) : DS := MvPowerSeries.C c
 theorem cf_K_mul (c : ℂ) (F : DS) (p) : cf (K c * F) p = c * cf F p := cf_sc c F p
 theorem cf_K (c : ℂ) (p : ℕ × ℕ) : cf (K c) p = if p = (0, 0) then c else 0 := by
   have := cf_K_mul c 1 p; rw [mul_one, cf_one] at this; rw [this]; split_ifs <;> simp
@@ -123,8 +123,7 @@ theorem exists_inv (G : DS) (c : ℂ) (hc : c ≠ 0) (h : nm r (G - K c) ≤ ENN
       ENNReal.ofReal_le_ofReal_iff (by positivity)] at a
     linarith
   have u : IsUnit G := by
-    rw [PowerSeries.isUnit_iff_constantCoeff, PowerSeries.isUnit_iff_constantCoeff]
-    exact isUnit_iff_ne_zero.mpr (by simpa [cf] using g0)
+    rw [MvPowerSeries.isUnit_iff_constantCoeff, ← cf_const]; exact isUnit_iff_ne_zero.mpr g0
   obtain ⟨G', hG⟩ := u.exists_right_inv
   refine ⟨G', hG, nm_of_tr r _ _ fun M => ?_⟩
   have e : K c * G' = 1 - (G - K c) * G' := by rw [sub_mul, hG]; ring

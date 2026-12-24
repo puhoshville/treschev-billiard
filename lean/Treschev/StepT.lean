@@ -6,7 +6,7 @@ open Finset PowerSeries
 open scoped ENNReal
 namespace Treschev
 
-theorem tay_exp {r : ℝ} {G : DS} (hG : nm r G ≤ ENNReal.ofReal 1) (c : PowerSeries ℂ)
+theorem tay_exp {r : ℝ} {G : DS} (o : Ord 1 G) (hG : nm r G ≤ ENNReal.ofReal 1) (c : PowerSeries ℂ)
     (hc : ∀ i, ‖coeff i c‖ ≤ 1 / i.factorial) : Tay r 3 1 c G := fun k => by
   have cb : ∀ i, ‖coeff i (dd^[k] c)‖ ≤ 1 / i.factorial := fun i => by
     have f1 : (0 : ℝ) < i.factorial := by exact_mod_cast i.factorial_pos
@@ -27,7 +27,7 @@ theorem tay_exp {r : ℝ} {G : DS} (hG : nm r G ≤ ENNReal.ofReal 1) (c : Power
       rw [pow_succ]; refine (nm_mul r _ _).trans ?_
       calc _ ≤ (1 : ℝ≥0∞) * 1 := mul_le_mul' ih (by simpa using hG)
         _ = 1 := one_mul 1
-  refine (comp_norm r _ G).trans ?_
+  refine (comp_norm o r _).trans ?_
   calc _ ≤ ∑' i : ℕ, ENNReal.ofReal (1 / i.factorial) := ENNReal.tsum_le_tsum fun i => by
         calc _ ≤ ENNReal.ofReal (1 / i.factorial) * 1 := by
               refine mul_le_mul' ?_ (gp i); rw [← ofReal_norm]; exact ENNReal.ofReal_le_ofReal (cb i)
@@ -43,12 +43,12 @@ theorem tay_exp {r : ℝ} {G : DS} (hG : nm r G ≤ ENNReal.ofReal 1) (c : Power
 
 theorem cos_coef (i : ℕ) : ‖coeff i cosc‖ ≤ 1 / i.factorial := by
   have f1 : (0 : ℝ) < i.factorial := by exact_mod_cast i.factorial_pos
-  rw [cosc, coeff_mk, norm_div, norm_mul, Complex.norm_natCast, div_le_div_iff₀ (by simpa using f1) f1]
+  rw [coeff_cosc, norm_div, norm_mul, Complex.norm_natCast, div_le_div_iff₀ (by simpa using f1) f1]
   have : ‖Complex.I ^ i + (-Complex.I) ^ i‖ ≤ 2 := (norm_add_le _ _).trans (by simp [norm_pow]; norm_num)
   simp; nlinarith
 theorem sin_coef (i : ℕ) : ‖coeff i sinc‖ ≤ 1 / i.factorial := by
   have f1 : (0 : ℝ) < i.factorial := by exact_mod_cast i.factorial_pos
-  rw [sinc, coeff_mk, norm_div, norm_mul, norm_mul, Complex.norm_natCast, Complex.norm_I, mul_one,
+  rw [coeff_sinc, norm_div, norm_mul, norm_mul, Complex.norm_natCast, Complex.norm_I, mul_one,
     div_le_div_iff₀ (by simpa using f1) f1]
   have : ‖Complex.I ^ i - (-Complex.I) ^ i‖ ≤ 2 := (norm_sub_le _ _).trans (by simp [norm_pow]; norm_num)
   simp; nlinarith
@@ -102,12 +102,12 @@ theorem kb : nm r (kk κ) ≤ ENNReal.ofReal (‖κ‖ / 2) := by rw [kk, nm_K, 
 omit hμ hA hR hq hd in
 theorem lb : nm r ll ≤ ENNReal.ofReal (1 / 2) := by rw [ll, nm_K, ← ofReal_norm]; simp
 
-theorem E_bound : nm r (EE κ μ q φ) ≤ ENNReal.ofReal (3 * (‖κ‖ * (A / R) + A)) := by
+theorem E_bound (hφ : Ord 1 φ) : nm r (EE κ μ q φ) ≤ ENNReal.ofReal (3 * (‖κ‖ * (A / R) + A)) := by
   have hi : ‖μ⁻¹‖ = 1 := by rw [norm_inv, hμ, inv_one]
   have k := kb (κ := κ) (r := r)
   have l := lb (r := r)
-  have c := (tay_exp hd _ cos_coef).zero
-  have s := (tay_exp hd _ sin_coef).zero
+  have c := (tay_exp (dm_ord hφ) hd _ cos_coef).zero
+  have s := (tay_exp (dm_ord hφ) hd _ sin_coef).zero
   have q1 := (hq.deriv hA hR).zero
   have t1 := bmul (bmul k q1 (by positivity)) c (by positivity)
   have t2 := bmul (bmul l hq.zero (by positivity)) s (by positivity)
@@ -116,10 +116,10 @@ theorem E_bound : nm r (EE κ μ q φ) ≤ ENNReal.ofReal (3 * (‖κ‖ * (A / 
   exact (badd ((nm_rot r hμ _).trans ya) ((nm_rot r hi _).trans yb) (by positivity) (by positivity)).trans
     (ENNReal.ofReal_le_ofReal (le_of_eq (by ring)))
 
-theorem h_bound : nm r (hh κ μ q φ) ≤ ENNReal.ofReal (3 * (‖κ‖ ^ 2 * (A / R ^ 2) + A)) := by
+theorem h_bound (hφ : Ord 1 φ) : nm r (hh κ μ q φ) ≤ ENNReal.ofReal (3 * (‖κ‖ ^ 2 * (A / R ^ 2) + A)) := by
   have k := kb (κ := κ) (r := r)
   have l := lb (r := r)
-  have c := (tay_exp hd _ cos_coef).zero
+  have c := (tay_exp (dm_ord hφ) hd _ cos_coef).zero
   have q2 := hq 2
   have t1 := bmul (bmul (bmul k k (by positivity)) q2 (by positivity)) c (by positivity)
   have t2 := bmul (bmul (bmul l l (by positivity)) hq.zero (by positivity)) c (by positivity)
@@ -152,8 +152,8 @@ theorem taylor_E (hφ : Ord 1 φ) (hu : Ord 1 u) {U : ℝ} (hU : 0 ≤ U) (nu : 
   have sq1 : V / (R / 2) ≤ s := le_of_eq (by rw [hsd]; field_simp)
   have sc : V / 1 ≤ s := by
     rw [hsd, div_one, le_div_iff₀ hR]; nlinarith
-  have tc := tay_exp hd _ cos_coef
-  have ts := tay_exp hd _ sin_coef
+  have tc := tay_exp (dm_ord hφ) hd _ cos_coef
+  have ts := tay_exp (dm_ord hφ) hd _ sin_coef
   have tq1 := hq.deriv hA hR
   obtain ⟨a1, a2⟩ := rem_bounds om om' hA hR hq V0 nα (by linarith) sq
   obtain ⟨b1, b2⟩ := rem_bounds om om' (by positivity) (by positivity) tq1 V0 nα (by linarith) sq1
@@ -164,7 +164,7 @@ theorem taylor_E (hφ : Ord 1 φ) (hu : Ord 1 u) {U : ℝ} (hU : 0 ≤ U) (nu : 
   have q1 := bmul k p1 (by positivity)
   have q2 := bmul l p2 (by positivity)
   have cn : comp (dd cosc) (dm μ φ) = -comp sinc (dm μ φ) := by
-    rw [dd_cos]; exact comp_neg hφ der_Dw _ _
+    rw [dd_cos]; exact comp_negl (dm_ord hφ) _
   have ea : Ya κ μ q (φ + u) - Ya κ μ q φ - (Haa κ μ q φ * rot μ⁻¹ u + Hab κ μ q φ * rot μ u) =
       kk κ * (comp (dd q) (mm κ μ φ + mm κ μ u) * comp cosc (dm μ φ + dm μ u) - comp (dd q) (mm κ μ φ) * comp cosc (dm μ φ) -
         comp (dd (dd q)) (mm κ μ φ) * mm κ μ u * comp cosc (dm μ φ) -
@@ -204,22 +204,22 @@ theorem taylor_E (hφ : Ord 1 φ) (hu : Ord 1 u) {U : ℝ} (hU : 0 ≤ U) (nu : 
     (ENNReal.ofReal_le_ofReal (le_of_eq (by ring)))
 end bounds
 
-theorem EE_add_q (q dq) : EE κ μ (q + dq) φ = EE κ μ q φ + EE κ μ dq φ := by
+theorem EE_add_q (hφ : Ord 1 φ) (q dq) : EE κ μ (q + dq) φ = EE κ μ q φ + EE κ μ dq φ := by
   have a : dd (q + dq) = dd q + dd dq := by unfold dd; exact map_add _ _ _
   have b : ∀ c c', QQ κ μ φ (c + c') = QQ κ μ φ c + QQ κ μ φ c' := fun c c' => by
-    rw [QQ, QQ, QQ]; exact ext_cf fun p => by simp only [comp, cf_add, cf_ofCf, map_add, add_mul, sum_add_distrib]
+    rw [QQ, QQ, QQ]; exact comp_add (mm_ord hφ) c c'
   have ya : Ya κ μ (q + dq) φ = Ya κ μ q φ + Ya κ μ dq φ := by simp only [Ya, a, b]; ring
   have yb : Yb κ μ (q + dq) φ = Yb κ μ q φ + Yb κ μ dq φ := by simp only [Yb, a, b]; ring
   rw [EE, ya, yb, rot_add, rot_add, EE, EE]; ring
-theorem hh_add_q (q dq) : hh κ μ (q + dq) φ = hh κ μ q φ + hh κ μ dq φ := by
+theorem hh_add_q (hφ : Ord 1 φ) (q dq) : hh κ μ (q + dq) φ = hh κ μ q φ + hh κ μ dq φ := by
   have a : ∀ q dq : PowerSeries ℂ, dd (q + dq) = dd q + dd dq := fun q dq => by unfold dd; exact map_add _ _ _
   have b : ∀ c c', QQ κ μ φ (c + c') = QQ κ μ φ c + QQ κ μ φ c' := fun c c' => by
-    rw [QQ, QQ, QQ]; exact ext_cf fun p => by simp only [comp, cf_add, cf_ofCf, map_add, add_mul, sum_add_distrib]
+    rw [QQ, QQ, QQ]; exact comp_add (mm_ord hφ) c c'
   have : Hab κ μ (q + dq) φ = Hab κ μ q φ + Hab κ μ dq φ := by simp only [Hab, a, b]; ring
   rw [hh, this, rot_add, hh, hh]
-theorem Sf_add_q (q dq) : Sf κ μ (q + dq) φ = Sf κ μ q φ + Sf κ μ dq φ := by
+theorem Sf_add_q (hφ : Ord 1 φ) (q dq) : Sf κ μ (q + dq) φ = Sf κ μ q φ + Sf κ μ dq φ := by
   have b : ∀ c c', QQ κ μ φ (c + c') = QQ κ μ φ c + QQ κ μ φ c' := fun c c' => by
-    rw [QQ, QQ, QQ]; exact ext_cf fun p => by simp only [comp, cf_add, cf_ofCf, map_add, add_mul, sum_add_distrib]
+    rw [QQ, QQ, QQ]; exact comp_add (mm_ord hφ) c c'
   simp only [Sf, b]; ring
 
 end Treschev

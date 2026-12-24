@@ -7,21 +7,40 @@ open Finset PowerSeries
 open scoped ENNReal
 namespace Treschev
 
-noncomputable def cosc : PowerSeries ℂ := PowerSeries.mk fun i => (Complex.I ^ i + (-Complex.I) ^ i) / (2 * i.factorial)
-noncomputable def sinc : PowerSeries ℂ := PowerSeries.mk fun i => (Complex.I ^ i - (-Complex.I) ^ i) / (2 * Complex.I * i.factorial)
+/-- the cosine series of Mathlib -/
+noncomputable def cosc : PowerSeries ℂ := PowerSeries.cos ℂ
+/-- the sine series of Mathlib -/
+noncomputable def sinc : PowerSeries ℂ := PowerSeries.sin ℂ
+theorem coeff_cosc (i : ℕ) : coeff i cosc = (Complex.I ^ i + (-Complex.I) ^ i) / (2 * i.factorial) := by
+  rw [cosc, PowerSeries.cos, coeff_mk]
+  rcases Nat.even_or_odd i with h | h
+  · obtain ⟨k, hk⟩ := id h
+    have d : i / 2 = k := by omega
+    have e : Complex.I ^ i = (-1) ^ k := by rw [hk, ← two_mul, pow_mul]; simp
+    rw [if_pos h, h.neg_pow, e, d, map_div₀, map_pow, map_neg, map_one, map_natCast, ← two_mul, mul_div_mul_left _ _ two_ne_zero]
+  · rw [if_neg (Nat.not_even_iff_odd.mpr h), h.neg_pow]; simp
+theorem coeff_sinc (i : ℕ) : coeff i sinc = (Complex.I ^ i - (-Complex.I) ^ i) / (2 * Complex.I * i.factorial) := by
+  rw [sinc, PowerSeries.sin, coeff_mk]
+  rcases Nat.even_or_odd i with h | h
+  · rw [if_pos h, h.neg_pow]; simp
+  · obtain ⟨k, hk⟩ := id h
+    have d : i / 2 = k := by omega
+    have e : Complex.I ^ i = (-1) ^ k * Complex.I := by rw [hk, pow_succ, pow_mul]; simp
+    rw [if_neg (Nat.not_even_iff_odd.mpr h), h.neg_pow, e, d, map_div₀, map_pow, map_neg, map_one, map_natCast, sub_neg_eq_add, ← two_mul,
+      show 2 * ((-1 : ℂ) ^ k * Complex.I) = 2 * Complex.I * (-1) ^ k by ring, mul_div_mul_left _ _ (mul_ne_zero two_ne_zero Complex.I_ne_zero)]
 
 theorem dd_cos : dd cosc = -sinc := by
   ext i
   have : (i.factorial : ℂ) ≠ 0 := by exact_mod_cast i.factorial_ne_zero
   have h2 : ((i : ℂ) + 1) ≠ 0 := by exact_mod_cast i.succ_ne_zero
-  rw [coeff_dd, map_neg, cosc, sinc, coeff_mk, coeff_mk, Nat.factorial_succ, pow_succ, pow_succ]
+  rw [coeff_dd, map_neg, coeff_cosc, coeff_sinc, Nat.factorial_succ, pow_succ, pow_succ]
   push_cast; field_simp
   linear_combination (Complex.I ^ i - (-Complex.I) ^ i) * Complex.I_sq
 theorem dd_sin : dd sinc = cosc := by
   ext i
   have : (i.factorial : ℂ) ≠ 0 := by exact_mod_cast i.factorial_ne_zero
   have h2 : ((i : ℂ) + 1) ≠ 0 := by exact_mod_cast i.succ_ne_zero
-  rw [coeff_dd, cosc, sinc, coeff_mk, coeff_mk, Nat.factorial_succ, pow_succ, pow_succ]
+  rw [coeff_dd, coeff_cosc, coeff_sinc, Nat.factorial_succ, pow_succ, pow_succ]
   push_cast; field_simp; ring
 
 section defs
@@ -105,11 +124,6 @@ theorem der_Dw : Der Dw := by
   refine sum_congr rfl fun b hb => ?_
   rw [HasAntidiagonal.mem_antidiagonal] at hb
   rw [Dw, Dw, cf_mult, cf_mult, ← hb]; push_cast; ring
-/-- multiplication by w -/
-noncomputable def ww : DS := PowerSeries.C PowerSeries.X
-theorem cf_ww_mul (F : DS) (j k : ℕ) : cf (ww * F) (j, k + 1) = cf F (j, k) := by
-  simp [ww, cf, PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul]
-theorem cf_ww_mul0 (F : DS) (j : ℕ) : cf (ww * F) (j, 0) = 0 := by simp [ww, cf, PowerSeries.coeff_C_mul]
 theorem ww_inj {F H : DS} (h : ww * F = ww * H) : F = H := ext_cf fun p => by
   have := congrArg (fun G => cf G (p.1, p.2 + 1)) h
   simpa only [cf_ww_mul] using this
@@ -154,10 +168,8 @@ variable (hφ : Ord 1 φ) {T : DS → DS} (hT : Der T)
 include hφ hT
 theorem T_Q (c) : T (QQ κ μ φ c) = QQ κ μ φ (dd c) * (kk κ * (T (rot μ⁻¹ φ) + T (rot μ φ))) := by
   rw [QQ, comp_deriv (mm_ord hφ) T hT.add hT.mul hT.K hT.ord, mm, kk, hT.K, hT.add]; rfl
-theorem comp_neg (G : DS) (c) : comp (-c) G = -comp c G := ext_cf fun p => by
-  simp only [comp, cf_neg, cf_ofCf, map_neg, neg_mul, sum_neg_distrib]
 theorem T_C : T (CC μ φ) = -(SS μ φ * (ll * (T (rot μ⁻¹ φ) - T (rot μ φ)))) := by
-  rw [CC, comp_deriv (dm_ord hφ) T hT.add hT.mul hT.K hT.ord, dd_cos, comp_neg hφ hT, dm, ll, hT.K, hT.sub]
+  rw [CC, comp_deriv (dm_ord hφ) T hT.add hT.mul hT.K hT.ord, dd_cos, comp_negl (dm_ord hφ), dm, ll, hT.K, hT.sub]
   rw [SS, dm, ll]; ring
 theorem T_S : T (SS μ φ) = CC μ φ * (ll * (T (rot μ⁻¹ φ) - T (rot μ φ))) := by
   rw [SS, comp_deriv (dm_ord hφ) T hT.add hT.mul hT.K hT.ord, dd_sin, dm, ll, hT.K, hT.sub]; rfl
@@ -202,18 +214,18 @@ theorem chainw (hμ : μ ≠ 0) (hφ : Ord 1 φ) : dw (EE κ μ q φ) =
   linear_combination ((rot μ (Haa κ μ q φ) + rot μ⁻¹ (Hbb κ μ q φ)) * dw φ) * KK
 
 /-! ### Symmetries -/
-theorem comp_cos_neg {G : DS} : comp cosc (-G) = comp cosc G := ext_cf fun p => by
-  simp only [comp, cf_ofCf]
+theorem comp_cos_neg {G : DS} (o : Ord 1 G) : comp cosc (-G) = comp cosc G := ext_cf fun p => by
+  rw [cf_comp o.neg1, cf_comp o]
   refine sum_congr rfl fun i _ => ?_
   rcases Nat.even_or_odd i with h | h
   · rw [h.neg_pow]
-  · rw [cosc, coeff_mk, h.neg_pow, add_neg_cancel, zero_div, zero_mul, zero_mul]
-theorem comp_sin_neg {G : DS} : comp sinc (-G) = -comp sinc G := ext_cf fun p => by
+  · rw [coeff_cosc, h.neg_pow, add_neg_cancel, zero_div, zero_mul, zero_mul]
+theorem comp_sin_neg {G : DS} (o : Ord 1 G) : comp sinc (-G) = -comp sinc G := ext_cf fun p => by
   rw [cf_neg]
-  simp only [comp, cf_ofCf, ← sum_neg_distrib]
+  rw [cf_comp o.neg1, cf_comp o, ← sum_neg_distrib]
   refine sum_congr rfl fun i _ => ?_
   rcases Nat.even_or_odd i with h | h
-  · rw [sinc, coeff_mk, h.neg_pow, sub_self, zero_div, zero_mul, zero_mul, neg_zero]
+  · rw [coeff_sinc, h.neg_pow, sub_self, zero_div, zero_mul, zero_mul, neg_zero]
   · rw [h.neg_pow, cf_neg]; ring
 
 theorem hom_comp {T} (hT : Hom T) {G : DS} (hG : Ord 1 G) (c) : T (comp c G) = comp c (T G) :=
@@ -228,8 +240,8 @@ theorem sw_dm : sw (dm μ φ) = -dm μ φ := by
   rw [dm, ll, sw_K, hom_sw.sub, sw_rot, sw_rot, hs, inv_inv]; ring
 include hφ
 theorem sw_Q (c) : sw (QQ κ μ φ c) = QQ κ μ φ c := by rw [QQ, hom_comp hom_sw (mm_ord hφ), sw_mm hs]
-theorem sw_C : sw (CC μ φ) = CC μ φ := by rw [CC, hom_comp hom_sw (dm_ord hφ), sw_dm hs, comp_cos_neg]
-theorem sw_S : sw (SS μ φ) = -SS μ φ := by rw [SS, hom_comp hom_sw (dm_ord hφ), sw_dm hs, comp_sin_neg]
+theorem sw_C : sw (CC μ φ) = CC μ φ := by rw [CC, hom_comp hom_sw (dm_ord hφ), sw_dm hs, comp_cos_neg (dm_ord hφ)]
+theorem sw_S : sw (SS μ φ) = -SS μ φ := by rw [SS, hom_comp hom_sw (dm_ord hφ), sw_dm hs, comp_sin_neg (dm_ord hφ)]
 theorem sw_Ya : sw (Ya κ μ q φ) = Yb κ μ q φ := by
   rw [Ya, hom_sw.sub]; simp only [sw_mul, sw_Q hφ hs, sw_C hφ hs, sw_S hφ hs]
   have : sw (kk κ) = kk κ := by have := sw_K (κ / 2) 1; rw [hom_sw.one, mul_one] at this; exact this
@@ -259,15 +271,15 @@ end sym
 def EvenQ (q : PowerSeries ℂ) : Prop := ∀ i, Odd i → coeff i q = 0
 section parity
 variable (hφ : Ord 1 φ) (ho : par φ = -φ) (hq : EvenQ q)
-theorem comp_even_neg {G : DS} {c} (hc : EvenQ c) : comp c (-G) = comp c G := ext_cf fun p => by
-  simp only [comp, cf_ofCf]
+theorem comp_even_neg {G : DS} (o : Ord 1 G) {c} (hc : EvenQ c) : comp c (-G) = comp c G := ext_cf fun p => by
+  rw [cf_comp o.neg1, cf_comp o]
   refine sum_congr rfl fun i _ => ?_
   rcases Nat.even_or_odd i with h | h
   · rw [h.neg_pow]
   · rw [hc i h, zero_mul, zero_mul]
-theorem comp_odd_neg {G : DS} {c : PowerSeries ℂ} (hc : ∀ i, Even i → coeff i c = 0) : comp c (-G) = -comp c G := ext_cf fun p => by
+theorem comp_odd_neg {G : DS} (o : Ord 1 G) {c : PowerSeries ℂ} (hc : ∀ i, Even i → coeff i c = 0) : comp c (-G) = -comp c G := ext_cf fun p => by
   rw [cf_neg]
-  simp only [comp, cf_ofCf, ← sum_neg_distrib]
+  rw [cf_comp o.neg1, cf_comp o, ← sum_neg_distrib]
   refine sum_congr rfl fun i _ => ?_
   rcases Nat.even_or_odd i with h | h
   · rw [hc i h, zero_mul, zero_mul, neg_zero]
@@ -285,15 +297,15 @@ theorem par_dm : par (dm μ φ) = -dm μ φ := by
   rw [this, this]; ring
 include hφ ho hq
 theorem par_all : par (EE κ μ q φ) = -EE κ μ q φ ∧ par (hh κ μ q φ) = hh κ μ q φ ∧ par (BB κ μ q φ) = BB κ μ q φ := by
-  have q0 : par (QQ κ μ φ q) = QQ κ μ φ q := by rw [QQ, hom_comp hom_par (mm_ord hφ), par_mm ho, comp_even_neg hq]
+  have q0 : par (QQ κ μ φ q) = QQ κ μ φ q := by rw [QQ, hom_comp hom_par (mm_ord hφ), par_mm ho, comp_even_neg (mm_ord hφ) hq]
   have q1 : par (QQ κ μ φ (dd q)) = -QQ κ μ φ (dd q) := by
-    rw [QQ, hom_comp hom_par (mm_ord hφ), par_mm ho, comp_odd_neg]
+    rw [QQ, hom_comp hom_par (mm_ord hφ), par_mm ho, comp_odd_neg (mm_ord hφ)]
     intro i hi; rw [coeff_dd, hq _ hi.add_one, zero_mul]
   have q2 : par (QQ κ μ φ (dd (dd q))) = QQ κ μ φ (dd (dd q)) := by
-    rw [QQ, hom_comp hom_par (mm_ord hφ), par_mm ho, comp_even_neg]
+    rw [QQ, hom_comp hom_par (mm_ord hφ), par_mm ho, comp_even_neg (mm_ord hφ)]
     intro i hi; rw [coeff_dd, coeff_dd, hq (i + 1 + 1) (by rw [add_assoc]; exact hi.add_even (by decide)), zero_mul, zero_mul]
-  have c : par (CC μ φ) = CC μ φ := by rw [CC, hom_comp hom_par (dm_ord hφ), par_dm ho, comp_cos_neg]
-  have s : par (SS μ φ) = -SS μ φ := by rw [SS, hom_comp hom_par (dm_ord hφ), par_dm ho, comp_sin_neg]
+  have c : par (CC μ φ) = CC μ φ := by rw [CC, hom_comp hom_par (dm_ord hφ), par_dm ho, comp_cos_neg (dm_ord hφ)]
+  have s : par (SS μ φ) = -SS μ φ := by rw [SS, hom_comp hom_par (dm_ord hφ), par_dm ho, comp_sin_neg (dm_ord hφ)]
   have k : par (kk κ) = kk κ := by have := hom_par.K (κ / 2) 1; rw [hom_par.one, mul_one] at this; exact this
   have l : par ll = ll := by have := hom_par.K (1 / 2) 1; rw [hom_par.one, mul_one] at this; exact this
   have two : par 2 = 2 := by have := hom_par.add 1 1; rw [hom_par.one, one_add_one_eq_two] at this; exact this

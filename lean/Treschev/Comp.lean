@@ -11,8 +11,11 @@ noncomputable def dd (c : PowerSeries ℂ) : PowerSeries ℂ := PowerSeries.deri
 theorem coeff_dd (c : PowerSeries ℂ) (n : ℕ) : coeff n (dd c) = coeff (n + 1) c * ((n : ℂ) + 1) := by
   unfold dd; rw [PowerSeries.coeff_derivative]
 
+theorem Ord.neg1 {n : ℕ} {F : DS} (h : Ord n F) : Ord n (-F) := fun p hp => by
+  rw [cf_neg, h p hp, neg_zero]
+/-- c(G(z,w)), the substitution of Mathlib -/
 noncomputable def comp (c : PowerSeries ℂ) (G : DS) : DS :=
-  ofCf fun p => ∑ i ∈ range (p.1 + p.2 + 1), coeff i c * cf (G ^ i) p
+  PowerSeries.subst G c
 noncomputable def part (D : ℕ) (c : PowerSeries ℂ) (G : DS) : DS := ∑ i ∈ range D, K (coeff i c) * G ^ i
 
 theorem cf_part (D c G p) : cf (part D c G) p = ∑ i ∈ range D, coeff i c * cf (G ^ i) p := by
@@ -33,44 +36,32 @@ theorem Ord.congr_mul {D} {F F' G G' : DS} (h : Ord D (F - F')) (h' : Ord D (G -
 variable {G : DS} (hG : Ord 1 G)
 include hG
 
+theorem hasS : HasSubst G := HasSubst.of_constantCoeff_zero (by rw [← cf_const]; exact hG _ (by simp))
+theorem cf_comp (c : PowerSeries ℂ) (p : ℕ × ℕ) : cf (comp c G) p = ∑ i ∈ range (p.1 + p.2 + 1), coeff i c * cf (G ^ i) p := by
+  rw [cf, comp, PowerSeries.coeff_subst (hasS hG), finsum_eq_sum_of_support_subset (s := range (p.1 + p.2 + 1))]
+  · simp only [smul_eq_mul, cf]
+  · intro i hi
+    by_contra hh
+    refine hi ?_
+    have : cf (G ^ i) p = 0 := hG.pow i p (by simpa using hh)
+    simp only [cf] at this
+    simp only [this, smul_zero]
 theorem comp_part (c) (D : ℕ) : Ord D (comp c G - part D c G) := fun p hp => by
-  rw [cf_sub, cf_part, comp, cf_ofCf, sub_eq_zero]
+  rw [cf_sub, cf_part, cf_comp hG, sub_eq_zero]
   refine sum_subset (range_subset_range.mpr hp) fun i _ hi => ?_
   rw [hG.pow i p (by simpa using hi), mul_zero]
 
 theorem comp_uniq (c) {F : DS} (h : ∀ D, Ord D (F - part D c G)) : F = comp c G :=
   eq_of_ord fun D => (h D).trans (comp_part hG c D).symm
 
-omit hG in
-theorem comp_add (a b) : comp (a + b) G = comp a G + comp b G := ext_cf fun p => by
-  simp only [comp, cf_add, cf_ofCf, map_add, add_mul, sum_add_distrib]
-omit hG in
+theorem comp_add (a b) : comp (a + b) G = comp a G + comp b G := PowerSeries.subst_add (hasS hG) a b
 theorem comp_smul (t : ℂ) (a) : comp (PowerSeries.C t * a) G = K t * comp a G := ext_cf fun p => by
-  simp only [comp, cf_K_mul, cf_ofCf, PowerSeries.coeff_C_mul, mul_sum, mul_assoc]
+  simp only [cf_K_mul, cf_comp hG, PowerSeries.coeff_C_mul, mul_sum, mul_assoc]
 theorem comp_one : comp 1 G = 1 := by
-  refine (comp_uniq hG 1 fun D => ?_).symm
-  rcases D with _ | D
-  · exact Ord.zero _
-  · have : part (D + 1) 1 G = 1 := by
-      rw [part, sum_eq_single 0 (fun i _ h => by rw [PowerSeries.coeff_one, if_neg h]; simp [K]) (by simp)]
-      simp [K]
-    rw [this, sub_self]; intro p _; simp
-
-theorem comp_mul (a b) : comp (a * b) G = comp a G * comp b G := by
-  refine (comp_uniq hG _ fun D => ((comp_part hG a D).congr_mul (comp_part hG b D)).trans ?_).symm
-  set f : ℂ →+* DS := (PowerSeries.C (R := PowerSeries ℂ)).comp (PowerSeries.C (R := ℂ)) with hf
-  have e : ∀ c, part D c G = Polynomial.eval₂ f G (trunc D c) := fun c => by
-    rw [eval₂_trunc_eq_sum_range]; rfl
-  rw [e, e, e, ← Polynomial.eval₂_mul, ← Polynomial.eval₂_sub]
-  obtain ⟨Q, hQ⟩ : Polynomial.X ^ D ∣ trunc D a * trunc D b - trunc D (a * b) := by
-    rw [Polynomial.X_pow_dvd_iff]
-    intro d hd
-    rw [Polynomial.coeff_sub, Polynomial.coeff_mul, coeff_trunc, if_pos hd, PowerSeries.coeff_mul, sub_eq_zero]
-    refine sum_congr rfl fun p hp => ?_
-    rw [HasAntidiagonal.mem_antidiagonal] at hp
-    rw [coeff_trunc, coeff_trunc, if_pos (by omega), if_pos (by omega)]
-  rw [hQ, Polynomial.eval₂_mul, Polynomial.eval₂_X_pow]
-  exact (hG.pow D).mulr _
+  rw [comp, ← PowerSeries.coe_substAlgHom (hasS hG), map_one]
+theorem comp_zero : comp 0 G = 0 := by
+  rw [comp, ← PowerSeries.coe_substAlgHom (hasS hG), map_zero]
+theorem comp_mul (a b) : comp (a * b) G = comp a G * comp b G := PowerSeries.subst_mul (hasS hG) a b
 
 theorem comp_pow (a) (n : ℕ) : comp (a ^ n) G = comp a G ^ n := by
   induction n with
@@ -79,27 +70,13 @@ theorem comp_pow (a) (n : ℕ) : comp (a ^ n) G = comp a G ^ n := by
 
 theorem comp_ord (a) (h : coeff 0 a = 0) : Ord 1 (comp a G) := fun p hp => by
   have hp0 : p.1 + p.2 = 0 := by omega
-  simp [comp, cf_ofCf, hp0, h]
+  rw [cf_comp hG]; simp [hp0, h]
 
-theorem comp_subst (a v : PowerSeries ℂ) (hv : coeff 0 v = 0) : comp (a.subst v) G = comp a (comp v G) := by
-  have hs : HasSubst v := HasSubst.of_constantCoeff_zero' (by simpa using hv)
-  refine (comp_uniq (comp_ord hG v hv) a fun D => fun p hp => ?_)
-  have vX : ∀ i N, N < i → coeff N (v ^ i) = 0 := fun i N h => by
-    have : (X : PowerSeries ℂ) ^ i ∣ v ^ i := pow_dvd_pow_of_dvd (X_dvd_iff.mpr (by simpa using hv)) i
-    exact X_pow_dvd_iff.mp this N h
-  have hc : ∀ N, N < D → coeff N (a.subst v) = ∑ i ∈ range D, coeff i a * coeff N (v ^ i) := fun N hN => by
-    rw [coeff_subst' hs, finsum_eq_sum_of_support_subset (s := range D)]
-    · simp
-    · intro i hi
-      by_contra hh
-      exact hi (by simp only [vX i N (by simp at hh; omega), smul_zero])
-  have a1 := comp_part hG (a.subst v) D p hp
-  rw [cf_sub, sub_eq_zero] at a1
-  rw [cf_sub, a1, cf_part, cf_part, sub_eq_zero, sum_congr rfl (fun N hN => by rw [hc N (mem_range.mp hN), sum_mul]), sum_comm]
-  refine sum_congr rfl fun i _ => ?_
-  have a2 := comp_part hG (v ^ i) D p hp
-  rw [cf_sub, sub_eq_zero, comp_pow hG, cf_part] at a2
-  rw [a2, mul_sum]; exact sum_congr rfl fun N _ => by ring
+theorem comp_subst (a v : PowerSeries ℂ) (hv : coeff 0 v = 0) : comp (a.subst v) G = comp a (comp v G) :=
+  PowerSeries.subst_comp_subst_apply (HasSubst.of_constantCoeff_zero' (by simpa using hv)) (hasS hG) a
+
+theorem comp_negl (a) : comp (-a) G = -comp a G := by
+  rw [comp, ← PowerSeries.coe_substAlgHom (hasS hG), map_neg, PowerSeries.coe_substAlgHom]; rfl
 
 /-- Chain rule for any formal derivation. -/
 theorem comp_deriv (D : DS → DS) (hadd : ∀ F H, D (F + H) = D F + D H) (hmul : ∀ F H, D (F * H) = D F * H + F * D H)
@@ -215,19 +192,19 @@ theorem taylor {μ : DS} (hμ : Ord 1 μ) (c) (n : ℕ) :
   refine a.trans (Ord.symm ?_)
   rw [← sum_sub_distrib]
   exact Ord.sum _ _ fun k hk => tay_part hG hμ c k n (mem_range.mp hk)
-omit hG
 
-theorem comp_norm (r : ℝ) (c) (G : DS) : nm r (comp c G) ≤ ∑' i, ‖coeff i c‖ₑ * nm r (G ^ i) := by
+theorem comp_norm (r : ℝ) (c) : nm r (comp c G) ≤ ∑' i, ‖coeff i c‖ₑ * nm r (G ^ i) := by
   unfold nm
   simp_rw [← ENNReal.tsum_mul_left]
   rw [ENNReal.tsum_comm]
   refine ENNReal.tsum_le_tsum fun p => ?_
-  rw [comp, cf_ofCf]
+  rw [cf_comp hG]
   refine (mul_le_mul' (enorm_sum_le _ _) le_rfl).trans ?_
   rw [sum_mul]
   refine le_trans (sum_le_sum fun i _ => ?_) (ENNReal.sum_le_tsum (range (p.1 + p.2 + 1)))
   rw [enorm_mul, mul_assoc]
 
+omit hG
 /-- A bound for a degreewise finite series of double series. -/
 theorem ser_bound (r : ℝ) (F : DS) (T : ℕ → DS) (h : ∀ n, Ord n (F - ∑ k ∈ range n, T k)) : nm r F ≤ ∑' k, nm r (T k) := by
   unfold nm; rw [ENNReal.tsum_comm]
