@@ -1,5 +1,5 @@
 """The formal E of Lean (StepE.lean: Ya, Yb, EE, with q in the variable x/(2c0)) must vanish on Treschev's series,
-and Step.lean's h(0,0), Wronskian(0,0) must be nonzero. Degrees <= K."""
+and h(0,0), Wronskian(0,0) must be nonzero. Degrees <= K."""
 import numpy as np, math
 from series import run
 K=21

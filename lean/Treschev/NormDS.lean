@@ -1,4 +1,4 @@
-import Treschev.FromPhi
+import Treschev.Order
 set_option linter.deprecated false
 
 /-! ℓ¹ norm on double series: algebra property, inverses, small divisors, derivatives. -/
@@ -65,7 +65,8 @@ theorem nm_sub (F G : DS) : nm r (F - G) ≤ nm r F + nm r G := by
 
 /-- constants -/
 noncomputable def K (c : ℂ) : DS := MvPowerSeries.C c
-theorem cf_K_mul (c : ℂ) (F : DS) (p) : cf (K c * F) p = c * cf F p := cf_sc c F p
+theorem cf_K_mul (c : ℂ) (F : DS) (p) : cf (K c * F) p = c * cf F p := by
+  rw [K, cf, MvPowerSeries.coeff_C_mul, cf]
 theorem cf_K (c : ℂ) (p : ℕ × ℕ) : cf (K c) p = if p = (0, 0) then c else 0 := by
   have := cf_K_mul c 1 p; rw [mul_one, cf_one] at this; rw [this]; split_ifs <;> simp
 theorem K_mul (a b : ℂ) : K a * K b = K (a * b) := by simp [K]

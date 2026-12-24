@@ -147,7 +147,7 @@ theorem q_coeff {κ μ : ℂ} (μ0 : μ ≠ 0) (hκ : κ * (μ + μ⁻¹) = 1) {
   norm_num [cf] at l
   linear_combination -l - 3 / 4 * coeff 4 q * hκ
 
-/-- **Lemma 6.3.** For λ = e^{iθ} with cos(θ/2) ≠ 0 and every formal solution with φ odd, f₂ = tan²(θ/2)/2 and
+/-- **The coefficients f₂ and f₄** (Lemma 5.4 of the paper). For λ = e^{iθ} with cos(θ/2) ≠ 0 and every formal solution with φ odd, f₂ = tan²(θ/2)/2 and
 f₄ = tan⁴(θ/2)/24. The solution in `treschev` is of this kind. -/
 theorem f_coeff {θ : ℝ} (hθ : Real.cos (θ / 2) ≠ 0) {f : PowerSeries ℂ} {φ : DS} (h : Formal (Complex.exp (θ * Complex.I)) f φ)
     (o : OddS φ) : coeff 2 f = ((Real.tan (θ / 2) ^ 2 / 2 : ℝ) : ℂ) ∧ coeff 4 f = ((Real.tan (θ / 2) ^ 4 / 24 : ℝ) : ℂ) := by

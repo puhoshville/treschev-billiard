@@ -74,27 +74,28 @@ theorem lim_exists {F : ℕ → DS} {s B : ℝ} (hs : 0 < s) (hB : 0 ≤ B)
   choose g hg using this
   exact ⟨ofCf g, fun p => by rw [cf_ofCf]; exact hg p⟩
 
-/-- **The limit.** From a sufficiently good start there is a convergent solution. -/
-theorem limit_solution {θ K1 : ℝ} {N0 : ℕ} {h0 w0 : ℂ} (hθ : Real.cos (θ / 2) ≠ 0) (hK : 0 ≤ K1)
-    {Q : ℕ → PowerSeries ℂ} {Φ : ℕ → DS} {R : ℕ → ℝ} {t ρ0 Y : ℝ} (hρ : 0 < ρ0) (ht : 400 * t ≤ 1) (Y0 : 0 ≤ Y) (Y1 : Y ≤ 1 / 2)
-    (q0 : coeff 0 (Q 0) = 1)
-    (H : ∀ n, St θ N0 K1 h0 w0 (Q n) (Φ n) (R n) t ∧ ρ0 / 2 ≤ R n ∧ R n ≤ ρ0 ∧
+theorem cv_q0 (θ : ℝ) : Cv (emb (q0 θ)) := by
+  refine ⟨1, one_pos, ?_⟩
+  rw [← n1_emb, n1, tsum_eq_sum (s := range 3) fun i hi => by
+    rw [coeff_q0, if_neg (by rintro rfl; simp at hi), if_neg (by rintro rfl; simp at hi), enorm_zero, zero_mul]]
+  exact ENNReal.sum_ne_top.mpr fun i _ => by finiteness
+
+/-- The limit of the iteration solves the equation. -/
+theorem limit_solution {θ : ℝ} (hθ : Real.cos (θ / 2) ≠ 0) {Q : ℕ → PowerSeries ℂ} {Φ : ℕ → DS} {R : ℕ → ℝ} {β r0 Y : ℝ}
+    (hr : 0 < r0) (Y0 : 0 ≤ Y) (Y1 : Y ≤ 1 / 2)
+    (H : ∀ n, St θ (Q n) (Φ n) (R n) β ∧ r0 / 2 ≤ R n ∧ R n ≤ r0 ∧
         nm (R n) (EE (ka θ) (mu θ) (Q n) (Φ n)) ≤ ENNReal.ofReal (Y ^ 2 ^ n) ∧
-        nm (ρ0 / 2) (Φ (n + 1) - Φ n) ≤ ENNReal.ofReal (Y ^ 2 ^ n) ∧
-        n1 (R n) (PowerSeries.subst (vS (Φ n) θ) (Q (n + 1) - Q n)) ≤ ENNReal.ofReal (9 * Y ^ 2 ^ n) ∧
-        ∀ i < N0 + 1, coeff i (Q (n + 1) - Q n) = 0) :
+        nm (r0 / 2) (Φ (n + 1) - Φ n) ≤ ENNReal.ofReal (Y ^ 2 ^ n) ∧
+        n1 (r0 / 2) (Q (n + 1) - Q n) ≤ ENNReal.ofReal (8 * Y ^ 2 ^ n)) :
     ∃ (q : PowerSeries ℂ) (φ : DS), Sol (ka θ) (mu θ) q φ ∧ Sym φ ∧ OddS φ ∧ Cv (emb q) ∧ Cv φ := by
   have le : ∀ {x y : ℝ}, x ≤ y → ENNReal.ofReal x ≤ ENNReal.ofReal y := ENNReal.ofReal_le_ofReal
-  have un : ∀ n a, n1 (ρ0 / 2 / 2) a ≤ n1 (R n) (PowerSeries.subst (vS (Φ n) θ) a) := fun n a => by
-    obtain ⟨s, r1, -⟩ := H n
-    obtain ⟨-, v0⟩ := vz_of_phi hθ s.sym s.odd s.one
-    exact (unsubst (by positivity) v0 (v1_of_phi hθ s.sym s.one) ((n1_mono r1 _).trans (s.dv.trans (le (by linarith)))) a).trans
-      (n1_mono r1 _)
-  obtain ⟨φ, hφ⟩ := lim_exists (F := Φ) (by positivity : 0 < ρ0 / 2) zero_le_one fun n =>
+  have s0 : 0 < r0 / 2 := by positivity
+  have β0 : 0 < β := (H 0).1.rpos.trans_le (H 0).1.rle
+  obtain ⟨φ, hφ⟩ := lim_exists (F := Φ) s0 zero_le_one fun n =>
     (H n).2.2.2.2.1.trans (le (by rw [one_mul]; exact dbl_exp Y0 Y1 n))
-  obtain ⟨g, hg⟩ := lim_exists (F := fun n => emb (Q n)) (by positivity : 0 < ρ0 / 2 / 2) (by norm_num : (0 : ℝ) ≤ 9) fun n => by
+  obtain ⟨g, hg⟩ := lim_exists (F := fun n => emb (Q n)) s0 (by norm_num : (0 : ℝ) ≤ 8) fun n => by
     rw [← map_sub, ← n1_emb]
-    exact (un n _).trans ((H n).2.2.2.2.2.1.trans (le (by have := dbl_exp Y0 Y1 n; linarith)))
+    exact (H n).2.2.2.2.2.trans (le (by have := dbl_exp Y0 Y1 n; linarith))
   let q : PowerSeries ℂ := PowerSeries.mk fun i => cf g (i, 0)
   have hq : LimQ Q q := fun i => by
     have := hg (i, 0); simp only [cf_emb, if_true] at this
@@ -105,26 +106,36 @@ theorem limit_solution {θ K1 : ℝ} {N0 : ℕ} {h0 w0 : ℂ} (hθ : Real.cos (�
     · exact tendsto_const_nhds
   have pass : ∀ {f : ℕ → ℂ} {l c : ℂ}, Tendsto f atTop (𝓝 l) → (∀ n, f n = c) → l = c := fun h e =>
     tendsto_nhds_unique h (tendsto_const_nhds.congr fun n => (e n).symm)
+  have low : ∀ n, ∀ p : ℕ × ℕ, p.1 + p.2 < 3 → cf (Φ n) p = cf chi0 p := fun n p hp => by
+    have := (H n).1.ford p hp; rwa [cf_sub, sub_eq_zero] at this
+  have cz : cf chi0 (1, 0) = 1 := by have := cf_lin_pow 1 (1, 0); rw [pow_one] at this; rw [chi0, this]; simp
   have sym : Sym φ := fun p => tendsto_nhds_unique (hφ p.swap) (by simp only [fun n => (H n).1.sym p]; exact hφ p)
-  have h10 : cf φ (1, 0) = 1 := pass (hφ _) fun n => (H n).1.one
-  have odd : OddS φ := fun p hp => pass (hφ p) fun n => (H n).1.odd p hp
-  refine ⟨q, φ, ⟨fun i hi => pass (hq i) fun n => (H n).1.qe i hi, pass (hq 0) fun n => ?_,
-    ⟨fun p hp => pass (hφ p) fun n => (H n).1.zord.1 p hp, h10, by rw [← h10]; exact sym (1, 0)⟩, ?_⟩, sym, odd, ?_, ?_⟩
-  · induction n with
-    | zero => exact q0
-    | succ n ih =>
-      have := (H n).2.2.2.2.2.2 0 (by omega)
-      rwa [map_sub, ih, sub_eq_zero] at this
+  have h10 : cf φ (1, 0) = 1 := pass (hφ _) fun n => (low n _ (by simp)).trans cz
+  have o : Ord 1 φ := fun p hp => pass (hφ p) fun n => (H n).1.ord p hp
+  refine ⟨q, φ, ⟨fun i hi => pass (hq i) fun n => (H n).1.even i hi, pass (hq 0) fun n => ?_,
+    ⟨o, h10, by rw [← h10]; exact sym (1, 0)⟩, ?_⟩, sym, fun p hp => pass (hφ p) fun n => (H n).1.odd p hp, ?_, ?_⟩
+  · have := (H n).1.qord 0 (by norm_num)
+    rw [map_sub, sub_eq_zero] at this
+    rw [this, coeff_q0, if_pos rfl]
   · refine ext_cf fun p => ?_
     rw [cf_zero]
-    refine tendsto_nhds_unique (Lim.EE hq (fun n => (H n).1.zord.1) (fun p hp => pass (hφ p) fun n => (H n).1.zord.1 p hp) hφ p) (squeeze_zero_norm (a := fun n => (1 / 2 : ℝ) ^ n / (ρ0 / 2) ^ (p.1 + p.2)) (fun n => ?_) ?_)
+    refine tendsto_nhds_unique (Lim.EE hq (fun n => (H n).1.ord) o hφ p)
+      (squeeze_zero_norm (a := fun n => (1 / 2 : ℝ) ^ n / (r0 / 2) ^ (p.1 + p.2)) (fun n => ?_) ?_)
     · have e := (nm_mono _ (H n).2.1 _).trans ((H n).2.2.2.1.trans (le (dbl_exp Y0 Y1 n)))
-      exact cf_bound (by positivity) (by positivity) e p
-    · have := (tendsto_pow_atTop_nhds_zero_of_lt_one (r := (1 / 2 : ℝ)) (by norm_num) (by norm_num)).div_const ((ρ0 / 2) ^ (p.1 + p.2))
+      exact cf_bound s0 (by positivity) e p
+    · have := (tendsto_pow_atTop_nhds_zero_of_lt_one (r := (1 / 2 : ℝ)) (by norm_num) (by norm_num)).div_const ((r0 / 2) ^ (p.1 + p.2))
       rwa [zero_div] at this
-  · refine ⟨ρ0 / 2 / 2, by positivity, ne_top_of_le_ne_top (ENNReal.ofReal_ne_top (r := K1 + t)) (fatou hq' fun n => ?_)⟩
-    rw [← n1_emb]; exact (un n _).trans (H n).1.qK
-  · exact ⟨ρ0 / 2, by positivity, ne_top_of_le_ne_top (ENNReal.ofReal_ne_top (r := t))
-      (fatou hφ fun n => (nm_mono _ (H n).2.1 _).trans (H n).1.f)⟩
+  · have c : Cv (emb q - emb (q0 θ)) := ⟨r0 / 2, s0, ne_top_of_le_ne_top (ENNReal.ofReal_ne_top (r := r0 ^ 2 * β))
+      (fatou (hq'.sub (lim_const _)) fun n => by
+        have r1 := (H n).2.2.1
+        have rp := (H n).1.rpos
+        rw [← map_sub]
+        exact (nm_mono _ (H n).2.1 _).trans ((nm_le_wn _ _).trans ((H n).1.qn.trans (le (by gcongr)))))⟩
+    have := c.add (cv_q0 θ); rwa [sub_add_cancel] at this
+  · have c : Cv (φ - chi0) := ⟨r0 / 2, s0, ne_top_of_le_ne_top (ENNReal.ofReal_ne_top (r := r0 * β))
+      (fatou (hφ.sub (lim_const _)) fun n => by
+        have r1 := (H n).2.2.1
+        exact (nm_mono _ (H n).2.1 _).trans ((nm_le_wn _ _).trans ((H n).1.fn.trans (le (by gcongr)))))⟩
+    have := c.add (cv_X.add cv_ww); rwa [← chi0, sub_add_cancel] at this
 
 end Treschev

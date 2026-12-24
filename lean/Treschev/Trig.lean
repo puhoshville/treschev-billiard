@@ -21,28 +21,32 @@ theorem abs_sin_int (u : ℤ) (b : ℝ) : |sin (u * b)| ≤ |(u : ℝ)| * |sin b
   · simpa using abs_sin_nat n b
 
 theorem cos_odd (j k : ℕ) (h : Odd (j + k)) (b : ℝ) :
-    |cos (((j : ℝ) - k) * b) - cos b| ≤ (1 + ((j + k : ℕ) : ℝ)) ^ 2 * sin b ^ 2 := by
+    |cos (((j : ℝ) - k) * b) - cos b| ≤ (1 + ((j + k : ℕ) : ℝ)) ^ 2 / 2 * sin b ^ 2 := by
   obtain ⟨t, ht⟩ : ∃ t : ℤ, (j : ℤ) - k = 2 * t + 1 := by
     obtain ⟨s, hs⟩ := h; exact ⟨s - k, by omega⟩
   have hr : (j : ℝ) - k = 2 * t + 1 := by exact_mod_cast ht
   have e : cos (((j : ℝ) - k) * b) - cos b = -2 * sin (((t + 1 : ℤ) : ℝ) * b) * sin ((t : ℤ) * b) := by
     rw [hr, cos_sub_cos]; push_cast; ring_nf
-  have b1 : |((t + 1 : ℤ) : ℝ)| ≤ 1 + ((j + k : ℕ) : ℝ) := by
-    have : |t + 1| ≤ 1 + (j + k : ℕ) := by rw [abs_le]; omega
-    exact_mod_cast this
-  have b2 : 2 * |((t : ℤ) : ℝ)| ≤ 1 + ((j + k : ℕ) : ℝ) := by
-    have : 2 * |t| ≤ 1 + (j + k : ℕ) := by rcases abs_cases t with ⟨h, _⟩ | ⟨h, _⟩ <;> rw [h] <;> omega
-    exact_mod_cast this
   rw [e, abs_mul, abs_mul]
+  have b3 : |((t + 1 : ℤ) : ℝ)| * (2 * |((t : ℤ) : ℝ)|) ≤ (1 + ((j + k : ℕ) : ℝ)) ^ 2 / 2 := by
+    have q : |(2 * t + 1 : ℝ)| ≤ ((j + k : ℕ) : ℝ) := by
+      have : |2 * t + 1| ≤ ((j + k : ℕ) : ℤ) := by rw [abs_le]; omega
+      exact_mod_cast this
+    have q2 := sq_le_sq' (by linarith [abs_nonneg (2 * t + 1 : ℝ), abs_le.mp q]) (abs_le.mp q).2
+    have q3 : (0 : ℝ) ≤ (t : ℝ) * (t + 1) := by
+      have : 0 ≤ t * (t + 1) := by rcases le_or_gt 0 t with h | h <;> nlinarith
+      exact_mod_cast this
+    have q4 : |((t + 1 : ℤ) : ℝ)| * |((t : ℤ) : ℝ)| = (t : ℝ) * (t + 1) := by
+      rw [← abs_mul]; push_cast; rw [mul_comm, abs_of_nonneg q3]
+    nlinarith [Nat.cast_nonneg (α := ℝ) (j + k)]
   calc _ ≤ |(-2 : ℝ)| * (|((t + 1 : ℤ) : ℝ)| * |sin b|) * (|((t : ℤ) : ℝ)| * |sin b|) := by
         gcongr <;> exact abs_sin_int _ _
     _ = |((t + 1 : ℤ) : ℝ)| * (2 * |((t : ℤ) : ℝ)|) * sin b ^ 2 := by
         rw [← sq_abs (sin b), abs_neg, abs_two]; ring
-    _ ≤ (1 + ((j + k : ℕ) : ℝ)) * (1 + ((j + k : ℕ) : ℝ)) * sin b ^ 2 := by gcongr
-    _ = _ := by ring
+    _ ≤ _ := by gcongr
 
 theorem cos_even (j k : ℕ) (h : Even (j + k)) (b : ℝ) :
-    |cos (((j : ℝ) - k) * b) - 1| ≤ (1 + ((j + k : ℕ) : ℝ)) ^ 2 * sin b ^ 2 := by
+    |cos (((j : ℝ) - k) * b) - 1| ≤ (1 + ((j + k : ℕ) : ℝ)) ^ 2 / 2 * sin b ^ 2 := by
   obtain ⟨t, ht⟩ : ∃ t : ℤ, (j : ℤ) - k = 2 * t := by
     obtain ⟨s, hs⟩ := h; exact ⟨s - k, by omega⟩
   have hr : (j : ℝ) - k = 2 * t := by exact_mod_cast ht
@@ -57,8 +61,7 @@ theorem cos_even (j k : ℕ) (h : Even (j + k)) (b : ℝ) :
         gcongr <;> exact abs_sin_int _ _
     _ = |((t : ℤ) : ℝ)| * (2 * |((t : ℤ) : ℝ)|) * sin b ^ 2 := by
         rw [← sq_abs (sin b), abs_neg, abs_two]; ring
-    _ ≤ (1 + ((j + k : ℕ) : ℝ)) * (1 + ((j + k : ℕ) : ℝ)) * sin b ^ 2 := by gcongr; linarith
-    _ = _ := by ring
+    _ ≤ _ := by gcongr; nlinarith
 
 /-- A symmetric homogeneous form restricted to z=e^{ib}, w=e^{-ib} is a cosine sum. -/
 theorem symm_sum (c : ℕ × ℕ → ℂ) (hs : ∀ p, c p.swap = c p) (N : ℕ) (b : ℝ) :

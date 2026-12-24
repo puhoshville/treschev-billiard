@@ -103,14 +103,14 @@ theorem Phi_pow (x y : ℂ) (F : DS) (n : ℕ) : Phi x y (F ^ n) = Phi x y F ^ n
   | succ n ih => rw [pow_succ, Phi_mul, ih, pow_succ]
 
 /-- Submultiplicative weight. -/
-noncomputable def W (N : ℕ) : ℝ≥0∞ := ENNReal.ofReal √(1 + 2 * (N : ℝ))
+noncomputable def W (N : ℕ) : ℝ≥0∞ := ENNReal.ofReal ((1 + (N : ℝ)) ^ 3)
 
 theorem W_zero : W 0 = 1 := by simp [W]
 
 theorem W_add (i j : ℕ) : W (i + j) ≤ W i * W j := by
   unfold W
-  rw [← ENNReal.ofReal_mul (by positivity), ← Real.sqrt_mul (by positivity)]
-  apply ENNReal.ofReal_le_ofReal; apply Real.sqrt_le_sqrt
+  rw [← ENNReal.ofReal_mul (by positivity), ← mul_pow]
+  refine ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (by positivity) ?_ 3)
   push_cast
   have : (0 : ℝ) ≤ (i : ℝ) * j := by positivity
   nlinarith
