@@ -41,10 +41,6 @@ theorem coeff_Tor (r b : ℝ) (F : DS) (N : ℕ) : PowerSeries.coeff N (Tor r b 
   simp only [Tor, Phi, coeff_mk, mul_sum]
   refine sum_congr rfl fun p hp => ?_
   rw [← HasAntidiagonal.mem_antidiagonal.mp hp, mul_pow, mul_pow, pow_add]; ring
-theorem nrm_split (f : PowerSeries ℂ) (h0 : PowerSeries.coeff 0 f = 0) :
-    nrm f = ∑' N : ℕ, W (N + 1) * ‖PowerSeries.coeff (N + 1) f‖ₑ := by
-  have := tsum_eq_zero_add' (M := ℝ≥0∞) (f := fun N : ℕ => W N * ‖PowerSeries.coeff N f‖ₑ) ENNReal.summable
-  unfold nrm; rw [this, h0]; simp
 
 variable {m e : DS} {r β : ℝ}
 
@@ -76,13 +72,6 @@ theorem Adapted.m_sub (h : Adapted m e r β) : Ord 3 (m - lin) := fun p hp => by
     · rw [e, sub_self]
     · rw [s, e, sub_self]
   · rw [h.modd p (by rcases (show p.1 + p.2 = 0 ∨ p.1 + p.2 = 2 by omega) with q | q <;> rw [q] <;> decide), sub_zero]
-theorem Adapted.e_sub (h : Adapted m e r β) : Ord 2 (e - 1) := fun p hp => by
-  rw [cf_sub, cf_one]
-  split_ifs with h1
-  · have d := h.ediag' 0
-    rw [h1]; simpa [sub_eq_zero] using d
-  · have : p.1 + p.2 ≠ 0 := fun q => h1 (Prod.ext (by simp only; omega) (by simp only; omega))
-    rw [h.eeven p (by rw [show p.1 + p.2 = 1 by omega]; decide), sub_zero]
 /-- The hypotheses hold on every smaller radius. -/
 theorem Adapted.mono (h : Adapted m e r β) {s : ℝ} (hs : 0 < s) (hsr : s ≤ r) : Adapted m e s β := by
   have hr := h.rpos

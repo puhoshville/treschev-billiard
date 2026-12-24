@@ -93,7 +93,7 @@ theorem exists_cinv {v : PowerSeries ℂ} (v0 : coeff 0 v = 0) (v1 : coeff 1 v �
       rw [comp_emb _ _ w0]; congr 1
       rw [subst_mul (hs1 w0), vw]; congr 1
       exact subst_C a⁻¹
-    exact cv_zeta e0 (by rw [coeff_C_mul]; exact inv_mul_cancel₀ v1) (emb_ord k0) (emb_ord w0) m
+    exact cv_of_comp e0 (by rw [coeff_C_mul]; exact inv_mul_cancel₀ v1) (emb_ord k0) (emb_ord w0) m
       (by rw [map_mul]; exact cK.mul cv) (by rw [map_mul]; exact cK.mul cv_embX)
 
 /-! ### The two descriptions of the boundary -/

@@ -25,8 +25,6 @@ theorem n1_emb (r g) : n1 r g = nm r (emb g) := by
   refine tsum_congr fun j => ?_
   rw [tsum_eq_single 0 (fun k hk => by rw [cf_emb, if_neg hk]; simp)]
   rw [cf_emb, if_pos rfl]; simp
-theorem n1_mul (r a b) : n1 r (a * b) ≤ n1 r a * n1 r b := by
-  rw [n1_emb, n1_emb, n1_emb, map_mul]; exact nm_mul r _ _
 theorem n1_mono {r s : ℝ} (h : s ≤ r) (g) : n1 s g ≤ n1 r g := by rw [n1_emb, n1_emb]; exact nm_mono r h _
 theorem emb_dd (g) : emb (dd g) = dz (emb g) := ext_cf fun p => by
   rw [cf_emb, dz, cf_ofCf, cf_emb, coeff_dd]; split_ifs <;> simp [mul_comm]

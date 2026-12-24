@@ -327,7 +327,7 @@ for series in two variables, and
 for series in one variable. These norms are submultiplicative, and $\Rot_\nu$ with $|\nu|=1$ is an isometry. If $F=O_n$, then $r^{-n}\nr Fr$ and $r^{-n}\wn Fr$ are nondecreasing in $r$.
 Since $|s|\ge1$ in \eqref{eq:dio}, we may increase $\tau$ and assume $\tau>0$. For $0<\delta\le1$ the following hold.
 \begin{enumerate}[label=(N\arabic*),leftmargin=3em]
-\item\label{N1} \emph{Derivatives and weights.} $\nr{\partial_zF}{re^{-\delta}}\le\frac{3}{r\delta}\nr Fr$, and similarly for $\partial_w$. If $n\ge0$ and $n\le5$, then
+\item\label{N1} \emph{Derivatives and weights.} $\nr{\partial_zF}{re^{-\delta}}\le\frac{3}{r\delta}\nr Fr$, and similarly for $\partial_w$. If $0\le n\le5$, then
 $(N+1)^ne^{-\delta N}\le C\delta^{-n}$ for all $N\ge0$; in particular $\wn F{re^{-\delta}}\le C\delta^{-5}\nr Fr$.
 \item\label{N2} \emph{Small divisors.} If $|D_{jk}|\le|\lambda^{s}-1|^{-1}$ with $0\ne|s|\le j+k+1$, $s=s(j,k)$, or $D_{jk}=0$, then
 \[\Bigl\lVert\sum D_{jk}F_{jk}z^jw^k\Bigr\rVert_{re^{-\delta}}\le C\delta^{-\tau}\nr Fr .\]
@@ -761,11 +761,11 @@ Hence $q_2=2s_0^2$ and $q_4=\frac23s_0^4$. It remains to divide by $(2c_0)^2$ an
 
 \subsection{The domain}
 Let $f$ be the series of Theorem~\ref{thm:main}. The radius of curvature of the boundary is $f+f''$, and at $\psi=0$ it equals $1+2f_2=1+\tan^2(\theta/2)>0$. Let $0<r<\frac\pi2$ be smaller than the radius of convergence of $f$ and such that $f+f''>0$ on $|\psi|\le r$ and $\int_{0}^{r}(f+f'')\sin\psi\,d\psi<1$.
-Let $\kappa$ be a smooth even $\pi$-periodic function with values in $[0,1]$ such that $\kappa=1$ near $\psi=0$ and $\kappa=0$ for $r\le|\psi|\le\frac\pi2$. Put
+Let $\kappa$ be a smooth even $\pi$-periodic function with values in $[0,1]$ such that $\kappa=1$ near $\psi=0$ and $\kappa=0$ for $r\le|\psi|\le\frac\pi2$. For $|\psi|\le\frac\pi2$ put
 \[
  P=\kappa\,(f+f'')+(1-\kappa)\,s ,
 \]
-where the constant $s$ is chosen so that $\int_0^{\pi/2}P\sin\psi\,d\psi=1$. The integral is an increasing affine function of $s$, which is less than $1$ for $s=0$. So $s>0$ and $P>0$. Clearly $P$ is smooth, even and $\pi$-periodic.
+where the first term is understood to be $0$ for $|\psi|\ge r$, and extend $P$ to be $\pi$-periodic. Here the constant $s$ is chosen so that $\int_0^{\pi/2}P\sin\psi\,d\psi=1$. The integral is an increasing affine function of $s$, which is less than $1$ for $s=0$. So $s>0$ and $P>0$. Clearly $P$ is smooth, even and $\pi$-periodic.
 
 Let $g$ be the solution of $g''+g=P$ with $g(0)=1$, $g'(0)=0$. Near $0$ the series $f$ solves the same problem, so $g=f$ there. The function $g$ is even. By the formula $g'(\psi)=-\sin\psi+\int_0^\psi\cos(\psi-t)P(t)\,dt$ we have $g'(\frac\pi2)=-1+\int_0^{\pi/2}P\sin t\,dt=0$. As $P$ is symmetric about $\frac\pi2$, so is $g$. Thus $g$ satisfies \eqref{eq:symm}, and in particular it is $\pi$-periodic.
 
@@ -801,19 +801,38 @@ By Lemma~\ref{lem:f4}, $t=\tan^2(\theta/2)>0$ and $f_4=\frac{t^2}{24}>0$, a cont
 
 \section{Formal verification}\label{sec:lean}
 
-Theorems~\ref{thm:main} and~\ref{thm:billiard}, Lemma~\ref{lem:f4} and the comparison in Section~\ref{sec:compare} are formalized in Lean~4 \cite{Lean4} (version 4.38.0-rc2) with the library Mathlib \cite{Mathlib} (commit \lean{3b556f815b81}). The development has about 9900 lines, contains no \lean{sorry}, and the final theorems depend only on the standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+Theorems~\ref{thm:main} and~\ref{thm:billiard}, Lemma~\ref{lem:f4} and the comparison in Section~\ref{sec:compare} are formalized in Lean~4 \cite{Lean4} (version 4.38.0-rc2) with the library Mathlib \cite{Mathlib} (commit \lean{3b556f815b81}). The development has about 8800 lines, contains no \lean{sorry}, and the final theorems depend only on the standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
 The source is available at \url{https://github.com/puhoshville/treschev-billiard}.
 
 The statement of Theorem~\ref{thm:main} is \lean{Treschev.treschev} in \lean{Final.lean}. Double series are the power series in two variables of Mathlib; \lean{cf F (j,k)} is the coefficient of $z^jw^k$, \lean{comp c G} is $c\circ G$, the substitution of Mathlib, and \lean{EL} is the left side of \eqref{eq:main} written out. Convergence is stated as summability of $|f_i|r^i$ and $|\chi_{jk}|r^{j+k}$ for some $r>0$.
-A reader who trusts Lean needs to check only the statement and the definitions on which it depends: \lean{DS}, \lean{ix}, \lean{cf}, \lean{ofCf}, \lean{K}, \lean{mult}, \lean{rot}, \lean{dd}, \lean{comp}, \lean{cosc}, \lean{sinc}, \lean{EL} and \lean{Formal}. In Lean the conjugacy $\chi$ is denoted by $\varphi$ and the radius $r$ by $\rho$. The correspondence with the text is as follows.
+A reader who trusts Lean needs to check only the statement and the definitions on which it depends: \lean{DS}, \lean{ix}, \lean{cf}, \lean{ofCf}, \lean{K}, \lean{mult}, \lean{rot}, \lean{dd}, \lean{comp}, \lean{cosc}, \lean{sinc}, \lean{EL} and \lean{Formal}. In Lean the conjugacy $\chi$ is denoted by $\varphi$. The proof of Theorem~\ref{thm:main} corresponds to the text as follows.
 \begin{center}
 \begin{tabular}{ll}
 \toprule
 text & Lean\\
 \midrule
-Lemma \ref{lem:lead} & \lean{lead\_all} (\lean{Leading.lean})\\
-uniqueness & \lean{q\_unique} (\lean{Gauge.lean})\\
+identity \eqref{eq:avid} & \lean{average\_E} (\lean{StepE.lean})\\
+Lemma \ref{lem:tori} & \lean{X\_close}, \lean{E\_close}, \lean{X\_one}, \lean{X\_half} (\lean{Tori.lean})\\
+Lemma \ref{lem:powers} & \lean{pow\_nm}, \lean{taylor\_nm} (\lean{Powers.lean})\\
+Lemma \ref{lem:avg} & \lean{average\_inv}, \lean{average\_bound}, \lean{average\_order} (\lean{Average.lean})\\
+Definition \ref{def:S}, Lemma \ref{lem:conseq} & \lean{St}, \lean{conseq}, \lean{St.om\_near} (\lean{Close.lean})\\
+correction of the table & \lean{q\_step} (\lean{StepQ.lean})\\
+Lemma \ref{lem:algebra}, the choice \eqref{eq:gauge} & \lean{u\_algebra}, \lean{gauge\_fix} (\lean{StepU.lean})\\
+Proposition \ref{prop:newton} & \lean{newton\_step} (\lean{Step.lean})\\
+iteration, \eqref{eq:iter} & \lean{all\_steps} (\lean{Iterate.lean})\\
+limit & \lean{limit\_solution} (\lean{Limit.lean})\\
+Lemma \ref{lem:lead} & \lean{lead\_theta} (\lean{Leading.lean})\\
+Lemma \ref{lem:nf}, Proposition \ref{prop:unique} & \lean{normal\_form}, \lean{unique\_nf} (\lean{Unique.lean})\\
 Theorem \ref{thm:main} & \lean{treschev} (\lean{Final.lean})\\
+\bottomrule
+\end{tabular}
+\end{center}
+The other results are the following.
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+text & Lean\\
+\midrule
 \eqref{eq:EL} from the reflection law & \lean{Supp.trajectory\_iff} (\lean{Table/Chord.lean})\\
 Section \ref{sec:compare}, coordinates & \lean{graph\_converges} (\lean{Table/Graph.lean})\\
 Section \ref{sec:compare}, reduction & \lean{to\_graph}, \lean{of\_graph} (\lean{Table/GraphEq.lean})\\
@@ -823,9 +842,7 @@ Theorem \ref{thm:billiard} & \lean{billiard} (\lean{Table/Main.lean})\\
 \bottomrule
 \end{tabular}
 \end{center}
-\emph{The formalized proof of Theorem~\ref{thm:main} is an earlier version of the proof given here.} The statements of the theorems are the same, but the proofs of convergence differ. The formal proof does not use the normalization \eqref{eq:norm}. It works
-with the coordinate $\zeta=v^{-1}(m)$, $v(x)=m(x,x)$, which changes at every step, solves two difference equations in one step instead of \eqref{eq:V}, and starts from a better approximation. The simplifications of Sections~\ref{sec:setting}--\ref{sec:proof} were found later and are not formalized.
-In Lean the constants are explicit in many places where the text has $C$.
+The formal proof of Theorem~\ref{thm:main} follows Sections~\ref{sec:setting}--\ref{sec:proof}. In Lean the constants are explicit in many places where the text has $C$. In the proof of Lemma~\ref{lem:f4} the coefficient of $z^2w$ in $\cE(q,z+w)$ is computed directly, without \eqref{eq:avid}.
 
 Theorem~\ref{thm:billiard} is \lean{Treschev.billiard}. There the domain is a set in the plane, and the billiard is defined by the
 reflection law: \lean{Bounce} says of three boundary points $a,x,b$, $x\ne a,b$, that the unit vector from $x$ to $b$ is the image of the unit

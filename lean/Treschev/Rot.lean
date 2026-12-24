@@ -1,7 +1,7 @@
 import Treschev.NormDS
 set_option linter.deprecated false
 
-/-! Proposition 2, part I: solving the linearised equation in φ, with estimates. -/
+/-! Rotations, the exchange of z and w, averages; how norms combine. -/
 open Finset PowerSeries
 open scoped ENNReal
 namespace Treschev
@@ -42,11 +42,6 @@ theorem rot_mul (F G : DS) : rot lam (F * G) = rot lam F * rot lam G := ext_cf f
     zpow_add₀ hl]; ring
 theorem rot_inv (F : DS) : rot lam⁻¹ (rot lam F) = F := ext_cf fun p => by
   rw [cf_rot, cf_rot, ← mul_assoc, ← mul_zpow, inv_mul_cancel₀ hl, one_zpow, one_mul]
-theorem Pi1_rot_inv (F : DS) : Pi1 (rot lam⁻¹ F) = K lam⁻¹ * Pi1 F := ext_cf fun p => by
-  rw [cf_K_mul]; simp only [Pi1, cf_mult, cf_rot]
-  split_ifs with h
-  · rw [h]; push_cast; rw [show ((p.2 : ℤ) + 1 - p.2) = 1 by ring, zpow_one]; ring
-  · simp
 omit hl
 theorem rot_add (F G : DS) : rot lam (F + G) = rot lam F + rot lam G := ext_cf fun p => by simp; ring
 theorem rot_K (c : ℂ) : rot lam (K c) = K c := ext_cf fun p => by
@@ -54,10 +49,6 @@ theorem rot_K (c : ℂ) : rot lam (K c) = K c := ext_cf fun p => by
   · subst h; simp
   · simp
 theorem rot_one : rot lam 1 = 1 := by rw [← K_one, rot_K]
-theorem Pi1_add (F G : DS) : Pi1 (F + G) = Pi1 F + Pi1 G := ext_cf fun p => by simp only [Pi1, cf_mult, cf_add]; ring
-theorem Pi1_sub (F G : DS) : Pi1 (F - G) = Pi1 F - Pi1 G := ext_cf fun p => by simp only [Pi1, cf_mult, cf_sub]; ring
-theorem Pi1_K (c : ℂ) (F : DS) : Pi1 (K c * F) = K c * Pi1 F := ext_cf fun p => by
-  rw [cf_K_mul]; simp only [Pi1, cf_mult, cf_K_mul]; ring
 theorem dg_dg (F : DS) : dg (dg F) = dg F := ext_cf fun p => by
   simp only [dg, cf_mult]; split_ifs <;> simp
 
@@ -98,7 +89,6 @@ theorem nm_mult_le (d) (F : DS) (h : ∀ p, ‖d p‖ ≤ 1) : nm r (mult d F) �
       _ = _ := by rw [one_mul]
 theorem nm_rot {lam : ℂ} (h : ‖lam‖ = 1) (F : DS) : nm r (rot lam F) ≤ nm r F :=
   nm_mult_le r _ _ fun p => by rw [norm_zpow, h, one_zpow]
-theorem nm_Pi1 (F : DS) : nm r (Pi1 F) ≤ nm r F := nm_mult_le r _ _ fun p => by split_ifs <;> simp
 theorem nm_dg (F : DS) : nm r (dg F) ≤ nm r F := nm_mult_le r _ _ fun p => by split_ifs <;> simp
 theorem nm_sw (F : DS) : nm r (sw F) = nm r F := by
   unfold nm

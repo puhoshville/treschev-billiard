@@ -93,16 +93,6 @@ theorem Tor_G (h : Adapted m e r β) (n : ℕ) (b : ℝ) :
   have c := Tor_e h b
   unfold Tor at a c ⊢
   rw [Phi_mul, Phi_pow, a, c, map_pow]; ring
-theorem P_lower (h : Adapted m e r β) (j n : ℕ) (hj : j < n) : P m e j n = 0 := by
-  have := average_Tor r (m ^ (2 * n) * e) j
-  simp only [Tor_G h] at this
-  have z : ∀ b : ℝ, PowerSeries.coeff (2 * j) (PowerSeries.X ^ (2 * n) *
-      (PowerSeries.C ((r : ℂ) ^ (2 * n)) * (Xb m r b ^ (2 * n) * Eb e r b))) = 0 := fun b => by
-    rw [PowerSeries.coeff_X_pow_mul', if_neg (by omega)]
-  simp only [z, intervalIntegral.integral_zero] at this
-  have hr : (r : ℂ) ≠ 0 := by exact_mod_cast h.rpos.ne'
-  have hp : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_pos.ne'
-  simpa [hr, hp, P] using this.symm
 /-- The entries of the matrix as averages over tori. -/
 theorem P_formula (h : Adapted m e r β) (n k : ℕ) :
     (Real.pi : ℂ) * ((r : ℂ) ^ (2 * k) * P m e (n + k) n - if k = 0 then (p n : ℂ) else 0) =
@@ -270,7 +260,8 @@ theorem P_diag_ne (h : Adapted m e r β) (n : ℕ) : P m e n n ≠ 0 := by
   have := column_half h n 1
   simp [h0, abs_of_pos (p_pos n), (p_pos n).ne'] at this
   norm_num at this
-/-- **Lemma 3.3.** The equation ⟨Σ a_n m^{2n} e⟩ = g has exactly one formal solution. -/
+/-- **Lemma 3.3.** The equation ⟨Σ a_n m^{2n} e⟩ = g has exactly one formal solution.
+The j-th equation is the coefficient of c^j, see `diag_comp` in StepQ.lean. -/
 theorem average_inv (h : Adapted m e r β) (g : ℕ → ℂ) :
     ∃! a : ℕ → ℂ, ∀ j, ∑ n ∈ range (j + 1), P m e j n * a n = g j := by
   have s := solve_spec (P m e) (P_diag_ne h) g

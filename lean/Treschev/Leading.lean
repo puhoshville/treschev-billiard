@@ -279,4 +279,26 @@ theorem mlt_ne {lam : ℂ} {γ τ : ℝ} (hγ : 0 < γ) (hd : Dio lam γ τ) (l0
   · apply ne1 (s + 1) (by omega)
     rw [zpow_add₀ l0, zpow_one, sub_eq_zero.mp h', inv_mul_cancel₀ l0]
 
+/-- The multiplier of Lemma 5.1: Θ(s) = h₀(λ^s + λ^{-s} - λ - λ⁻¹), h₀ = κ². -/
+theorem mlt_theta {κ μ : ℂ} (μ0 : μ ≠ 0) (hκ : κ * (μ + μ⁻¹) = 1) {q : PowerSeries ℂ} (hq : coeff 0 q = 1)
+    (h1 : mlt κ (μ * μ) q 1 = 0) (s : ℤ) :
+    mlt κ (μ * μ) q s = κ ^ 2 * ((μ * μ) ^ s + (μ * μ) ^ (-s) - μ * μ - (μ * μ)⁻¹) := by
+  rw [mlt, hq, zpow_one, zpow_one] at h1
+  have e : (μ * μ)⁻¹ = μ⁻¹ * μ⁻¹ := mul_inv _ _
+  have m := mul_inv_cancel₀ μ0
+  have hA : Aq κ q + 1 / 4 = κ ^ 2 := by
+    rw [e] at h1
+    linear_combination κ ^ 2 * h1 - (Aq κ q + 1 / 4) * (κ * (μ + μ⁻¹) + 1) * hκ + 2 * κ ^ 2 * (Aq κ q + 1 / 4) * m
+  rw [mlt, hq, inv_zpow', ← hA]; linear_combination h1
+
+/-- **Lemma 5.1**, as in the text: the degree-n part of E(q+Δq,χ+u) - E(q,χ). -/
+theorem lead_theta {κ μ : ℂ} {q : PowerSeries ℂ} {φ u : DS} (μ0 : μ ≠ 0) (hκ : κ * (μ + μ⁻¹) = 1) (hq : coeff 0 q = 1)
+    (h1 : mlt κ (μ * μ) q 1 = 0) {n : ℕ} (hn : 1 ≤ n) {dq : PowerSeries ℂ} (hφ : Ord 1 φ) (h' : Nrm (φ + u))
+    (hu : Ord n u) (hd : ∀ i < n + 1, coeff i dq = 0) {p : ℕ × ℕ} (hp : p.1 + p.2 = n) :
+    cf (EE κ μ (q + dq) (φ + u)) p = cf (EE κ μ q φ) p +
+      κ ^ 2 * ((μ * μ) ^ ((p.1 : ℤ) - p.2) + (μ * μ) ^ (-((p.1 : ℤ) - p.2)) - μ * μ - (μ * μ)⁻¹) * cf u p +
+      κ / 2 * (μ ^ ((p.1 : ℤ) - p.2) + μ⁻¹ ^ ((p.1 : ℤ) - p.2)) *
+      (coeff (n + 1) dq * ((n : ℂ) + 1)) * ((n.choose p.1 : ℂ) / 2 ^ n) := by
+  rw [lead_all μ0 hκ hn hφ h' hu hd hp, mlt_theta μ0 hκ hq h1]
+
 end Treschev

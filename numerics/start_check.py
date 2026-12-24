@@ -1,4 +1,4 @@
-"""Defect t of the starting point (truncated Treschev series): every inequality of the Lean structure St, as rho -> 0."""
+"""Defect t of the starting point (truncated Treschev series): every inequality of the structure St of the earlier proof (commit 44a48ca), as rho -> 0."""
 import numpy as np, math
 from series import run
 K=15; I,J=np.indices((K+1,K+1)); N=I+J

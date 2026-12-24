@@ -1,4 +1,4 @@
-"""Smallness hypotheses zsmall, esmall of lean/Treschev/Circle.lean for the actual Treschev series.
+"""Smallness hypotheses zsmall, esmall of the earlier proof (lean/Treschev/Circle.lean in commit 44a48ca) for the actual Treschev series.
 zeta = v^{-1}(m/(2c)), e = cos d, truncated at degree K. Prints eps needed at radius rho (need <= 1/400)."""
 import math, sys
 from series import run

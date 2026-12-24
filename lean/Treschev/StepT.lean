@@ -2,7 +2,7 @@ import Treschev.StepE
 import Treschev.OneVar
 set_option linter.deprecated false
 
-/-! Proposition 2, part III: E(q,φ+u) = E(q,φ) + L u + O(u²), and crude bounds for E and h. -/
+/-! Second-order Taylor remainder of E(q,φ+u) in u; E is linear in q. -/
 open Finset PowerSeries
 open scoped ENNReal
 namespace Treschev
@@ -71,16 +71,6 @@ theorem rem_bounds {r A R y : ℝ} {c} {G η : DS} (hG : Ord 1 G) (hη : Ord 1 �
   rw [sum_range_succ, sum_range_one, t0, t1, ← sub_sub] at b
   exact ⟨a.trans (ENNReal.ofReal_le_ofReal (by rw [pow_one]; gcongr)), b.trans (ENNReal.ofReal_le_ofReal (by gcongr))⟩
 
-theorem prod_rem {r A s : ℝ} {x x' x1 y y' y1 : DS} (hA : 0 ≤ A) (hs : 0 ≤ s)
-    (nx : nm r x ≤ ENNReal.ofReal A) (ny : nm r y ≤ ENNReal.ofReal 3)
-    (dx : nm r (x' - x) ≤ ENNReal.ofReal (2 * A * s)) (dy : nm r (y' - y) ≤ ENNReal.ofReal (2 * 3 * s))
-    (rx : nm r (x' - x - x1) ≤ ENNReal.ofReal (2 * A * s ^ 2)) (ry : nm r (y' - y - y1) ≤ ENNReal.ofReal (2 * 3 * s ^ 2)) :
-    nm r (x' * y' - x * y - x1 * y - x * y1) ≤ ENNReal.ofReal (24 * A * s ^ 2) := by
-  have e : x' * y' - x * y - x1 * y - x * y1 = (x' - x) * (y' - y) + (x' - x - x1) * y + x * (y' - y - y1) := by ring
-  rw [e]
-  exact (badd (badd (bmul dx dy (by positivity)) (bmul rx ny (by positivity)) (by positivity) (by positivity))
-    (bmul nx ry hA) (by positivity) (by positivity)).trans (ENNReal.ofReal_le_ofReal (le_of_eq (by ring)))
-
 variable {κ μ : ℂ} {q : PowerSeries ℂ} {φ u : DS} {r A R : ℝ}
 
 theorem mm_add : mm κ μ (φ + u) = mm κ μ φ + mm κ μ u := by rw [mm, rot_add, rot_add, mm, mm]; ring
@@ -97,7 +87,6 @@ theorem nm_dm (hμ : ‖μ‖ = 1) {U : ℝ} (hU : 0 ≤ U) (h : nm r u ≤ ENNR
 theorem kb : nm r (kk κ) ≤ ENNReal.ofReal (‖κ‖ / 2) := by rw [kk, nm_K, ← ofReal_norm]; simp
 theorem lb : nm r ll ≤ ENNReal.ofReal (1 / 2) := by rw [ll, nm_K, ← ofReal_norm]; simp
 
-
 theorem EE_add_q (hφ : Ord 1 φ) (q dq) : EE κ μ (q + dq) φ = EE κ μ q φ + EE κ μ dq φ := by
   have a : dd (q + dq) = dd q + dd dq := by unfold dd; exact map_add _ _ _
   have b : ∀ c c', QQ κ μ φ (c + c') = QQ κ μ φ c + QQ κ μ φ c' := fun c c' => by
@@ -105,17 +94,10 @@ theorem EE_add_q (hφ : Ord 1 φ) (q dq) : EE κ μ (q + dq) φ = EE κ μ q φ 
   have ya : Ya κ μ (q + dq) φ = Ya κ μ q φ + Ya κ μ dq φ := by simp only [Ya, a, b]; ring
   have yb : Yb κ μ (q + dq) φ = Yb κ μ q φ + Yb κ μ dq φ := by simp only [Yb, a, b]; ring
   rw [EE, ya, yb, rot_add, rot_add, EE, EE]; ring
-theorem hh_add_q (hφ : Ord 1 φ) (q dq) : hh κ μ (q + dq) φ = hh κ μ q φ + hh κ μ dq φ := by
-  have a : ∀ q dq : PowerSeries ℂ, dd (q + dq) = dd q + dd dq := fun q dq => by unfold dd; exact map_add _ _ _
-  have b : ∀ c c', QQ κ μ φ (c + c') = QQ κ μ φ c + QQ κ μ φ c' := fun c c' => by
-    rw [QQ, QQ, QQ]; exact comp_add (mm_ord hφ) c c'
-  have : Hab κ μ (q + dq) φ = Hab κ μ q φ + Hab κ μ dq φ := by simp only [Hab, a, b]; ring
-  rw [hh, this, rot_add, hh, hh]
 theorem Sf_add_q (hφ : Ord 1 φ) (q dq) : Sf κ μ (q + dq) φ = Sf κ μ q φ + Sf κ μ dq φ := by
   have b : ∀ c c', QQ κ μ φ (c + c') = QQ κ μ φ c + QQ κ μ φ c' := fun c c' => by
     rw [QQ, QQ, QQ]; exact comp_add (mm_ord hφ) c c'
   simp only [Sf, b]; ring
-
 
 /-- Second-order remainder of a product x'·y', with y' one of cos, sin. -/
 theorem prod_rem2 {C x y : ℝ} {f f' f1 g g' g1 : DS} (hC : 0 ≤ C) (hx : 1 ≤ x) (hy : 0 ≤ y) (hy1 : y ≤ 1 / 2)

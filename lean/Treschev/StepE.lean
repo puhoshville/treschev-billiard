@@ -47,8 +47,9 @@ section defs
 variable (κ μ : ℂ) (q : PowerSeries ℂ) (φ : DS)
 noncomputable def kk : DS := K (κ / 2)
 noncomputable def ll : DS := K (1 / 2)
-/-- m/(2c₀) -/
+/-- m = (κ/2)(χ∘ρ_{μ⁻¹} + χ∘ρ_μ) with κ = 1/(2c₀), see (2.2) -/
 noncomputable def mm : DS := kk κ * (rot μ⁻¹ φ + rot μ φ)
+/-- d = ½(χ∘ρ_{μ⁻¹} - χ∘ρ_μ), see (2.2) -/
 noncomputable def dm : DS := ll * (rot μ⁻¹ φ - rot μ φ)
 noncomputable def CC : DS := comp cosc (dm μ φ)
 noncomputable def SS : DS := comp sinc (dm μ φ)
@@ -247,24 +248,10 @@ theorem sw_Ya : sw (Ya κ μ q φ) = Yb κ μ q φ := by
   have : sw (kk κ) = kk κ := by have := sw_K (κ / 2) 1; rw [hom_sw.one, mul_one] at this; exact this
   have t : sw ll = ll := by have := sw_K (1 / 2) 1; rw [hom_sw.one, mul_one] at this; exact this
   rw [this, t, Yb]; ring
-theorem sw_H : sw (Haa κ μ q φ) = Hbb κ μ q φ ∧ sw (Hab κ μ q φ) = Hab κ μ q φ := by
-  have : sw (kk κ) = kk κ := by have := sw_K (κ / 2) 1; rw [hom_sw.one, mul_one] at this; exact this
-  have t : sw ll = ll := by have := sw_K (1 / 2) 1; rw [hom_sw.one, mul_one] at this; exact this
-  have two : sw 2 = 2 := by have := hom_sw.add 1 1; rw [hom_sw.one, one_add_one_eq_two] at this; exact this
-  constructor
-  · rw [Haa, hom_sw.sub, hom_sw.sub]; simp only [sw_mul, sw_Q hφ hs, sw_C hφ hs, sw_S hφ hs, this, t, two]
-    rw [Hbb]; ring
-  · rw [Hab, sw_add]; simp only [sw_mul, sw_Q hφ hs, sw_C hφ hs, this, t]
 theorem sw_E : sw (EE κ μ q φ) = EE κ μ q φ := by
   have a := sw_Ya (κ := κ) (μ := μ) (q := q) hφ hs
   have b : sw (Yb κ μ q φ) = Ya κ μ q φ := by rw [← a, sw_sw]
   rw [EE, sw_add, sw_rot, sw_rot', a, b, add_comm]
-theorem sw_h (hμ : μ ≠ 0) : sw (hh κ μ q φ) = rot (μ * μ)⁻¹ (hh κ μ q φ) := by
-  rw [hh, sw_rot, (sw_H hφ hs).2, rot_rot]; congr 1; field_simp
-theorem sw_B : sw (BB κ μ q φ) = BB κ μ q φ := by
-  have a := (sw_H (κ := κ) (μ := μ) (q := q) hφ hs).1
-  have b : sw (Hbb κ μ q φ) = Haa κ μ q φ := by rw [← a, sw_sw]
-  rw [BB, sw_add, sw_rot, sw_rot', a, b, add_comm]
 end sym
 
 /-- q even in the sense of coefficients -/
@@ -340,7 +327,7 @@ theorem average_E (hμ : μ ≠ 0) (hφ : Ord 1 φ) (j : ℕ) :
     rw [← diag_rot μ, rot_mul hμ, rot_rot, mul_inv_cancel₀ hμ, rot_one', Dw_rot, mul_comm]
   rw [EE, mul_add, cf_add, a, b, ← s, e0]
 
-/-- The solvability condition used in part I. -/
+/-- The solvability condition (4.4): if ⟨Σ⟩ is constant, then χ_w E has no terms z^{j+1}w^j. -/
 theorem res_of_average (hμ : μ ≠ 0) (hφ : Ord 1 φ) (h : ∀ j, 1 ≤ j → cf (Sf κ μ q φ) (j, j) = 0) (j : ℕ) :
     cf (dw φ * EE κ μ q φ) (j + 1, j) = 0 := by
   rw [← cf_ww_mul, ← mul_assoc, ww_dw, average_E hμ hφ, h _ (by omega), mul_zero]

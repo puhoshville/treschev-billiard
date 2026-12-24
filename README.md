@@ -17,7 +17,7 @@ Consider a billiard table symmetric about two axes. There is exactly one formal 
   - the consequence for actual domains in R^{n+1} (Theorem 1.3);
   - the derivation of the equation from the reflection law in R^{n+1};
   - one detail of Theorem 2.1(i): the symmetries and real coefficients of the *normalized* conjugacy. The convergence theorem does not depend on it.
-- **The planar paper now contains a shorter proof than the formalized one.** The statements of the theorems are the same. The convergence proof in Lean is the earlier version: it uses the adapted coordinate ζ instead of the normalization m(x,x) = x and solves two difference equations per step instead of one. The new Sections 2–5 have not been checked by Lean.
+- The formal proof of the planar theorem follows the text of the paper (Sections 2–5). An earlier, longer proof, which used an adapted coordinate ζ, is in the history of the repository (commit `44a48ca`), both as a text and in Lean.
 - The numerics, the reader's notes and the figures in the HTML versions are not part of the proof.
 - The papers have not been peer reviewed. Comments and corrections are welcome.
 
@@ -27,7 +27,7 @@ Consider a billiard table symmetric about two axes. There is exactly one formal 
 |---|---|
 | [`paper/treschev-convergence`](paper/) | The planar paper: [PDF](paper/treschev-convergence.pdf), LaTeX source and annotated HTML |
 | [`paper/treschev-ndim`](paper/) | The paper on any dimension: [PDF](paper/treschev-ndim.pdf), LaTeX source and annotated HTML |
-| [`lean/`](lean/) | The Lean 4 formalization: about 9900 lines for the planar case and 9400 for any dimension (`lean/Treschev/N/`) |
+| [`lean/`](lean/) | The Lean 4 formalization: about 8800 lines for the planar case and 9400 for any dimension (`lean/Treschev/N/`) |
 | [`numerics/`](numerics/) | Python checks and their output; they are not part of the proof |
 
 ## Checking the proof
@@ -46,7 +46,7 @@ Lean (v4.38.0-rc2) and Mathlib are pinned in `lean-toolchain` and `lake-manifest
 printf 'import Treschev\n#print axioms Treschev.treschev\n#print axioms Treschev.billiard\n#print axioms Treschev.treschev_graph\n#print axioms Treschev.N.treschev_conjecture\n' | lake env lean --stdin
 ```
 
-The main theorem is `Treschev.treschev` in [`lean/Treschev/Final.lean`](lean/Treschev/Final.lean). To trust the result you need to read only its statement and the definitions it uses: `EL` (the functional equation) and `Formal` (a formal solution) in the same file, and the basic operations on double power series `DS`, `ix`, `cf`, `ofCf`, `K`, `mult`, `rot`, `dd`, `comp`, `cosc`, `sinc` (most of them are short names for Mathlib objects: `DS` is `MvPowerSeries (Fin 2) ℂ`, `cf` its `coeff` at the exponent `ix (j,k)`, `K` its `C`, `comp` is `PowerSeries.subst`, and `dd`, `cosc`, `sinc` are the derivative, cosine and sine series; `rot_eq_rescale` shows that `rot` is `MvPowerSeries.rescale`).
+The main theorem is `Treschev.treschev` in [`lean/Treschev/Final.lean`](lean/Treschev/Final.lean). To trust the result you need to read only its statement and the definitions it uses: `EL` (the functional equation) and `Formal` (a formal solution) in the same file, and the basic operations on double power series `DS`, `ix`, `cf`, `ofCf`, `K`, `mult`, `rot`, `dd`, `comp`, `cosc`, `sinc` (most of them are short names for Mathlib objects: `DS` is `MvPowerSeries (Fin 2) ℂ`, `cf` its `coeff` at the exponent `ix (j,k)`, `K` its `C`, `comp` is `PowerSeries.subst`, and `dd`, `cosc`, `sinc` are the derivative, cosine and sine series; `rot_eq_rescale` shows that `rot` is `MvPowerSeries.rescale` for λ ≠ 0).
 
 Two more theorems are stated in [`lean/Treschev/Table/`](lean/Treschev/Table/):
 
@@ -57,12 +57,21 @@ The theorem in any dimension is `Treschev.N.treschev_conjecture` in [`lean/Tresc
 
 ### From the planar paper to the code
 
-The proof of convergence in Lean is the earlier version of the proof, so Sections 2–4 of the paper have no line in this table (see Status).
-
 | Paper | Lean | File in `lean/Treschev/` |
 |---|---|---|
-| Lemma 5.1 (leading terms) | `lead_all` | `Leading.lean` |
-| Uniqueness | `q_unique` | `Gauge.lean` |
+| Identity (2.5) | `average_E` | `StepE.lean` |
+| Lemma 3.1 (tori) | `X_close`, `E_close`, `X_one`, `X_half` | `Tori.lean` |
+| Lemma 3.2 (powers of m, Taylor formula) | `pow_nm`, `taylor_nm` | `Powers.lean` |
+| Lemma 3.3 (averaging operator) | `average_inv`, `average_bound`, `average_order` | `Average.lean` |
+| Definition 4.1, Lemma 4.3 (closeness) | `St`, `conseq`, `St.om_near` | `Close.lean` |
+| Section 4.3 (correction of the table) | `q_step` | `StepQ.lean` |
+| Lemma 4.4, choice of the gauge (4.12) | `u_algebra`, `gauge_fix` | `StepU.lean` |
+| Proposition 4.2 (the Newton step) | `newton_step` | `Step.lean` |
+| Section 5.1: first approximation | `start_St`, `start_ord`, `start_E` | `Start.lean` |
+| Section 5.1: iteration | `all_steps` | `Iterate.lean` |
+| Section 5.1: limit | `limit_solution` | `Limit.lean` |
+| Lemma 5.1 (leading terms) | `lead_theta` | `Leading.lean` |
+| Lemma 5.2, Proposition 5.3 (normal form, uniqueness) | `normal_form`, `unique_nf` | `Unique.lean` |
 | Theorem 1.2 (main theorem) | `treschev` | `Final.lean` |
 | Equation (1.2) from the reflection law | `Supp.trajectory_iff` | `Table/Chord.lean` |
 | Section 1.3, coordinates | `graph_converges` | `Table/Graph.lean` |
@@ -83,7 +92,7 @@ python treschev_table.py         # planar coefficients against the numbers publi
 python series.py 40 gold 0 1500  # order, angle (gold | sqrt2 | e), third Taylor coefficient, precision in bits
 ```
 
-`ndim_solve.py`, `ndim_newton.py` and `ndim_averaging.py` are experiments for n = 2. `python ndim_solve.py 15` reproduces Treschev's published table of coefficients.
+`ndim_solve.py`, `ndim_newton.py` and `ndim_averaging.py` are experiments for n = 2. `python ndim_solve.py 15` reproduces Treschev's published table of coefficients. `lemma.py`, `adapted_eps.py`, `start_check.py` and `stability_check.py` test estimates of the earlier proof with the coordinate ζ.
 
 ## License
 

@@ -9,18 +9,6 @@ namespace Treschev
 /-- χ contains no monomials z^{j+1}w^j, z^jw^{j+1} except z and w. -/
 def NF (φ : DS) : Prop := ∀ j, 1 ≤ j → cf φ (j + 1, j) = 0 ∧ cf φ (j, j + 1) = 0
 
-/-- The multiplier of Lemma 5.1: Θ(s) = h₀(λ^s + λ^{-s} - λ - λ⁻¹), h₀ = κ². -/
-theorem mlt_theta {κ μ : ℂ} (μ0 : μ ≠ 0) (hκ : κ * (μ + μ⁻¹) = 1) {q : PowerSeries ℂ} (hq : coeff 0 q = 1)
-    (h1 : mlt κ (μ * μ) q 1 = 0) (s : ℤ) :
-    mlt κ (μ * μ) q s = κ ^ 2 * ((μ * μ) ^ s + (μ * μ) ^ (-s) - μ * μ - (μ * μ)⁻¹) := by
-  rw [mlt, hq, zpow_one, zpow_one] at h1
-  have e : (μ * μ)⁻¹ = μ⁻¹ * μ⁻¹ := mul_inv _ _
-  have m := mul_inv_cancel₀ μ0
-  have hA : Aq κ q + 1 / 4 = κ ^ 2 := by
-    rw [e] at h1
-    linear_combination κ ^ 2 * h1 - (Aq κ q + 1 / 4) * (κ * (μ + μ⁻¹) + 1) * hκ + 2 * κ ^ 2 * (Aq κ q + 1 / 4) * m
-  rw [mlt, hq, inv_zpow', ← hA]; linear_combination h1
-
 theorem ozz : Ord 1 zz := fun p hp => by
   have := cf_Xpow 1 p; rw [pow_one] at this
   rw [this, if_neg]; rintro rfl; simp at hp
@@ -115,7 +103,8 @@ theorem inv_pair {a a' : PowerSeries ℂ} (h : coeff 0 a = 1) (h' : coeff 0 a' =
   · rw [eb, ← comp_subst o _ _ b0, mul_assoc, ← comp_mul o, ← hA, show c * A' * A = 1 by linear_combination e, comp_one o, mul_one]
   · rw [eb, ← comp_subst o _ _ b0, mul_assoc, ← comp_mul o, ← hA', show c * A * A' = 1 by linear_combination e, comp_one o, mul_one]
 
-/-- **Lemma 5.2.** A change of variables commuting with all rotations brings χ to the normal form. -/
+/-- **Lemma 5.2.** A change of variables commuting with all rotations brings χ to the normal form.
+Here T is the substitution of (z α(zw), w α'(zw)); every T with these properties has this form. -/
 theorem normal_form {φ : DS} (h : Nrm φ) :
     ∃ T : DS → DS, Hom T ∧ (∀ ν : ℂ, ν ≠ 0 → ∀ F, T (rot ν F) = rot ν (T F)) ∧ Nrm (T φ) ∧ NF (T φ) := by
   let a : PowerSeries ℂ := PowerSeries.mk fun j => cf φ (j + 1, j)

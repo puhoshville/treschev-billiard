@@ -219,16 +219,6 @@ theorem ser_bound (r : ℝ) (F : DS) (T : ℕ → DS) (h : ∀ n, Ord n (F - ∑
 def Tay (r A R : ℝ) (c : PowerSeries ℂ) (G : DS) : Prop :=
   ∀ k, nm r (comp (dd^[k] c) G) ≤ ENNReal.ofReal (A * k.factorial / R ^ k)
 
-theorem Tay.deriv {r A R : ℝ} {c} (hA : 0 ≤ A) (hR : 0 < R) (h : Tay r A R c G) :
-    Tay r (A / R) (R / 2) (dd c) G := fun k => by
-  have := h (k + 1)
-  rw [Function.iterate_succ_apply] at this
-  refine this.trans (ENNReal.ofReal_le_ofReal ?_)
-  have k2 : ((k : ℝ) + 1) ≤ 2 ^ k := by exact_mod_cast Nat.lt_two_pow_self (n := k)
-  rw [Nat.factorial_succ]; push_cast
-  calc A * (((k : ℝ) + 1) * k.factorial) / R ^ (k + 1) ≤ A * (2 ^ k * k.factorial) / R ^ (k + 1) := by gcongr
-    _ = _ := by rw [div_pow, pow_succ]; field_simp
-
 /-- **Taylor remainder** of order m. -/
 theorem taylor_bound {r A R y : ℝ} {c} {μ : DS} (hG : Ord 1 G) (hμ : Ord 1 μ) (hA : 0 ≤ A) (hR : 0 < R)
     (h : Tay r A R c G) (hy : 0 ≤ y) (hn : nm r μ ≤ ENNReal.ofReal y) (hy2 : y ≤ R / 2) (m : ℕ) :
