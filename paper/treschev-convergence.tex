@@ -152,6 +152,10 @@ applies. Hence Treschev's table with multiplier $\lambda_*$ is, up to a homothet
 Condition \eqref{eq:dio} holds for $\lambda$ if and only if it holds for $-\lambda$, with another $\gamma$, since
 $|(-\lambda)^s-1|\ge\frac12|\lambda^{2s}-1|$ for odd $s$.
 
+\emph{A numerical check.} In \cite[Introduction]{Tre17} Treschev lists Taylor coefficients of a table in dimension three. The coefficients of the pure powers in his list belong to planar tables, for two quadratic irrational rotation angles, in degrees
+$4,6,\dots,14$. We computed them from \eqref{eq:main} with $\lambda=-\lambda_*$ and passed to the graph. All $12$ numbers agree in every printed digit (script \lean{numerics/treschev\_table.py} in the repository cited in
+Section~\ref{sec:lean}). This confirms that both equations describe the same table; it is not part of the proof.
+
 \subsection{Related results}
 The existence and uniqueness of the formal table go back to Colin de Verdi\`ere \cite[Section~4]{CdV}. He proved in 1983 that, for tables
 symmetric about two axes and a fixed nonresonant linear part, the map from the higher Taylor coefficients of the boundary at a

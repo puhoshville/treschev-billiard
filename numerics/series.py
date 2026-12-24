@@ -8,7 +8,7 @@ import sys, math
 from flint import arb, arb_poly, ctx
 def run(N, rot, q3=0, bits=3000):
     ctx.prec=bits
-    r={'gold':(arb(5).sqrt()-1)/2,'sqrt2':arb(2).sqrt()-1,'e':arb(1).exp()-2}[rot]
+    r=rot if isinstance(rot,arb) else {'gold':(arb(5).sqrt()-1)/2,'sqrt2':arb(2).sqrt()-1,'e':arb(1).exp()-2}[rot]
     h=arb.pi()*r
     C=[(h*s).cos() for s in range(N+2)]; S=[(h*s).sin() for s in range(N+2)]
     Z=arb_poly([0]); P1=arb_poly([1])

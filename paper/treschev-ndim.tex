@@ -144,6 +144,9 @@ smaller class of solutions, as in \cite{Tre17}. We nevertheless keep the two tex
 more transparent. The present paper can be read independently. Koval \cite{Kov} proved generic Gevrey divergence in a wider class of planar problems without the double symmetry; this does not apply to the tables considered here. We are not aware of earlier convergence or
 Gevrey results for $n\ge2$.
 
+\emph{A numerical check.} For $n=2$, $f_0=-\frac12$ and one pair of quadratic irrational rotation angles, Treschev lists the normalized Taylor coefficients of $f$ of degrees $4,6,\dots,14$ \cite[Introduction]{Tre17}. We computed the series $F$ from
+\eqref{eq:main} and passed to $f$ as in Section~\ref{sec:directions}. All $33$ numbers agree in every printed digit (script \lean{numerics/ndim\_solve.py} in the repository cited in Section~\ref{sec:lean}). This confirms that our equation describes the same object; it is not part of the proof.
+
 \subsection{Method}\label{sec:method}
 As in \cite{WZ,Puk} we use a Newton method in Lagrangian form, going back to Levi and Moser \cite{LM}. One step consists of a correction of the
 table, which removes the resonant part of the error, and a correction of the conjugacy, which requires the solution of difference equations with small
