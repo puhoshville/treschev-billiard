@@ -21,6 +21,7 @@ venv/
 # Working notes, superseded by the paper
 /proof-draft.md
 /proof-detailed.md
+/proof-ndim.md
 
 # Editors, OS, local settings
 .DS_Store

@@ -1,0 +1,855 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amssymb,mathtools,booktabs,enumitem}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cQ}{\mathcal{Q}}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\nr}[2]{\lVert #1\rVert_{#2}}
+\newcommand{\vp}{\varpi}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\lel}{\preccurlyeq}
+\newcommand{\tr}{^{\mathsf T}}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\diag}{diag}
+
+\title[Treschev's multi-dimensional billiard]{Convergence of Treschev's\\ multi-dimensional billiard}
+\author{Dmitrii Pukhov}
+\date{\today}
+\subjclass[2020]{37C83, 37J40, 70H08, 68V20}
+\keywords{Billiards, small divisors, linearization, formal verification}
+
+\begin{document}
+
+\begin{abstract}
+Consider a billiard in $\R^{n+1}$ symmetric with respect to all coordinate hyperplanes, near its two-periodic orbit lying on a
+coordinate axis. For a nonresonant vector of multipliers Treschev constructed a formal power series for the boundary such that the reduced
+billiard map is formally conjugate to a linear rotation of $\C^n$, and conjectured that the series converges if the multipliers are
+Diophantine. We prove this conjecture for every $n\ge1$; the conjugacy can be chosen analytic as well. As a consequence there are strictly convex
+smooth domains, whose boundary is analytic near the two bounce points, with a reduced billiard map
+analytically conjugate to a rotation near the orbit. The new ingredient compared with the planar case is an
+estimate of the averaging operator in norms adapted to the ball rather than to the polydisc. The convergence theorem has been formally verified
+in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The problem}
+Let $D\subset\R^{n+1}=\R^n\times\R$, $n\ge1$, be a bounded domain symmetric with respect to all coordinate hyperplanes. The billiard in $D$ has a
+two-periodic orbit on the vertical axis $\{0\}\times\R$. Near the bounce points the boundary consists of the graphs of $f$ and $-f$, where $f$ is a function
+on a neighbourhood of $0\in\R^n$, even in every variable, with $f(0)<0$. A trajectory close to the two-periodic orbit hits the two graphs alternately. Let
+$x_k\in\R^n$ be the horizontal projections of its impact points. The distance between consecutive impact points is $L(x_k,x_{k+1})$, where
+\[
+ L(x,y)=\bigl(|x-y|^2+(f(x)+f(y))^2\bigr)^{1/2},
+\]
+and $(x_k)$ comes from a trajectory if and only if
+\begin{equation}\label{eq:ELgraph}
+ \partial_2L(x_{k-1},x_k)+\partial_1L(x_k,x_{k+1})=0 .
+\end{equation}
+The \emph{reduced billiard map} is $\hat\beta(x_{k-1},x_k)=(x_k,x_{k+1})$. It is the billiard map divided by the reflection that exchanges the two graphs, and the
+orbit becomes its fixed point $0$.
+
+Treschev \cite{Tre17} asked whether $f$ can be chosen so that $\hat\beta$ is conjugate near $0$ to a linear map
+\[
+ z\mapsto\lambda_*z=(\lambda_{*1}z_1,\dots,\lambda_{*n}z_n)\quad\text{on }\C^n,\qquad |\lambda_{*l}|=1 .
+\]
+We treat $z$ and $w=\bar z$ as independent variables. The conjugacy has the form
+$(z,w)\mapsto\bigl(\chi(\lambda_*^{-1}z,\lambda_*w),\chi(z,w)\bigr)$, and $\chi=(\chi_1,\dots,\chi_n)$ has to satisfy
+\begin{equation}\label{eq:conj}
+ \partial_2L(\chi\circ\varrho_*^{-1},\chi)+\partial_1L(\chi,\chi\circ\varrho_*)=0,\qquad \varrho_*(z,w)=(\lambda_*z,\lambda_*^{-1}w).
+\end{equation}
+Both $f$ and $\chi$ are unknown. Here and below operations on vectors such as $\lambda z$ and $\lambda^{-1}$ are componentwise, and for $s\in\Z^n$ we write
+$\lambda^s=\prod\lambda_l^{s_l}$, $|s|=\sum|s_l|$. We write $O_N$ for a series without terms of degree less than $N$.
+
+\begin{definition}\label{def:formal}
+Let $f_0<0$ and $a_1,\dots,a_n>0$. A \emph{formal solution} with data $(\lambda_*,f_0,a)$ is a pair of formal power series $f(x)$, $\chi(z,w)$ such that
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $f$ has real coefficients, is even in every variable, and $f(0)=f_0$;
+\item $\chi$ is real: the coefficients of $z^jw^k$ and $z^kw^j$ in $\chi_l$ are complex conjugate;
+\item $\chi$ is odd, and $\chi_l=a_l(z_l+w_l)+O_3$;
+\item \eqref{eq:conj} holds as an identity of formal series.
+\end{enumerate}
+\end{definition}
+These are the conditions of \cite{Tre17} with the normalization of \cite[Theorem~1]{Tre17}. Treschev shows that any nondegenerate solution can be brought to this
+form by a permutation of the variables and a rotation of the $z_l$. By \cite[Theorem~1]{Tre17}, if $\lambda_*^s\ne1$ for all $s\ne0$, then a formal
+solution exists for all $f_0$ and $a$. In Conjecture~1 of \cite{Tre17} it is conjectured that the series converge if $\lambda_*$ has good
+Diophantine properties.
+
+\subsection{Results}
+We assume that for some $\gamma>0$ and $\tau\in\R$
+\begin{equation}\label{eq:dio}
+ |\lambda^s-1|\ge\gamma|s|^{-\tau}\qquad\text{for all } s\in\Z^n\setminus\{0\}.
+\end{equation}
+For $\tau>n$ this holds, with some $\gamma>0$, for almost all $\lambda$ on the torus $|\lambda_1|=\dots=|\lambda_n|=1$.
+
+\begin{theorem}\label{thm:main}
+Let $n\ge1$, let $|\lambda_{*l}|=1$, let $\lambda_*$ satisfy \eqref{eq:dio}, and let $f_0<0$. There is a power series $f$, convergent near $0$, such that
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item for all $a_1,\dots,a_n>0$ there is $\chi$, convergent near $0$, such that $(f,\chi)$ is a formal solution with data $(\lambda_*,f_0,a)$;
+\item if $(f',\chi')$ is a formal solution with data $(\lambda_*,f_0,a)$ for some $a$, then $f'=f$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:main} has been verified in Lean~4, see Section~\ref{sec:lean}. The following consequence is proved in Section~\ref{sec:billiard} in the usual way
+and is not part of the formalization.
+
+\begin{theorem}\label{thm:billiard}
+Let $\lambda_*$ be as in Theorem~\ref{thm:main}. There is a bounded strictly convex domain $D\subset\R^{n+1}$, symmetric with respect to all
+coordinate hyperplanes, with boundary of class $C^\infty$, real-analytic near the two bounce points of the two-periodic orbit on the vertical axis, such that
+the reduced billiard map $\hat\beta$ is real-analytically conjugate near its fixed point to the rotation $z\mapsto\lambda_*z$ of\/ $\C^n=\R^{2n}$; consequently
+the second iterate of the billiard map is real-analytically conjugate, near each point of the two-periodic orbit, to $z\mapsto\lambda_*^2z$.
+\end{theorem}
+
+Such a domain is of course not an ellipsoid: in the billiard in an ellipse the rotation number near an elliptic two-periodic orbit changes from one trajectory
+to another, and an ellipsoid contains such a billiard in each coordinate plane through the orbit.
+
+\begin{remark}\label{rem:gauge}
+The conjugacy is not unique: if $(f,\chi)$ solves \eqref{eq:conj}, so does $(f,\chi\circ A)$ for
+$A(z,w)=(z_l\alpha_l(zw),w_l\bar\alpha_l(zw))_l$, where $zw=(z_1w_1,\dots,z_nw_n)$. This is the gauge symmetry of \cite{Tre17}. A divergent $\alpha$
+gives a divergent $\chi$. So the part of the conjecture that concerns $\chi$ can hold only in the form (i): the conjugacy may be \emph{chosen} convergent.
+A canonical choice is described in Theorem~\ref{thm:support}.
+\end{remark}
+
+\begin{remark}
+As was pointed out in \cite{Tre17}, a domain can be changed freely away from the bounce points. We do not obtain a closed hypersurface which is analytic everywhere.
+We also do not consider multipliers violating \eqref{eq:dio}.
+\end{remark}
+
+\subsection{Related results}
+For $n=1$ the formal table was found by Colin de Verdi\`ere \cite{CdV} and Treschev \cite{Tre13,Tre15}. Wang and Zhang \cite{WZ} proved that for Diophantine angles the planar
+series are of Gevrey class. Convergence for $n=1$ is proved in the companion paper \cite{Puk}, which also discusses the literature on the planar problem. Theorem~\ref{thm:main} contains the convergence theorem of \cite{Puk}. We nevertheless keep the two texts separate: the planar proof is shorter, and its main estimate is
+more transparent. The present paper can be read independently. Koval \cite{Kov} proved generic Gevrey divergence in a wider class of planar problems without the double symmetry; this does not apply to the tables considered here. We are not aware of earlier convergence or
+Gevrey results for $n\ge2$.
+
+\subsection{Method}\label{sec:method}
+As in \cite{WZ,Puk} we use a Newton method in Lagrangian form, going back to Levi and Moser \cite{LM}. One step consists of a correction of the
+table, which removes the resonant part of the error, and a correction of the conjugacy, which requires the solution of difference equations with small
+divisors. The first correction requires the inversion of an \emph{averaging operator}, and this is where convergence could be lost. In \cite{Puk} this
+operator is inverted without loss of domain after passing to an adapted coordinate $\zeta$. For $n\ge2$ there are two new points.
+
+\emph{The domain.} In the plane one works on discs. The direct analogue for $n\ge2$ is a polydisc, but there the estimate breaks down. The perturbation of $\zeta_1$ contains
+terms with a factor $\sin^2b_2$, where $b_2$ is the angle of the second variable, and the Gaussian factor that has to absorb them is absent on monomials
+$x^{2s}$ with $s_2=0$. (In numerical experiments, script \lean{numerics/ndim\_averaging.py} in the repository cited in Section~\ref{sec:lean}, the corresponding columns of the operator grow on the polydisc and stay bounded on the ball.) On the ball
+$\sum|x_l|^2\le\rho^2$ the monomial $x^{2s}$ with $s_2=0$ is concentrated near $x_2=0$, and the bad terms are small there. The exact statement involves
+the relative entropy of the exponents; see Lemma~\ref{lem:entropy} and Lemma~\ref{lem:avg}.
+
+\emph{The algebra of the step.} For $n=1$ the linearized equation is a second order scalar equation, which splits into two first order equations. For $n\ge2$ it
+is replaced by a first order system for $2n$ functions. Its solvability up to a quadratic error follows from the approximate invariance of the
+pulled back symplectic form. We do not need, and do not have, a Lagrangian condition for the approximate solutions. This is Section~\ref{sec:newton}.
+
+\subsection{Organization}
+In Section~\ref{sec:directions} we pass from impact points to directions of chords, where the equation is linear in the table, and state Theorem~\ref{thm:support}. In
+Sections~\ref{sec:norms}--\ref{sec:proof} we prove Theorem~\ref{thm:support}. In Section~\ref{sec:back} we deduce Theorem~\ref{thm:main} and in Section~\ref{sec:billiard} Theorem~\ref{thm:billiard}.
+
+\section{Directions of chords}\label{sec:directions}
+
+\subsection{The equation}
+Let $g(y)=\sqrt{1-|y|^2}=1-\frac12|y|^2+O_4$. We put
+\begin{equation}\label{eq:S}
+ S(y,y')=S_F(y,y')=\bigl(g(y)+g(y')\bigr)\,F\Bigl(\frac{y+y'}{g(y)+g(y')}\Bigr),
+\end{equation}
+where $F$ is a series in $x=(x_1,\dots,x_n)$. Clearly $S(y,y')=S(y',y)$, and $S_F$ is \emph{linear in $F$}. For a series or a vector of series $A(z,w)$ we write
+\[
+ A^{\pm}(z,w)=A(\lambda^{\pm1}z,\lambda^{\mp1}w).
+\]
+The equation is
+\begin{equation}\label{eq:main}
+ \cE(F,\varphi):=\partial_2S(\varphi^-,\varphi)+\partial_1S(\varphi,\varphi^+)=0,\qquad \varphi=(\varphi_1,\dots,\varphi_n)(z,w).
+\end{equation}
+
+\emph{Geometric meaning.} Let $\mathsf H$ be the support function of $D$ and $u_k\in S^n$ the direction of the $k$-th chord. By the reflection law
+$u_{k-1}-u_k$ is a positive multiple of the outer normal at the impact point $X_k$, so $X_k=\nabla\mathsf H(u_{k-1}-u_k)$. Since $X_{k+1}-X_k$ is a
+multiple of $u_k$, the function $\mathsf H(u_{k-1}-u_k)+\mathsf H(u_k-u_{k+1})$ on the sphere is critical in $u_k$. Put $u_k=(-1)^kU_k$; as $\mathsf H$ is even, the
+generating function becomes $\mathsf H(U+U')$. With $U=(y,g(y))$ and $F(x)=\mathsf H(x,1)$ this is \eqref{eq:S}. This derivation is only a motivation. The
+equivalence that we need is the formal one of Propositions~\ref{prop:forward} and \ref{prop:backward}.
+
+We use the notation $c=zw=(z_1w_1,\dots,z_nw_n)$. The \emph{weight} of $z^jw^k$ is $j-k\in\Z^n$, and $\av A$ denotes the part of weight $0$ of a series $A$. It is a series in $c$, and
+$\av{A^\pm}=\av A$. Let $e_l$ be the unit vectors.
+
+\begin{theorem}\label{thm:support}
+Let $|\lambda_l|=1$ and let $\lambda$ satisfy \eqref{eq:dio}. There is a power series $F$, convergent near $0$, with real coefficients, even in every variable,
+$F(0)=1$, with the following properties.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item There is a $\varphi$, convergent near $0$, with $\cE(F,\varphi)=0$ and $\varphi_l=z_l+w_l+O_3$, such that $\varphi$ has real coefficients, $\varphi(z,w)=\varphi(w,z)$,
+$\varphi_l$ is odd in $(z_l,w_l)$ and even in each other pair $(z_i,w_i)$, and $\varphi_l$ contains no monomials of weight $\pm e_l$ except $z_l$ and $w_l$.
+\item If $F'$ is a formal series even in every variable, $F'(0)=1$, and $\cE(F',\varphi')=0$ for some formal $\varphi'$ with $\varphi'_l=z_l+w_l+O_2$, then $F'=F$.
+\end{enumerate}
+\end{theorem}
+
+In the rest of this section we describe the passage between \eqref{eq:conj} and \eqref{eq:main}. All statements are about formal series.
+
+\subsection{Impact points}
+Let $G(x)$ be a series, even in every variable. Given $\varphi=O_1$, put
+\begin{equation}\label{eq:mbeta}
+ \tilde m=\frac{\varphi^-+\varphi}{g(\varphi^-)+g(\varphi)},\qquad b=\nabla G(\tilde m),\qquad H=G(\tilde m)-\tilde m\cdot\nabla G(\tilde m).
+\end{equation}
+Geometrically, $(b,H)$ is, up to a sign, the impact point between the chords $\varphi^-$ and $\varphi$.
+
+\begin{lemma}\label{lem:star}
+With $S=S_G$ we have $\displaystyle g(\varphi)\,\cE(G,\varphi)=g(\varphi)\,(b+b^+)-\varphi\,(H+H^+)$.
+\end{lemma}
+\begin{proof}
+Write $m(y,y')=(y+y')/(g(y)+g(y'))$. As $g\,\partial_lg=-y_l$ and $(g(y)+g(y'))\,\partial_{y_l}m_i=\delta_{il}-m_i\,\partial_lg(y)$, we get
+\[
+ g(y)\,\partial_{y_l}S_G=g(y)\,\partial_lG(m)-y_l\bigl(G(m)-m\cdot\nabla G(m)\bigr).
+\]
+The same holds for $y'$ by symmetry. We apply this to $(\varphi^-,\varphi)$ and to $(\varphi,\varphi^+)$, where $m$ equals $\tilde m$ and $\tilde m^+$.
+\end{proof}
+
+We also need the Legendre transform. Suppose that the coefficients $G_{l}$ of $x_l^2$ in $G$ are nonzero. Then $\nabla G=(2G_lx_l)_l+O_3$ has a formal inverse $\xi$.
+Put
+\begin{equation}\label{eq:leg}
+ K=G\circ\xi-\sum_ix_i\,\xi_i .
+\end{equation}
+Since $\partial_iG\circ\xi=x_i$, we get
+\begin{equation}\label{eq:leg2}
+ \nabla K=-\xi,\qquad K\circ\nabla G=G-\sum_ix_i\,\partial_iG .
+\end{equation}
+$K$ is even in every variable and $K(0)=G(0)$. If $G$ converges, then so do $\xi$ and $K$. Conversely, $G$ is recovered from $K$: the inverse of $-\nabla K$ is $\nabla G$, and
+$G\circ\xi=K+\sum x_i\xi_i$.
+
+If $x\mapsto(x,K(x))$ parametrizes the upper piece of the boundary, then $G$ is its support function restricted to $(x,1)$. Accordingly we
+relate $f$ and $G$ by $f=-K$. The multipliers are related by
+\[
+ \lambda=-\lambda_* ,
+\]
+because Treschev divides by the reflection in the horizontal hyperplane and we divide by the central symmetry. If a series $A$ is odd, then
+$A\circ\varrho_*^{\pm1}=-A^{\pm}$; if it is even, then $A\circ\varrho_*^{\pm1}=A^\pm$.
+
+\begin{proposition}\label{prop:forward}
+Let $G$ be real and even in every variable, $G(0)=h_0>0$, $G_l\ne0$, and let $\cE(G,\varphi)=0$, where $\varphi=O_1$ is odd. Define $K$ by \eqref{eq:leg}. Then $f=-K$ and $\chi=b$ satisfy
+\eqref{eq:conj}.
+\end{proposition}
+\begin{proof}
+Here $\tilde m$ and $b$ are odd and $H$ is even. By \eqref{eq:leg2}, $f(\chi)=-H$ and $\nabla f(\chi)=\tilde m$. Lemma~\ref{lem:star} gives
+\[
+ b+b^+=\varphi\,l,\qquad H+H^+=g(\varphi)\,l\qquad\text{with}\quad l:=\frac{H+H^+}{g(\varphi)} .
+\]
+As $|\varphi|^2+g(\varphi)^2=1$, we have $|b+b^+|^2+(H+H^+)^2=l^2$, that is, $l=L(\chi,\chi\circ\varrho_*)$; note that $l(0)=2h_0>0$. Since $l$ is even,
+$L(\chi\circ\varrho_*^{-1},\chi)=l^-$. Computing the derivatives of $L$, the left side of \eqref{eq:conj} becomes
+\[
+ \frac{b+b^--\tilde m\,(H+H^-)}{l^-}+\frac{b+b^+-\tilde m\,(H+H^+)}{l}=\varphi^-+\varphi-\tilde m\,\bigl(g(\varphi^-)+g(\varphi)\bigr)=0. \qedhere
+\]
+\end{proof}
+
+\begin{proposition}\label{prop:backward}
+Let $(f,\chi)$ be a formal solution with data $(\lambda_*,f_0,a)$, and let $\lambda=-\lambda_*$ satisfy $\lambda_l\ne-1$. Then the coefficients of $x_l^2$ in $f$ are nonzero. Let $G$ be the
+series related to $K=-f$ by \eqref{eq:leg}. There is a $\varphi'$ with $\varphi'_l=z_l+w_l+O_2$ and $\cE(G,\varphi')=0$.
+\end{proposition}
+\begin{proof}
+Put $H=K(\chi)$, $h_0=-f_0$, and let $l$ be the square root of $|\chi+\chi^+|^2+(H+H^+)^2$ with $l(0)=2h_0$. As above, $l=L(\chi,\chi\circ\varrho_*)$ and $l^-=L(\chi\circ\varrho_*^{-1},\chi)$. Put
+\[
+ \varphi=\frac{\chi+\chi^+}l .
+\]
+Then $\bigl(\frac{H+H^+}l\bigr)^2=1-|\varphi|^2$ and the constant term of $\frac{H+H^+}l$ is $1$, so $H+H^+=g(\varphi)\,l$. Now \eqref{eq:conj} reads
+\[
+ \varphi^-+\varphi=\nabla f(\chi)\,\bigl(g(\varphi^-)+g(\varphi)\bigr),\qquad\text{that is,}\qquad \nabla f(\chi)=\tilde m .
+\]
+The coefficient of $z_l$ in $\varphi_l$ is $a_l(1+\lambda_l)/2h_0$, and in $\tilde m_l$ it is $\frac12(1+\lambda_l^{-1})$ times this, which is not zero. So $\partial_l^2f(0)\ne0$. Hence $G$ is defined, $\nabla G\circ\nabla f=\id$, and by
+\eqref{eq:leg2} $\nabla G(\tilde m)=\chi$ and $G(\tilde m)-\tilde m\cdot\chi=K(\chi)=H$. Thus $b=\chi$ and $H$ are the series \eqref{eq:mbeta} for $(G,\varphi)$, and Lemma~\ref{lem:star} gives
+$g(\varphi)\cE(G,\varphi)=g(\varphi)\varphi l-\varphi g(\varphi)l=0$. The linear part of $\varphi_l$ is a combination of $z_l$ and $w_l$ with nonzero coefficients. Rescaling $z_l$ and $w_l$, which
+is compatible with \eqref{eq:main}, we obtain $\varphi'$.
+\end{proof}
+
+\section{Norms on the ball}\label{sec:norms}
+
+\subsection{Definition}
+For $N\in\N^n$ and $\rho>0$ put
+\[
+ W_\rho(N)=\sup\Bigl\{r^N:\ r_l\ge0,\ \sum r_l^2\le\rho^2\Bigr\}=\rho^{|N|}\prod_l\Bigl(\frac{N_l}{|N|}\Bigr)^{N_l/2},\qquad
+ \vp(t)=W_1(2t)=\prod_l\Bigl(\frac{t_l}{|t|}\Bigr)^{t_l},
+\]
+with $0^0=1$ and $W_\rho(0)=1$. Note that $\vp(t)=\max q^t$ over $q_l\ge0$, $\sum q_l\le1$. The norms are
+\[
+ \nr A\rho=\sum_{j,k}|A_{jk}|\,W_\rho(j+k),\qquad \nr g\rho=\sum_N|g_N|\,W_\rho(N)
+\]
+for series $A(z,w)$ and $g(x)$. For vectors and matrices we take the maximum of the norms of the entries. Since $(\rho/\sqrt n)^{|N|}\le W_\rho(N)\le\rho^{|N|}$, a series converges near $0$ if and only if some of
+these norms is finite.
+
+Obviously $W_\rho(N+M)\le W_\rho(N)W_\rho(M)$, so the norms are submultiplicative; the operations $A\mapsto A^\pm$ and $z\leftrightarrow w$ are isometries, and restriction to the
+diagonal, $A(z,w)\mapsto A(x,x)$, does not increase the norm. Also $W_{\rho e^{-\delta}}(N)=e^{-\delta|N|}W_\rho(N)$.
+
+\begin{lemma}\label{lem:remove}
+If $N_l\ge1$, then $W_\rho(N-e_l)\le\rho^{-1}(e|N|/N_l)^{1/2}\,W_\rho(N)$. Similarly $\vp(t-e_l)\le(e|t|/t_l)\,\vp(t)$ if $t_l\ge1$.
+\end{lemma}
+\begin{proof}
+Let $h(x)=x\ln x-(x-1)\ln(x-1)=\ln x+(x-1)\ln\frac x{x-1}$ for $x\geq1$. Then $\ln x\le h(x)\le1+\ln x$ and $\ln\vp(t-e_l)-\ln\vp(t)=h(|t|)-h(t_l)\le1+\ln|t|-\ln t_l$. The first statement
+is the square root of the second, with $N$ in place of $t$.
+\end{proof}
+
+We may increase $\tau$ in \eqref{eq:dio} and assume $\tau>0$. Let $0<\delta\le1$. We use the following facts.
+\begin{enumerate}[label=(N\arabic*),leftmargin=3em]
+\item\label{N1} \emph{Derivatives.} $\nr{\partial A}{\rho e^{-\delta}}\le\frac3{\rho\delta}\nr A\rho$ for each first derivative, for series of both types. Indeed, by Lemma~\ref{lem:remove}
+$N_lW_\rho(N-e_l)\le\rho^{-1}\sqrt e\,|N|W_\rho(N)$, and $|N|e^{-\delta(|N|-1)}\le e^\delta/(e\delta)$.
+\item\label{N2} \emph{Small divisors.} Multiplying the coefficient of $z^jw^k$ by numbers bounded by $|\lambda^s-1|^{-1}$ with $0\ne|s|\le|j+k|+2$ maps $\nr\cdot\rho$ to $\nr\cdot{\rho e^{-\delta}}$ with norm at most $C\delta^{-\tau}$.
+\item\label{N3} \emph{Inversion.} A square matrix of series that is close enough in norm to a constant invertible matrix has an inverse with bounded norm, by the Neumann series.
+\item\label{N4} \emph{Cauchy's estimate.} If $|A|\le M$ on all tori $|z_l|=|w_l|=r_l$ with $\sum r_l^2\le\rho^2$, then $|A_{jk}|W_\rho(j+k)\le M$ for all $j,k$. Moreover $\sum_{j,k}e^{-\delta|j+k|}\le(2/\delta)^{2n}$.
+\end{enumerate}
+
+\subsection{Relative entropy}
+The following inequality is the reason why the ball is the right domain.
+
+\begin{lemma}\label{lem:entropy}
+Let $s\in\N^n$ and let $q_l\ge0$, $\sum q_l\leq 1$, with $q_l>0$ whenever $s_l>0$. Define $V$ by $q^s=\vp(s)e^{-V}$. Then $V\ge0$ and
+\begin{equation}\label{eq:entropy}
+ |s|\,q_l\le2s_l+12V\qquad\text{for every }l .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $s\ne0$ and $p_l=s_l/|s|$. Then $V=|s|\sum p_l\ln(p_l/q_l)$. From $\ln x\le x-1$ we get
+\[
+ \sum p_l\ln\frac{p_l}{q_l}=-2\sum p_l\ln\sqrt{q_l/p_l}\ \ge\ 2-2\sum\sqrt{p_lq_l}\ \ge\ \sum\bigl(\sqrt{p_l}-\sqrt{q_l}\bigr)^2 .
+\]
+If $q_l\le2p_l$, \eqref{eq:entropy} is clear. Otherwise $(\sqrt{q_l}-\sqrt{p_l})^2\ge(1-\frac1{\sqrt2})^2q_l\ge q_l/12$, and $|s|q_l\le12V$.
+\end{proof}
+
+\section{The averaging operator}\label{sec:avg}
+
+\subsection{Statement}
+\begin{definition}\label{def:adapted}
+We say that $A=(A_1,\dots,A_n)$ is \emph{of type $\mathcal S$} if $A(z,w)=A(w,z)$ and $A_l$ is odd in $(z_l,w_l)$ and even in every other pair $(z_i,w_i)$. The pair $(\zeta,e)$ is \emph{adapted} if $\zeta$ is of type $\mathcal S$, the
+scalar series $e$ is symmetric under $z\leftrightarrow w$ and even in every pair, and
+\begin{equation}\label{eq:diag}
+ \zeta_l(x,x)=x_l,\qquad e(x,x)=1 .
+\end{equation}
+\end{definition}
+By \eqref{eq:diag} and symmetry the linear part of $\zeta_l$ is $\frac12(z_l+w_l)$. We measure the rest by
+\[
+ [\zeta,e]_\rho=\rho^{-1}\sum_l\sum_{|j+k|\ge3}|\zeta_{l,jk}|\,|j+k|^{n+5}W_\rho(j+k)+\sum_{|j+k|\ge2}|e_{jk}|\,|j+k|^{n+5}W_\rho(j+k),
+\]
+which is nondecreasing in $\rho$. For $s\in\N^n$ let $p_s=\prod_l4^{-s_l}\binom{2s_l}{s_l}$, so that $\av{\prod_l(\frac{z_l+w_l}2)^{2s_l}}=p_sc^s$.
+
+\begin{lemma}\label{lem:avg}
+There is $\varepsilon_n>0$ such that the following holds. Let $(\zeta,e)$ be adapted and $[\zeta,e]_\rho\le\varepsilon_n$. For every series $\sum g_tc^t$ the equation
+\begin{equation}\label{eq:avgeq}
+ \Bigl\langle\sum_sf_s\,\zeta^{2s}\,e\Bigr\rangle=\sum_tg_tc^t
+\end{equation}
+has exactly one formal solution $(f_s)$, and
+\begin{equation}\label{eq:avgbound}
+ \sum_s|f_s|\,W_\rho(2s)\le2\sum_t\frac{|g_t|}{p_t}\,W_\rho(2t).
+\end{equation}
+If $g_t=0$ for $|t|<N$, then $f_s=0$ for $|s|<N$.
+\end{lemma}
+The radius is the same on both sides. The factor $1/p_t\le C|t|^{n/2}$ is harmless.
+
+\subsection{Restriction to tori}
+Replacing $\zeta(z,w)$ by $\rho^{-1}\zeta(\rho z,\rho w)$ and $e(z,w)$ by $e(\rho z,\rho w)$ we may assume $\rho=1$. Put $z_l=r_le^{ib_l}$, $w_l=r_le^{-ib_l}$, so $c_l=r_l^2$, and $\sigma_l=|\sin b_l|$. By symmetry and parity
+\begin{equation}\label{eq:torus}
+ \zeta_l=r_l\Bigl(\cos b_l+\sum_{\kappa\ne0}c^\kappa X_{l\kappa}(b)\Bigr),\qquad e=1+\sum_{\kappa\ne0}c^\kappa e_\kappa(b),
+\end{equation}
+where $\kappa\in\N^n$ and
+\[
+ X_{l\kappa}(b)=\sum_{j+k=2\kappa+e_l}\zeta_{l,jk}\cos\bigl((j-k)\cdot b\bigr),\qquad e_\kappa(b)=\sum_{j+k=2\kappa}e_{jk}\cos\bigl((j-k)\cdot b\bigr).
+\]
+Let $z_{l\kappa}=\sum_{j+k=2\kappa+e_l}|\zeta_{l,jk}|$ and $\bar e_\kappa=\sum_{j+k=2\kappa}|e_{jk}|$. We claim that
+\begin{equation}\label{eq:Xk}
+ |X_{l\kappa}(b)|\le2z_{l\kappa}\,(\kappa\cdot\sigma)(\kappa\cdot\sigma+\sigma_l),\qquad |e_\kappa(b)|\le2\bar e_\kappa\,(\kappa\cdot\sigma)^2 .
+\end{equation}
+By \eqref{eq:diag} we have $\sum_{j+k=2\kappa+e_l}\zeta_{l,jk}=0$ for $\kappa\ne0$, so $\cos(v\cdot b)$, $v=j-k$, may be replaced by
+\[
+ \cos(v\cdot b)-\cos b_l=-2\sin\frac{v\cdot b+b_l}2\,\sin\frac{v\cdot b-b_l}2 .
+\]
+Here $v_i$ is even with $|v_i|\le2\kappa_i$ for $i\ne l$, and $v_l$ is odd with $|v_l|\le2\kappa_l+1$. So the arguments are combinations of the $b_i$ with integer coefficients. In
+absolute value these are at most $\kappa_i$, with the exception that for one of the two arguments the coefficient of $b_l$ may be $\kappa_l+1$. It remains to use $|\sin\sum k_ib_i|\le\sum|k_i|\sigma_i$ for integers $k_i$.
+The second bound follows in the same way from $\cos(v\cdot b)-1=-2\sin^2\frac{v\cdot b}2$.
+
+\begin{lemma}\label{lem:pointwise}
+Let $q_l\ge0$, $\sum q_l\le1$, and $Q=\sum q_l\sigma_l^2$, $Q_1=\sum q_l\sigma_l$. Then $Q_1^2\le Q\le1$ and
+\[
+ q^\kappa|X_{l\kappa}(b)|\le4e^2|\kappa|^2\vp(\kappa)z_{l\kappa}\,(Q+Q_1\sigma_l),\qquad q^\kappa|e_\kappa(b)|\le4e^2|\kappa|^2\vp(\kappa)\bar e_\kappa\,Q .
+\]
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:remove}, if $\kappa_i\ge1$, then $\kappa_iq^\kappa=\kappa_iq_iq^{\kappa-e_i}\le\kappa_iq_i\vp(\kappa-e_i)\le e|\kappa|\vp(\kappa)\,q_i$. In the same way
+$\kappa_i\kappa_jq^\kappa\le e^2|\kappa|^2\vp(\kappa)\,q_iq_j$ for $i\ne j$, while $\kappa_i^2q^\kappa\le e|\kappa|^2\vp(\kappa)\,q_i$. Hence
+\[
+ (\kappa\cdot\sigma)^2q^\kappa\le e^2|\kappa|^2\vp(\kappa)\,(Q+Q_1^2)\le2e^2|\kappa|^2\vp(\kappa)\,Q,\qquad(\kappa\cdot\sigma)\sigma_l\,q^\kappa\le e|\kappa|\vp(\kappa)\,Q_1\sigma_l ,
+\]
+and \eqref{eq:Xk} gives the claim.
+\end{proof}
+
+\subsection{Proof of Lemma \ref{lem:avg}}
+Let $P_{ts}$ be the coefficient of $c^t$ in $\av{\zeta^{2s}e}$. The average is the mean over $b$. Hence, with
+\[
+ A_s(b,c)=\prod_l\Bigl(\cos b_l+\sum_{\kappa\ne0}c^\kappa X_{l\kappa}(b)\Bigr)^{2s_l}\Bigl(1+\sum_{\kappa\ne0}c^\kappa e_\kappa(b)\Bigr),
+\]
+$P_{ts}=0$ unless $t-s\in\N^n$, and $P_{s+K,s}$ is the mean over $b$ of the coefficient $[c^K]A_s$. In particular $P_{ss}=p_s$. Therefore \eqref{eq:avgeq} is a triangular system with nonzero diagonal. This gives
+existence, uniqueness and the last statement.
+
+\emph{Step 1. One torus.} Let $K\ne0$. We choose
+\[
+ q_l=\frac{s_l+K_l}{|s+K|} .
+\]
+Then $\vp(s+K)=q^sq^K$, and $q^s=\vp(s)e^{-V}$ with $V$ as in Lemma~\ref{lem:entropy}. Let $M=288\,e^2n$,
+\[
+ D(c)=\sum_{\kappa\ne0}D_\kappa c^\kappa,\quad D_\kappa=M|\kappa|^2\vp(\kappa)\Bigl(\sum_lz_{l\kappa}+\bar e_\kappa\Bigr),\qquad \omega_l=\frac{4e^2}M(Q+Q_1\sigma_l).
+\]
+By Lemma~\ref{lem:pointwise}, $q^\kappa|X_{l\kappa}|\le\omega_lD_\kappa$ and $q^\kappa|e_\kappa|\le D_\kappa$. The coefficients of $D$ are nonnegative, so, coefficientwise,
+\[
+ \bigl(|\cos b_l|+\omega_lD\bigr)\frac1{1-D}\le\bigl(|\cos b_l|+\omega_l\bigr)\frac1{1-D},\qquad 1+D\le\frac1{1-D} .
+\]
+As $\kappa\mapsto q^\kappa$ is multiplicative, we obtain by applying this $2|s|$ times
+\begin{equation}\label{eq:dom}
+ q^K\bigl|[c^K]A_s\bigr|\le\prod_l\bigl(|\cos b_l|+\omega_l\bigr)^{2s_l}\,[c^K]\frac1{1-D} .
+\end{equation}
+Put $Y=\sum s_l\sigma_l^2$. We have $|\cos b_l|\le e^{-\sigma_l^2/2}$, hence $|\cos b_l|+\omega_l\le\exp(-\frac12\sigma_l^2+2\omega_l)$, and the product in \eqref{eq:dom} is at most $\exp(-Y+4\sum s_l\omega_l)$. By \eqref{eq:entropy}
+\[
+ |s|\,Q=\sum_l|s|q_l\sigma_l^2\le2Y+12nV,\qquad Q_1\sum_ls_l\sigma_l\le\sqrt{Q}\,\sqrt{|s|\,Y}\le\tfrac12\bigl(|s|\,Q+Y\bigr).
+\]
+So $\sum s_l(Q+Q_1\sigma_l)\le4Y+18nV$, and by the choice of $M$
+\[
+ 4\sum_ls_l\omega_l\le\frac{16e^2}M(4Y+18nV)\le\tfrac12Y+V .
+\]
+The factor $e^V$ is compensated by $q^s=\vp(s)e^{-V}$. Multiplying \eqref{eq:dom} by $q^s$, we get
+\begin{equation}\label{eq:onetorus}
+ \vp(s+K)\bigl|[c^K]A_s(b,\cdot)\bigr|\le\vp(s)\,e^{-Y/2}\,[c^K]\frac1{1-D} .
+\end{equation}
+The auxiliary point $q$, which depends on $K$, has disappeared.
+
+\emph{Step 2. Average and sum.} The mean of $e^{-Y/2}$ over $b$ is a product of one-dimensional integrals, each at most $C(1+s_l)^{-1/2}\le C\,4^{-s_l}\binom{2s_l}{s_l}$. So it is at most $C_np_s$.
+Moreover $p_s/p_{s+K}\le\eta(K):=\prod_l(1+4K_l)^{1/2}$, since $4^{-k}\binom{2k}k\geq(1+4k)^{-1/2}$ and the ratios $\frac{2j-1}{2j}$ increase with $j$. The function $\eta$ is submultiplicative. Therefore
+\[
+ \sum_{K\ne0}\frac{|P_{s+K,s}|\,\vp(s+K)}{p_{s+K}}\le C_n\vp(s)\sum_{K\ne0}\eta(K)[c^K]\frac1{1-D}\le C_n\vp(s)\sum_{m\ge1}\Bigl(\sum_\kappa\eta(\kappa)D_\kappa\Bigr)^m .
+\]
+By Lemma~\ref{lem:remove}, $\vp(\kappa)=W_1(2\kappa)\le C|\kappa|^{1/2}W_1(2\kappa+e_l)$ for $\kappa\ne0$. As $\eta(\kappa)\le C|\kappa|^{n/2}$, the inner sum is at most $C_n[\zeta,e]_1$. If $\varepsilon_n$ is small, the right side is at
+most $\frac12\vp(s)$. Restoring $\rho$, we have proved the column estimate
+\[
+ \sum_{t\ne s}\frac{|P_{ts}|}{p_t}\,W_\rho(2t)\le\tfrac12W_\rho(2s)\qquad\text{for every }s .
+\]
+
+\emph{Step 3. Inversion.} We have $p_tf_t=g_t-\sum_{s\ne t}P_{ts}f_s$. We divide by $p_t$, multiply by $W_\rho(2t)$ and sum over $|t|<J$. Since $P_{ts}\ne0$, $s\neq t$ implies $|s|<|t|$,
+\[
+ \sum_{|t|<J}|f_t|W_\rho(2t)\le\sum_{|t|<J}\frac{|g_t|}{p_t}W_\rho(2t)+\frac12\sum_{|s|<J}|f_s|W_\rho(2s),
+\]
+and \eqref{eq:avgbound} follows as $J\to\infty$.\qed
+
+\subsection{Substitution of the adapted coordinate}
+\begin{lemma}\label{lem:subst}
+If $\varepsilon_n$ is small enough and $(\zeta,e)$ is adapted with $[\zeta,e]_\rho\le\varepsilon_n$, then $\sum_l|\zeta_l|^2\le\rho^2$ on every torus $|z_l|=|w_l|=r_l$ with $\sum r_l^2\le\rho^2$. Consequently
+\[
+ \nr{g(\zeta)}{\rho e^{-\delta}}\le(2/\delta)^{2n}\,\nr g\rho\qquad\text{for every series }g(x),\ 0<\delta\le1 .
+\]
+\end{lemma}
+\begin{proof}
+It suffices to consider $\rho=1$ and the points $z_l=r_le^{ia_l+ib_l}$, $w_l=r_le^{ia_l-ib_l}$. Put $q_l=r_l^2$. By \eqref{eq:torus} with $|c^\kappa|=q^\kappa$ and Lemma~\ref{lem:pointwise}
+\[
+ |\zeta_l|\le r_l\bigl(|\cos b_l|+\Delta_l\bigr),\qquad\Delta_l\le C[\zeta,e]_1\,(Q+Q_1\sigma_l).
+\]
+For small $\varepsilon_n$ we have $\Delta_l\le1$. As $\sum_lq_l(Q+Q_1\sigma_l)\le Q+Q_1^2\le2Q$, we get
+\[
+ \sum_l|\zeta_l|^2\le\sum_lq_l\cos^2b_l+3\sum_lq_l\Delta_l\le\sum_lq_l-Q+6C\varepsilon_nQ\le1 .
+\]
+So $|\zeta^N|\le W_\rho(N)$ on these tori, and by \ref{N4} $|(\zeta^N)_{jk}|W_\rho(j+k)\le W_\rho(N)$. The second part of \ref{N4} completes the proof.
+\end{proof}
+
+\section{The Newton step}\label{sec:newton}
+
+\subsection{The adapted coordinate of a pair}\label{sec:frame}
+Let $\lambda_l=e^{i\theta_l}$, $\mu_l=e^{i\theta_l/2}$, $d_l=\cos(\theta_l/2)$. By \eqref{eq:dio}, $\lambda_l^2\ne1$, so $d_l\ne0$. Let $F$ be even in every variable, $F(0)=1$, and let $\varphi$ be of type $\mathcal S$, $\varphi_l=z_l+w_l+O_3$. We shift the
+equation by $\mu$ to make it symmetric:
+\begin{gather*}
+ \varphi_\mp(z,w)=\varphi(\mu^{\mp1}z,\mu^{\pm1}w),\qquad\Gamma=g(\varphi_-)+g(\varphi_+),\qquad m=\frac{\varphi_-+\varphi_+}\Gamma .
+\end{gather*}
+Then $S(\varphi_-,\varphi_+)=\Gamma\,F(m)$, and $S(\varphi,\varphi^+)$ is obtained from it by the shift $(z,w)\mapsto(\mu z,\mu^{-1}w)$. Under $z\leftrightarrow w$ the series $\varphi_-$ and $\varphi_+$ are exchanged. So $m$ is of type $\mathcal S$ and $\Gamma$ is symmetric and even in every
+pair; $m_l=d_l(z_l+w_l)+O_3$. We put
+\begin{equation}\label{eq:frame}
+ v(x)=m(x,x),\qquad\zeta=v^{-1}\circ m,\qquad \Gamma_0(x)=\Gamma(x,x),\qquad e=\frac{\Gamma}{\Gamma_0(\zeta)} .
+\end{equation}
+Here $v_l=2d_lx_l+O_3$ is odd in $x_l$ and even in the other variables. The pair $(\zeta,e)$ is adapted, and
+\begin{equation}\label{eq:Slift}
+ S(\varphi_-,\varphi_+)=\bigl(\Gamma_0\cdot(F\circ v)\bigr)(\zeta)\;e .
+\end{equation}
+
+\subsection{Identities}
+The following identity is a version of \cite[Lemma~2.1]{Tre17}.
+\begin{lemma}\label{lem:noether}
+Let $S(y,y')$ and $\varphi=O_1$ be arbitrary series, $\cE=\partial_2S(\varphi^-,\varphi)+\partial_1S(\varphi,\varphi^+)$, and let $\partial$ be one of the operators $z_l\partial_{z_l}$, $w_l\partial_{w_l}$. Then
+\[
+ \Bigl\langle\sum_i\cE_i\,\partial\varphi_i\Bigr\rangle=c_l\frac{\partial}{\partial c_l}\bigl\langle S(\varphi,\varphi^+)\bigr\rangle .
+\]
+\end{lemma}
+\begin{proof}
+By the chain rule $\partial\,S(\varphi,\varphi^+)=\partial_1S(\varphi,\varphi^+)\cdot\partial\varphi+\partial_2S(\varphi,\varphi^+)\cdot(\partial\varphi)^+$. The average of the last term equals
+$\av{\partial_2S(\varphi^-,\varphi)\cdot\partial\varphi}$, and $\av{\partial A}=c_l\partial_{c_l}\av A$ for every $A$.
+\end{proof}
+
+Let $Z=D\varphi$ be the $n\times2n$ matrix of derivatives with respect to $(z,w)$, let $\Lambda=\diag(\lambda,\lambda^{-1})$ be of size $2n$, and put
+\[
+ h=\partial_1\partial_2S(\varphi,\varphi^+),\qquad B=\partial_2^2S(\varphi^-,\varphi)+\partial_1^2S(\varphi,\varphi^+),\qquad \Omega=Z\tr h\,Z^+\Lambda-(Z^+\Lambda)\tr h\tr Z .
+\]
+Here $h_{ij}=\partial_{y_i}\partial_{y'_j}S$, $B$ is symmetric, and $\Omega$ is skew-symmetric; it is the matrix of the symplectic form pulled back by $(\varphi,\varphi^+)$. The linearization of $\cE$ in $\varphi$ is
+\begin{equation}\label{eq:L}
+ \cL u=(h^-)\tr u^-+Bu+hu^+ .
+\end{equation}
+
+\begin{lemma}\label{lem:algebra}
+Let $D\cE$ be the Jacobi matrix of $\cE$ with respect to $(z,w)$. Then the following hold.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\Omega-\Lambda^{-1}\Omega^-\Lambda^{-1}=Z\tr D\cE-(D\cE)\tr Z$.
+\item If $h$ and $\Omega$ are invertible, then $t:=-\Lambda\Omega^{-1}Z\tr\cE$ satisfies $Z\Lambda^{-1}t=0$ and $hZ^+t=-\cE$.
+\item If, in addition, $V^+=\Lambda V+t-o$ for some vectors $V,o$ of length $2n$, then $u=ZV$ satisfies
+\begin{equation}\label{eq:step}
+ \cL u=-\cE+D\cE\,V+(h^-)\tr(Z\Lambda^{-1}o)^--hZ^+o .
+\end{equation}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Since $D(\varphi^\pm)=Z^\pm\Lambda^{\pm1}$, we have
+\begin{equation}\label{eq:DE}
+ D\cE=(h^-)\tr Z^-\Lambda^{-1}+BZ+hZ^+\Lambda .
+\end{equation}
+
+(a) We insert \eqref{eq:DE} into the right side. The terms with $B$ cancel, the terms with $h$ give $\Omega$, and those with $h^-$ give $-\Lambda^{-1}\Omega^-\Lambda^{-1}$.
+
+(b) Consider the $2n\times2n$ matrices
+$R=\begin{psmallmatrix}Z\\Z^+\Lambda\end{psmallmatrix}$ and $J=\begin{psmallmatrix}0&h\\-h\tr&0\end{psmallmatrix}$. Then $\Omega=R\tr JR$, so $R$ is invertible, and
+$Z\tr\cE=R\tr\begin{psmallmatrix}\cE\\0\end{psmallmatrix}$. Therefore
+\[
+ R\,\Omega^{-1}Z\tr\cE=J^{-1}\begin{pmatrix}\cE\\0\end{pmatrix}=\begin{pmatrix}0\\h^{-1}\cE\end{pmatrix},
+\]
+that is, $Z\Omega^{-1}Z\tr\cE=0$ and $Z^+\Lambda\Omega^{-1}Z\tr\cE=h^{-1}\cE$.
+
+(c) By (b), $ZV=Z\Lambda^{-1}(V^+-t+o)=Z\Lambda^{-1}V^++Z\Lambda^{-1}o$, so $u^-=Z^-\Lambda^{-1}V+(Z\Lambda^{-1}o)^-$. Also
+$hu^+=hZ^+(\Lambda V+t-o)=hZ^+\Lambda V-\cE-hZ^+o$. We insert this into \eqref{eq:L} and use \eqref{eq:DE}.
+\end{proof}
+
+\subsection{Resonances}
+We index the $2n$ variables by $a$ and put $\epsilon_a=e_l$ for the variable $z_l$ and $\epsilon_a=-e_l$ for $w_l$. Thus $\Lambda_{aa}=\lambda^{\epsilon_a}$. The $a$-th component of the
+equation $V^+-\Lambda V=t-o$ multiplies the coefficients of weight $s$ by $\lambda^s-\lambda^{\epsilon_a}$. This vanishes only for $s=\epsilon_a$. Let $\Pi t$ be the vector whose $a$-th component is the part of weight $\epsilon_a$ of $t_a$. With
+\begin{equation}\label{eq:o}
+ o=\Pi t
+\end{equation}
+the equation has a unique solution $V$ with $\Pi V=0$. We have to show that $\Pi t$ is small of second order.
+
+Let $\av\Omega$ be the matrix whose entry $(a,b)$ is the part of weight $-(\epsilon_a+\epsilon_b)$ of $\Omega_{ab}$; this is the average of the $2$-form $\Omega$ over the action of the torus.
+
+\begin{lemma}\label{lem:obstruction}
+Suppose that $\Omega$ and $\av\Omega$ are invertible and that
+\begin{equation}\label{eq:exact}
+ \Bigl\langle\sum_i\cE_i\,z_l\partial_{z_l}\varphi_i\Bigr\rangle=\Bigl\langle\sum_i\cE_i\,w_l\partial_{w_l}\varphi_i\Bigr\rangle=0,\qquad l=1,\dots,n .
+\end{equation}
+Then
+\begin{equation}\label{eq:Pit}
+ \Pi t=\Pi\bigl[\Lambda\,\bigl(\av\Omega^{-1}-\Omega^{-1}\bigr)\,Z\tr\cE\bigr] .
+\end{equation}
+Moreover, the coefficient of $z^jw^k$ in $(\Omega-\av\Omega)_{ab}$ is that of $\bigl(Z\tr D\cE-(D\cE)\tr Z\bigr)_{ab}$ divided by $1-\lambda^{-(j-k+\epsilon_a+\epsilon_b)}$, if $j-k+\epsilon_a+\epsilon_b\ne0$, and $0$ otherwise.
+\end{lemma}
+\begin{proof}
+The last statement is Lemma~\ref{lem:algebra}(a) written in coefficients. For \eqref{eq:Pit} we show that $\Pi[\Lambda\av\Omega^{-1}\cG]=0$ for $\cG=Z\tr\cE$. The matrix $\av\Omega$ transforms under the torus action by
+$\av\Omega\mapsto T^{-1}\av\Omega T^{-1}$ with $T=\diag(e^{i\epsilon_a\cdot\alpha})$. So $\av\Omega^{-1}$ transforms by $\av\Omega^{-1}\mapsto T\av\Omega^{-1}T$, that is, its entry $(a,b)$ has weight $\epsilon_a+\epsilon_b$. Hence the part of weight $\epsilon_a$ of
+$(\av\Omega^{-1}\cG)_a$ is $\sum_b(\av\Omega^{-1})_{ab}\cdot(\text{part of weight }-\epsilon_b\text{ of }\cG_b)$. The $b$-th component of $\cG$ is the sum of $\cE_i$ times the derivative of $\varphi_i$ with respect to the $b$-th variable, so by \eqref{eq:exact} its part of weight $-\epsilon_b$ is zero.
+\end{proof}
+
+\subsection{Hypotheses of the step}
+Let
+\begin{equation}\label{eq:F2}
+ F_l=\frac2{2+\lambda_l+\lambda_l^{-1}}=\frac1{1+\cos\theta_l}\ne0 .
+\end{equation}
+If $F=1+\sum F_lx_l^2+O_4$, then $S=2-\frac12(|y|^2+|y'|^2)+\frac12\sum F_l(y_l+y'_l)^2+O_4$. Hence at $z=w=0$
+\[
+ h=h_0:=\diag(F_l),\qquad\Omega=\Omega_0,
+\]
+where the only nonzero entries of $\Omega_0$ are those between $z_l$ and $w_l$, which are $\pm F_l(\lambda_l^{-1}-\lambda_l)\ne0$. So $h_0$ and $\Omega_0$ are invertible.
+
+\begin{definition}\label{def:H}
+Let $\rho\in(0,1]$ and $a>0$. The pair $(F,\varphi)$ satisfies $\mathbf H(\rho,a)$ if $F=1+\sum F_lx_l^2+O_4$ is even in every variable, $\varphi$ is of type $\mathcal S$ with $\varphi_l=z_l+w_l+O_3$, and
+\[
+ \nr\varphi\rho,\quad\nr{D\varphi-D\varphi(0)}\rho,\quad\nr{Dv-Dv(0)}\rho,\quad[\zeta,e]_\rho,\quad\nr{F\circ v-1}\rho,\quad\nr{h-h_0}\rho
+\]
+are all at most $a$.
+\end{definition}
+These quantities are nondecreasing in $\rho$. We fix $a_0>0$, depending only on $n$ and $\lambda$, so small that $\mathbf H(\rho,a_0)$ has the following consequences: Lemmas~\ref{lem:avg} and \ref{lem:subst} apply; the series $g(\varphi)$, $\Gamma$, $\Gamma_0$ and their inverses are bounded, as well as the Taylor
+coefficients of $g$ at $\varphi$; $\nr m\rho\le1$; the matrices $h$, $Dv$, $\Omega$, $\av\Omega$ have bounded inverses. For the last statement note that $\nr{\av\Omega-\Omega_0}\rho\le\nr{\Omega-\Omega_0}\rho\le Ca_0$ and use \ref{N3}.
+
+From now on $C$ denotes constants $\ge1$ that depend only on $n,\lambda,\gamma,\tau$ and may change from line to line. We write
+\[
+ X\lel Y\quad\text{if}\quad X\le C(\rho\delta)^{-C}\,Y .
+\]
+The norms in such relations are taken on radii $\rho e^{-i\delta}$, where $i$ increases by a bounded number in each operation. The total number of operations is bounded, so all norms are eventually defined
+on radius $\rho e^{-\kappa\delta}$ with an integer $\kappa=\kappa(n)$, and we assume $\kappa\delta\le1$. The exact exponents are irrelevant.
+
+\begin{lemma}\label{lem:control}
+Let $\mathbf H(\rho,a_0)$ hold and let $G(x)$ be a series. Then for all multiindices $\alpha$
+\[
+ \nr{(\partial^\alpha G)\circ v}{\rho e^{-\delta}}\le|\alpha|!\Bigl(\frac C{\rho\delta}\Bigr)^{|\alpha|}\nr{G\circ v}\rho,\qquad
+ \nr{(\partial^\alpha G)(m)}{\rho e^{-2\delta}}\le C\delta^{-2n}|\alpha|!\Bigl(\frac C{\rho\delta}\Bigr)^{|\alpha|}\nr{G\circ v}\rho .
+\]
+Consequently, if $\nr\eta{\rho e^{-2\delta}}\le\rho\delta/C$, then the Taylor remainder of $G(m+\eta)$ of order $k$ is $\lel\nr{G\circ v}\rho\,\nr\eta{}^k$, for each fixed $k$. The same is true with $v$ in place of $m$.
+\end{lemma}
+\begin{proof}
+We have $(\nabla G)\circ v=(Dv)^{-\mathsf T}\,\nabla(G\circ v)$. We apply this $|\alpha|$ times, using \ref{N1} with $\delta/|\alpha|$ in place of $\delta$, and $k^k\le3^kk!$. This is the first bound. The second follows from $(\partial^\alpha G)(m)=\bigl((\partial^\alpha G)\circ v\bigr)(\zeta)$ and Lemma~\ref{lem:subst}. The last statement follows by summation, since $\sum_{|\alpha|=k}k!/\alpha!=n^k$.
+\end{proof}
+
+\subsection{The step}
+\begin{proposition}\label{prop:newton}
+There are $C$ and $\kappa$ such that the following holds. Let $(F,\varphi)$ satisfy $\mathbf H(\rho,a)$, let $\cE(F,\varphi)=O_N$ with $N\ge3$ and $\nr{\cE(F,\varphi)}\rho\le\epsilon$, let $\kappa\delta\le1$, and suppose that
+\[
+ a':=a+C(\rho\delta)^{-C}\epsilon\le a_0 .
+\]
+Then there are $\Delta F=O_{N+1}$, even in every variable, and $u=O_N$ of type $\mathcal S$ such that on the radius $\rho'=\rho e^{-\kappa\delta}$
+\begin{gather*}
+ \nr{\Delta F\circ v}{\rho'}\le C(\rho\delta)^{-C}\epsilon,\qquad\nr u{\rho'}\le C(\rho\delta)^{-C}\epsilon,\qquad
+ \nr{\cE(F+\Delta F,\varphi+u)}{\rho'}\le C(\rho\delta)^{-C}\epsilon^2,
+\end{gather*}
+$\cE(F+\Delta F,\varphi+u)=O_{2N-1}$, and $(F+\Delta F,\varphi+u)$ satisfies $\mathbf H(\rho',a')$.
+\end{proposition}
+
+\begin{proof}
+\emph{The table.} Let $S_t$ be the coefficient of $c^t$ in $\av{S_F(\varphi,\varphi^+)}=\av{S_F(\varphi_-,\varphi_+)}$. By Lemma~\ref{lem:noether}, $\sum_t|t|\,|S_t|\,W_\rho(2t)\le C\epsilon$, and $S_t=0$ for $0<2|t|\leq N$. Let $(f_s)$ be the solution of \eqref{eq:avgeq} with
+$g_0=0$ and $g_t=-S_t$ for $t\ne0$. We apply Lemma~\ref{lem:avg} on radius $\rho e^{-\delta}$. As $1/p_t\le C|t|^{n/2}$, it gives $\sum|f_s|W_{\rho e^{-\delta}}(2s)\lel\epsilon$. We put
+\[
+ \Delta F=\Bigl(\frac1{\Gamma_0}\sum_sf_sx^{2s}\Bigr)\circ v^{-1},\qquad F_1=F+\Delta F .
+\]
+Then $\nr{\Delta F\circ v}{}\lel\epsilon$, and by \eqref{eq:Slift} $\av{S_{F_1}(\varphi_-,\varphi_+)}$ is constant. Let $\cE_1=\cE(F_1,\varphi)$. By Lemma~\ref{lem:noether}, \eqref{eq:exact} holds for $\cE_1$ \emph{exactly}.
+
+By Lemma~\ref{lem:star}, whose left side is linear in $G$, the vector $\cE(G,\varphi)$ is a polynomial in $G(\tilde m^{(+)})$, $\nabla G(\tilde m^{(+)})$ with coefficients that are analytic functions of $\varphi,\varphi^\pm$; and $\tilde m$ differs from $m$ by a shift. So $\cE_1=\cE(F,\varphi)+\cE(\Delta F,\varphi)$ satisfies
+$\nr{\cE_1}{}\lel\epsilon$ by Lemma~\ref{lem:control}, and $\nr{D\cE_1}{}\lel\epsilon$ by \ref{N1}. Similarly $h$ changes by $\lel\epsilon$. From now on $h,B,\Omega,\cL$ are taken at $(F_1,\varphi)$. If the constant in the definition of $a'$ is large, the inverses of $h,\Omega,\av\Omega$ remain bounded.
+
+\emph{The conjugacy.} Let $t$ be as in Lemma~\ref{lem:algebra}(b) for $\cE_1$, $o=\Pi t$, and let $V$ be the solution of $V^+-\Lambda V=t-\Pi t$ with $\Pi V=0$. The divisors are $\lambda^s-\lambda^{\epsilon_a}=\lambda^{\epsilon_a}(\lambda^{s-\epsilon_a}-1)$, so by \ref{N2}
+\[
+ \nr t{}\lel\epsilon,\qquad\nr V{}\lel\epsilon .
+\]
+By Lemma~\ref{lem:obstruction} and \ref{N2}, $\nr{\Omega-\av\Omega}{}\lel\nr{D\cE_1}{}\lel\epsilon$. As $\av\Omega^{-1}-\Omega^{-1}=\av\Omega^{-1}(\Omega-\av\Omega)\Omega^{-1}$, \eqref{eq:Pit} gives
+\[
+ \nr{\Pi t}{}\lel\epsilon^2 .
+\]
+Put $u_0=ZV$. By \eqref{eq:step}
+\begin{equation}\label{eq:lin}
+ \nr{\cL u_0+\cE_1}{}\lel\nr{D\cE_1}{}\,\nr V{}+\nr{\Pi t}{}\lel\epsilon^2 .
+\end{equation}
+
+\emph{Symmetrization.} Let $\sigma A(z,w)=A(w,z)$. Since $\sigma\varphi=\varphi$, $\sigma\varphi^\pm=\varphi^\mp$ and $S(y,y')=S(y',y)$, we have $\sigma h=(h^-)\tr$ and $\sigma B=B$, so $\sigma$ commutes with $\cL$, and $\sigma\cE_1=\cE_1$. In the same way $\cL$ commutes with the $2^n$ transformations that change the sign of $(z_l,w_l)$ and of the $l$-th component for some $l$, and
+$\cE_1$ is invariant under them. Averaging $u_0$ over the group generated by these transformations, we obtain $u$ of type $\mathcal S$ with the same bounds.
+
+\emph{The new error.} We have
+\[
+ \cE(F_1,\varphi+u)=\bigl(\cE_1+\cL u\bigr)+\bigl[\cE(F_1,\varphi+u)-\cE(F_1,\varphi)-\cL u\bigr].
+\]
+The first term is $\lel\epsilon^2$. The second is the second-order Taylor remainder. By Lemma~\ref{lem:star} it is estimated by the remainders of the analytic coefficients, which are harmless, and those of $F_1(m+\Delta m)$ and $\nabla F_1(m+\Delta m)$, where $\nr{\Delta m}{}\lel\nr u{}\lel\epsilon$. By Lemma~\ref{lem:control} it is
+$\lel\epsilon^2$.
+
+\emph{Orders.} All constructions respect the order of vanishing. If $\cE=O_N$, then $\Delta F=O_{N+1}$, $\cE_1$, $t$, $V$, $u=O_N$, $D\cE_1=O_{N-1}$, $\Omega-\av\Omega=O_{N-1}$. Thus $D\cE_1V$ and $\Pi t$ are $O_{2N-1}$, and so is the Taylor remainder. Since $N\ge3$, the
+quadratic part of $F$ and the linear part of $\varphi$ do not change.
+
+\emph{Persistence of $\mathbf H$.} We denote the new objects by a hat, $\hat\varphi=\varphi+u$. The increments of $\varphi$, $D\varphi$, $m$, $\Gamma$, $v$, $Dv$, $\Gamma_0$ are $\lel\epsilon$ by \ref{N1} and Taylor's formula. The main point is the increment $\eta=\hat\zeta-\zeta$. We have $\hat v(\zeta+\eta)=\hat m$ and $v(\zeta)=m$, so
+\begin{equation}\label{eq:eta}
+ \eta=(D\hat v(\zeta))^{-1}\bigl(\Delta m-\Delta v(\zeta)-\cQ(\eta)\bigr),\qquad\cQ(\eta)=\hat v(\zeta+\eta)-\hat v(\zeta)-D\hat v(\zeta)\eta .
+\end{equation}
+By Lemma~\ref{lem:subst} and \ref{N1} the matrix is $\lel1$, $\nr{\Delta m-\Delta v(\zeta)}{}\lel\epsilon$, and $\nr{\cQ(\eta_*)}{}\lel\nr{\eta_*}{}^2$ for every $\eta_*=O_1$ with $\nr{\eta_*}{}\le\rho\delta/C$. The norm of $\eta$ itself is not known in advance. But $\eta=O_1$ and $\cQ$ is at least quadratic, so the terms of degree at
+most $k$ in $\cQ(\eta)$ depend only on the truncation $\eta_{<k}$ of $\eta$ to degrees less than $k$, and truncation does not increase norms. By \eqref{eq:eta},
+\[
+ \nr{\eta_{<k+1}}{}\le C(\rho\delta)^{-C}\bigl(\epsilon+\nr{\eta_{<k}}{}^2\bigr).
+\]
+If $C'(\rho\delta)^{-C'}\epsilon\le1$ with $C'$ large, it follows by induction on $k$ that $\nr{\eta_{<k}}{}\le2C(\rho\delta)^{-C}\epsilon$ for all $k$. Hence $\nr\eta{}\lel\epsilon$. Then the increment of $e$ is $\lel\epsilon$ too. In $[\zeta,e]$ the factor $|j+k|^{n+5}$ is absorbed by
+$|j+k|^{n+5}e^{-\delta|j+k|}\le C\delta^{-n-5}$, so $[\zeta,e]$ changes by $\lel\epsilon$.
+
+Finally, $F_1\circ\hat v-F\circ v=\Delta F\circ v+(F_1\circ\hat v-F_1\circ v)\lel\epsilon$ by Lemma~\ref{lem:control}, and the increment of $h$ is $\lel\epsilon$, since $h$ is a polynomial in the derivatives of $F_1$ up to order two at a shift of $m$ with coefficients analytic in $\varphi,\varphi^+$. So all quantities of Definition~\ref{def:H} increase by
+at most $C(\rho\delta)^{-C}\epsilon$.
+\end{proof}
+
+\section{Proof of Theorem \ref{thm:support}}\label{sec:proof}
+
+\subsection{Iteration}
+\begin{proposition}\label{prop:all}
+There is $C_1\ge1$, depending only on $n,\lambda,\gamma,\tau$, such that if $(F_{(0)},\varphi_{(0)})$ satisfies $\mathbf H(\rho_0,\frac12a_0)$, $\rho_0\leq1$, $\cE(F_{(0)},\varphi_{(0)})=O_3$ and $\nr{\cE(F_{(0)},\varphi_{(0)})}{\rho_0}\le\epsilon_0$ with $C_1\rho_0^{-C_1}\epsilon_0\le\frac14\min(a_0,1)$, then there is a solution
+$(F,\varphi)$ of $\cE(F,\varphi)=0$, convergent near $0$, with $F$ even in every variable, $F(0)=1$, and $\varphi$ of type $\mathcal S$, $\varphi_l=z_l+w_l+O_3$.
+\end{proposition}
+\begin{proof}
+Let $\delta_k=2^{-k-1}/\kappa$ and $\rho_{k+1}=\rho_ke^{-\kappa\delta_k}$; then $\rho_k\ge\rho_0/e$. The factor $C(\rho_k\delta_k)^{-C}$ of the $k$-th step is at most $M\alpha^k$, where $\alpha=2^C$ and $M=C'\rho_0^{-C}\ge1$. Define
+$\epsilon_{k+1}=M\alpha^k\epsilon_k^2$ and $q=M\alpha\epsilon_0$. By induction $M\alpha^{k+1}\epsilon_k=q^{2^k}$. With $C_1$ large we have $q\le\frac14\min(a_0,1)$, so $\sum_kM\alpha^k\epsilon_k\le\sum_kq^{2^k}\le2q\le\frac12a_0$. Hence Proposition~\ref{prop:newton} can be applied at every step and gives
+$(F_{(k)},\varphi_{(k)})$ satisfying $\mathbf H(\rho_k,a_0)$ with
+\[
+ \nr{\cE(F_{(k)},\varphi_{(k)})}{\rho_k}\le\epsilon_k,\qquad\nr{\varphi_{(k+1)}-\varphi_{(k)}}{\rho_0/e}\le q^{2^k},\qquad\nr{(F_{(k+1)}-F_{(k)})\circ v_{(k)}}{\rho_0/e}\le q^{2^k}.
+\]
+So the $\varphi_{(k)}$ converge. The corrections of $F$ are bounded only in the coordinates $v_{(k)}$, which change with $k$. We claim that there is $\rho_*>0$ such that for $r=\rho_0/e$, all $k$ and all series $G$
+\begin{equation}\label{eq:unsub}
+ \nr G{\rho_*}\le\nr{G\circ v_{(k)}}r .
+\end{equation}
+Let $v=v_{(k)}$, $\xi=v^{-1}$ and $v_l=2d_lx_l+R_l$. By $\mathbf H$, since $|N|R_{l,N}$ are the coefficients of $\sum x_i\partial_iR_l$ and $|N|\ge3$, we have $\nr{R_l}r\le\frac13nra_0$. From $\xi_l=(2d_l)^{-1}(x_l-R_l(\xi))$ we see by induction on the degree of truncations, as above, that
+\[
+ \nr{\xi_l}{\rho_*}\le(2|d_l|)^{-1}\bigl(\rho_*+\tfrac13nra_0\bigr)\le r/\sqrt n,
+\]
+if $a_0$ is small, which we may assume, and $\rho_*=\rho_*(r)$ is small. Here we used that $\nr{G(\xi)}{\rho_*}\le\sum|G_N|\prod\nr{\xi_l}{\rho_*}^{N_l}\le\nr Gr$ whenever $\sum\nr{\xi_l}{\rho_*}^2\le r^2$. The same inequality applied to $G\circ v$ in place of $G$ gives \eqref{eq:unsub}.
+
+By \eqref{eq:unsub} the $F_{(k)}$ converge in $\nr\cdot{\rho_*}$. Each coefficient of $\cE(F,\varphi)$ is a polynomial in finitely many coefficients of $F$ and $\varphi$, so the limit satisfies $\cE(F,\varphi)=0$. The symmetries and the normalization pass to the limit.
+\end{proof}
+
+\subsection{The starting point}
+Let $\varphi_l=z_l+w_l$ and $F=1+\sum F_lx_l^2$ with $F_l$ from \eqref{eq:F2}. The linear part of $\cE_l$ is
+\begin{equation}\label{eq:linpart}
+ F_l(\varphi_l^-+\varphi_l^+)+2(F_l-1)\varphi_l=\bigl(F_l(\lambda_l+\lambda_l^{-1}+2)-2\bigr)(z_l+w_l)=0,
+\end{equation}
+and there are no quadratic terms by parity. So $\cE(F,\varphi)=O_3$. The construction in the proof of Proposition~\ref{prop:newton}, without the estimates, makes sense for formal series: Lemma~\ref{lem:avg} gives a formal solution because $P$ is triangular, and all matrices that have to
+be inverted are invertible at $0$. It increases the order $N\ge3$ of the error to $2N-1>N$. Repeating it finitely many times and truncating at a high degree, we obtain for every $N_0$ polynomials $F_{(0)}$, $\varphi_{(0)}$ with the required symmetries and normalization such that
+\[
+ \cE(F_{(0)},\varphi_{(0)})=O_{N_0} .
+\]
+Let $N_0>C_1$ with $C_1$ from Proposition~\ref{prop:all}. Each quantity in Definition~\ref{def:H} is, on radius $\rho$, bounded by a constant times $\rho$, because the series involved converge and have no constant term; for $[\zeta,e]_\rho$ note that $\zeta$ is a convergent series. The norm of the error is $O(\rho^{N_0})$. So for small $\rho=\rho_0$ the
+hypotheses of Proposition~\ref{prop:all} are satisfied, and we obtain a convergent solution $(F,\varphi)$.
+
+\subsection{Leading terms}
+For $s\in\Z^n$ let
+\[
+ \mathsf m_l(s)=F_l(\lambda^s+\lambda^{-s}+2)-2=F_l\,\lambda^{-s}(\lambda^s-\lambda_l)(\lambda^s-\lambda_l^{-1}).
+\]
+By \eqref{eq:dio} this vanishes only for $s=\pm e_l$.
+\begin{lemma}\label{lem:lead}
+Let $k\ge2$, $F=1+\sum F_lx_l^2+O_3$, $\varphi_l=z_l+w_l+O_2$, $u=O_k$, and let $\Delta F=\Delta+O_{k+2}$ with $\Delta$ homogeneous of degree $k+1$. Then the terms of degree less than $k$ in $\cE(F+\Delta F,\varphi+u)-\cE(F,\varphi)$ vanish, and the terms of degree $k$ in its $l$-th component are
+\[
+ \sum_{|i+j|=k}\mathsf m_l(i-j)\,u_{l,ij}\,z^iw^j+P_l .
+\]
+Here $P$ is the vector $\cE$ formed with $2\Delta(\frac{y+y'}2)$ in place of $S$ and $z+w$ in place of $\varphi$. If $\Delta=\sum_{2|s|=k+1}\Delta_{2s}x^{2s}$, then
+\begin{equation}\label{eq:Pav}
+ \av{w_lP_l}=c_l\frac\partial{\partial c_l}\,2\sum_s\Delta_{2s}\,p_s\,\prod_i(2d_i)^{2s_i}\,c^s .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The first term is the linear operator from \eqref{eq:linpart} applied to $u$, and $2\Delta(\frac{y+y'}2)$ is the leading part of $S_{\Delta F}$. By Lemma~\ref{lem:noether} for $\varphi=z+w$, $\av{w_lP_l}=c_l\partial_{c_l}\av{2\Delta(\frac{\varphi+\varphi^+}2)}$. Shifting by
+$\mu^{-1}$ we may replace $\frac{\varphi_l+\varphi_l^+}2$ by $d_l(z_l+w_l)$.
+\end{proof}
+
+\subsection{Uniqueness}
+Let $(F,\varphi)$ be the solution constructed and let $(F',\varphi')$ be as in Theorem~\ref{thm:support}(ii). The linear part of $\cE(F',\varphi')$ vanishes, so by \eqref{eq:linpart} the quadratic part of $F'$ is $\sum F_lx_l^2$. We show by induction on $k\ge2$ that, after replacing $\varphi'$ by another solution with the same $F'$,
+\[
+ \varphi'-\varphi=O_k,\qquad F'-F=O_{k+1} .
+\]
+For $k=2$ this holds. Assume it for $k$, and put $u=\varphi'-\varphi$, $\Delta F=F'-F$. By Lemma~\ref{lem:lead} all terms of degree $k$ there are zero. Consider in the $l$-th component the monomials of weight $e_l$. As $\mathsf m_l(e_l)=0$, the corresponding terms of $P_l$ vanish, that is, $\av{w_lP_l}=0$. Since $p_s\prod(2d_i)^{2s_i}\ne0$, \eqref{eq:Pav} gives
+$\Delta_{2s}=0$ whenever $s_l\ne0$. This holds for every $l$, so $\Delta=0$ and $F'-F=O_{k+2}$. Now $\mathsf m_l(i-j)u_{l,ij}=0$ for $|i+j|=k$, so the terms of degree $k$ in $u_l$ have weights $\pm e_l$; they are
+$z_lA_l(c)+w_lB_l(c)$ with homogeneous $A_l,B_l$. The change of variables
+\[
+ z_l\mapsto z_l-z_lA_l(c),\qquad w_l\mapsto w_l-w_lB_l(c)
+\]
+commutes with $(z,w)\mapsto(\lambda z,\lambda^{-1}w)$, so it maps solutions to solutions with the same $F'$, and it removes these terms from $\varphi'-\varphi$ up to $O_{k+1}$. This completes the induction, and $F'=F$.
+
+\subsection{Reality and the normalized conjugacy}
+The series $\bar F,\bar\varphi$ with complex conjugate coefficients satisfy \eqref{eq:main} with $\lambda^{-1}$ in place of $\lambda$. By the symmetry of $S$, equation \eqref{eq:main} does not change if $\lambda$ is replaced by $\lambda^{-1}$. So $\cE(\bar F,\bar\varphi)=0$ and $\bar F=F$ by uniqueness.
+
+Let $\varphi$ be the convergent solution of type $\mathcal S$ constructed above. The part of weight $e_l$ of $\varphi_l$ has the form $z_l\alpha_l(c)$, where $\alpha_l$ converges and $\alpha_l(0)=1$, and by symmetry the part of weight $-e_l$ is $w_l\alpha_l(c)$. The map
+\[
+ A(z,w)=\bigl(z_l\alpha_l(c),w_l\alpha_l(c)\bigr)_l
+\]
+is analytic near $0$, tangent to the identity and commutes with the action of the torus $(z,w)\mapsto(e^{i\alpha}z,e^{-i\alpha}w)$. So does its inverse, and therefore the substitution of $A^{-1}$ preserves weights. Hence $\varphi\circ A^{-1}$ is a convergent solution with the same $F$, whose $l$-th component contains no monomials of weight $\pm e_l$ except $z_l+w_l$. We call such solutions
+\emph{normalized}.
+
+For given $F$ there is only one normalized solution. Indeed, let $u=O_k$ be the difference of two of them. By Lemma~\ref{lem:lead} with $\Delta F=0$, $\mathsf m_l(i-j)u_{l,ij}=0$ for $|i+j|=k$. So the terms of degree $k$ in $u_l$ have weight $\pm e_l$ and vanish by normalization.
+
+If $\varphi$ is the normalized solution, then so are $\varphi(w,z)$, by the symmetry of $S$; $\bar\varphi$, as we have just seen; and the series obtained by changing the sign of $(z_l,w_l)$ and of the $l$-th component. By uniqueness they all coincide with $\varphi$. So $\varphi$ is of type $\mathcal S$ and has real coefficients. This completes the proof of
+Theorem~\ref{thm:support}.\qed
+
+\section{Proof of Theorem \ref{thm:main}}\label{sec:back}
+
+Let $\lambda_*$ satisfy \eqref{eq:dio}. Then so does $\lambda=-\lambda_*$ with the constant $2^{-\tau-1}\gamma$, since
+\[
+ 2\,|\lambda^s-1|\ge|\lambda^{2s}-1|=|\lambda_*^{2s}-1|\ge\gamma\,(2|s|)^{-\tau} .
+\]
+Let $F$ and $\varphi$ be as in Theorem~\ref{thm:support}(i) for this $\lambda$. Put $h_0=-f_0>0$, $G=h_0F$, define $K$ by \eqref{eq:leg} and put $f=-K$. The coefficients $G_l=h_0F_l$ are nonzero, so $f$ is a convergent real series, even in every variable, with $f(0)=f_0$.
+
+(i) Given $a$, let
+\[
+ T_l=\frac{a_l}{G_l(1+\lambda_l^{-1})},\qquad\tilde\varphi(z,w)=\varphi(T_1z_1,\dots,T_nz_n,\overline{T_1}w_1,\dots,\overline{T_n}w_n).
+\]
+The equation is linear in the table, so $\cE(G,\tilde\varphi)=h_0\cE(F,\tilde\varphi)=0$, and $\tilde\varphi$ is odd. By Proposition~\ref{prop:forward}, $f$ and $\chi=b$ satisfy \eqref{eq:conj}, where $b=\nabla G(\tilde m)$ is formed from $\tilde\varphi$. It is convergent and odd. The coefficients of $z^jw^k$ and $z^kw^j$ in
+$\tilde\varphi$ are complex conjugate, because $\varphi$ is symmetric with real coefficients. This property means that the series is real for $w=\bar z$, and it passes to $\tilde\varphi^-$, $\tilde m$ and $\chi$. The linear part of $\tilde m_l$ is $\frac12(\tilde\varphi_l^-+\tilde\varphi_l)$, so the coefficient of $z_l$ in $\chi_l$ equals
+$2G_l\cdot\frac12(1+\lambda_l^{-1})T_l=a_l$, that of $w_l$ is $\bar a_l=a_l$, and there are no other linear terms. So $(f,\chi)$ is a formal solution with data $(\lambda_*,f_0,a)$.
+
+(ii) Let $(f',\chi')$ be a formal solution with data $(\lambda_*,f_0,a)$. By Proposition~\ref{prop:backward} the corresponding $G'$ satisfies $\cE(G',\varphi')=0$ with $\varphi'_l=z_l+w_l+O_2$, and $G'(0)=h_0$. So $F'=h_0^{-1}G'$ satisfies the hypotheses of Theorem~\ref{thm:support}(ii). Hence $G'=h_0F=G$. As $f'$ is determined by $G'$
+through \eqref{eq:leg}, $f'=f$.\qed
+
+\section{The billiard: proof of Theorem \ref{thm:billiard}}\label{sec:billiard}
+
+\subsection{The domain}
+Let $f$ be the series of Theorem~\ref{thm:main} and $K=-f$. By \eqref{eq:leg2} $D^2K(0)=-\diag(2G_l)^{-1}$ is negative definite, since $G_l=h_0F_l>0$ by \eqref{eq:F2}. Hence $U_0=-K^2$ satisfies $D^2U_0(0)=-2K(0)D^2K(0)>0$. Write $U_0=-h_0^2+Q+R$, where $Q$ is a positive definite quadratic form and $R=O_4$. Let $\psi$ be a smooth cutoff function
+of $|x|$, equal to $1$ for $|x|\le1$ and to $0$ for $|x|\ge2$. The second derivatives of $\psi(x/r)R(x)$ are $O(r^2)$. So for small $r$
+\[
+ U(x)=-h_0^2+Q(x)+\psi(x/r)R(x)
+\]
+is a smooth function on $\R^n$, even in every variable, with $D^2U\geq\mathrm{const}>0$, equal to $-K^2$ for $|x|\le r$. Let
+\[
+ D=\{(x,y)\in\R^n\times\R:\ y^2+U(x)<0\} .
+\]
+The function $y^2+U(x)$ has positive definite Hessian, and its only critical point is $0$, which lies in $D$. So $D$ is bounded and strictly convex with smooth boundary of positive curvature. It is symmetric with respect to all coordinate hyperplanes, and for $|x|\le r$ its boundary consists of the graphs of $\pm K=\mp f$.
+
+\subsection{The conjugacy}
+We have $\partial_{x_i}\partial_{y_j}L(0,0)=-\delta_{ij}/2h_0$, so \eqref{eq:ELgraph} defines a real-analytic map $\hat\beta$ near $0$. Let $\chi$ be a convergent series from Theorem~\ref{thm:main}(i) and
+\[
+ X(z,\bar z)=\bigl(\chi(\lambda_*^{-1}z,\lambda_*\bar z),\chi(z,\bar z)\bigr) .
+\]
+This is a real-analytic map from a neighbourhood of $0$ in $\C^n$ to $\R^{2n}$. In the variables $(z_l,w_l)$ its linear part is
+$\bigl(a_l(\lambda_{*l}^{-1}z_l+\lambda_{*l}w_l),a_l(z_l+w_l)\bigr)$ with determinant $a_l^2(\lambda_{*l}^{-1}-\lambda_{*l})\ne0$, so $X$ is a local diffeomorphism. By \eqref{eq:conj}, $\hat\beta\circ X=X\circ(z\mapsto\lambda_*z)$. The billiard map commutes with the involution induced by the reflection in the horizontal hyperplane, and
+$\hat\beta$ is its quotient. The square of the billiard map preserves a neighbourhood of each of the two points of the orbit, and there it is identified with $\hat\beta^2$. This proves Theorem~\ref{thm:billiard}.\qed
+
+\section{Formal verification}\label{sec:lean}
+\begin{sloppypar}
+
+Theorems~\ref{thm:main} and \ref{thm:support} are formalized in Lean~4 \cite{Lean4} (version 4.38.0-rc2) with the library Mathlib \cite{Mathlib} (commit \lean{3b556f815b81}). The $n$-dimensional part of the development has about 9400 lines, contains no \lean{sorry}, and its final theorem depends only on the standard axioms
+\lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. It is available at \url{https://github.com/puhoshville/treschev-billiard}, in the directory \lean{lean/Treschev/N}; the file names below refer to this directory.
+
+The statement of Theorem~\ref{thm:main} is the proposition \lean{TreschevConjecture} in the file \lean{Conjecture.lean}, which imports only Mathlib. A reader who trusts Lean needs to check only this statement and the definitions on which it depends, all in the same file: \lean{rot}, \lean{chordSq}, \lean{force}, \lean{IsFormalSolution},
+\lean{IsConvergent} and \lean{IsDiophantine}. Formal power series, their derivatives and substitution are those of Mathlib. Convergence is stated as summability of $|f_N|r^{|N|}$ for some $r>0$. In \lean{IsFormalSolution} equation \eqref{eq:conj} is multiplied by the lengths of both chords, and the length is given as the square root with
+constant term $-2f_0$. The proof is \lean{treschev\_conjecture} in \lean{Final.lean}. The correspondence with the text is as follows.
+\end{sloppypar}
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+text & Lean\\
+\midrule
+Lemma \ref{lem:star} & \lean{err\_star} (\lean{Bridge.lean})\\
+Legendre transform \eqref{eq:leg}, \eqref{eq:leg2} & \lean{legendre} (\lean{Legendre.lean})\\
+Propositions \ref{prop:forward}, \ref{prop:backward} & \lean{forward}, \lean{backward} (\lean{BridgeEq.lean})\\
+Lemma \ref{lem:entropy} & \lean{entropy} (\lean{Weight.lean})\\
+Lemma \ref{lem:avg} & \lean{lemma\_one} (\lean{LemmaOne.lean}); \lean{pointwise}, \lean{column}\\
+Lemma \ref{lem:subst} & \lean{lemma\_two} (\lean{LemmaTwo.lean})\\
+Lemma \ref{lem:noether} & \lean{noether} (\lean{Action.lean})\\
+Lemma \ref{lem:algebra} & \lean{om\_invariant}, \lean{t\_eq}, \lean{newton\_step} (\lean{NewtonAlg.lean})\\
+Lemma \ref{lem:obstruction} & \lean{obstruction\_quadratic}, \lean{om\_divisor} (\lean{Resonance.lean})\\
+Proposition \ref{prop:newton} & \lean{full\_step} (\lean{Full.lean}); \lean{table\_good}, \lean{conj\_good}, \lean{persist}\\
+Proposition \ref{prop:all} & \lean{iterate} (\lean{IterN.lean})\\
+starting point & \lean{ap\_exists} (\lean{Formal.lean}), \lean{start\_good} (\lean{StartG.lean})\\
+Lemma \ref{lem:lead} & \lean{err\_lead} (\lean{Lead.lean})\\
+uniqueness, reality & \lean{F\_unique}, \lean{F\_real} (\lean{Unique.lean})\\
+normalized conjugacy & \lean{exists\_normal}, \lean{normal\_unique}, \lean{normal\_real} (\lean{Normal.lean})\\
+Theorem \ref{thm:support} & \lean{treschev\_n} (\lean{MainN.lean}), \lean{Normal.lean}\\
+Theorem \ref{thm:main} & \lean{treschev\_conjecture} (\lean{Final.lean})\\
+\bottomrule
+\end{tabular}
+\end{center}
+The formal proof follows the same scheme, but differs in details; for instance, some constants and weights are chosen differently. Not formalized are the derivation of \eqref{eq:ELgraph} from the reflection law, the geometric interpretation in Section~\ref{sec:directions}, and Section~\ref{sec:billiard}.
+
+\subsection*{Acknowledgements}
+The proof, the formalization and the text were prepared with substantial use of an AI system (Claude, Anthropic).
+
+\begin{thebibliography}{99}
+\bibitem{CdV} Y.~Colin de Verdi\`ere, \emph{Sur les longueurs des trajectoires p\'eriodiques d'un billard}, S\'eminaire de th\'eorie spectrale et g\'eom\'etrie \textbf{1}, Institut Fourier, 1982--1983, pp.~1--18.
+\bibitem{Kov} I.~Koval, \emph{Billiard tables with analytic Birkhoff normal form are generically Gevrey divergent}, preprint, arXiv:2403.14448.
+\bibitem{LM} M.~Levi, J.~Moser, \emph{A Lagrangian proof of the invariant curve theorem for twist mappings}, in: Smooth Ergodic Theory and Its Applications, Proc. Sympos. Pure Math. \textbf{69}, Amer. Math. Soc., Providence, RI, 2001, pp.~733--746.
+\bibitem{Mathlib} The mathlib Community, \emph{The Lean mathematical library}, in: Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), ACM, 2020, pp.~367--381.
+\bibitem{Lean4} L.~de~Moura, S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, in: Automated Deduction -- CADE 28, Lecture Notes in Comput. Sci. \textbf{12699}, Springer, 2021, pp.~625--635.
+\bibitem{Puk} D.~Pukhov, \emph{Convergence of Treschev's formally linearizable billiard for Diophantine rotation angles}, preprint, 2026.
+\bibitem{Tre13} D.~Treschev, \emph{Billiard map and rigid rotation}, Phys. D \textbf{255} (2013), 31--34.
+\bibitem{Tre15} D.~V.~Treschev, \emph{On a conjugacy problem in billiard dynamics}, Proc. Steklov Inst. Math. \textbf{289} (2015), no.~1, 291--299.
+\bibitem{Tre17} D.~Treschev, \emph{A locally integrable multi-dimensional billiard system}, Discrete Contin. Dyn. Syst. \textbf{37} (2017), no.~10, 5271--5284; arXiv:1612.00187.
+\bibitem{WZ} Q.~Wang, K.~Zhang, \emph{Gevrey regularity for the formally linearizable billiard of Treschev}, Nonlinearity \textbf{38} (2025), no.~3, 035030; arXiv:2211.03182.
+\end{thebibliography}
+
+\end{document}
