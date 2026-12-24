@@ -66,7 +66,7 @@ dl{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:6px 14px
 <main>
 <h1>Convergence of Treschev’s multi-dimensional billiard</h1>
 <p class="by">Dmitrii Pukhov, December 24, 2026 · annotated web version of the <a href="treschev-ndim.pdf">PDF</a></p>
-<div class="how"><p>This page contains the full text of the paper with the same numbering. Shaded blocks like this one are additions: explanations and a table of notation. They are not part of the paper or of the proof. Hover over or focus a reference such as an equation number to see its target without leaving the line.</p>
+<div class="how"><p>This page contains the full text of the paper with the same numbering. Shaded blocks like this one are additions: explanations, figures and a table of notation. They are not part of the paper or of the proof. Hover over or focus a reference such as an equation number to see its target without leaving the line.</p>
 <h4>Notation at a glance</h4><dl>
 <dt><span class="m">n;\ f,\ \chi</span></dt><dd>the domain lies in <span class="m">\mathbb{R}^{n+1}</span>; boundary near a bounce point as a graph, and the conjugacy in terms of impact points</dd>
 <dt><span class="m">F,\ \varphi</span></dt><dd>the same table as a support function, <span class="m">F(0)=1</span>, and the conjugacy in terms of chord directions</dd>
@@ -170,7 +170,9 @@ terms with a factor <span class="nb"><span class="m">\sin^2b_2</span>,</span> wh
 the relative entropy of the exponents; see Lemma<span class="nb"> </span><a class="r" href="#lem-3-2">3.2</a> and Lemma<span class="nb"> </span><a class="r" href="#lem-4-2">4.2</a>.</p>
 
 <aside class="note" id="n-ball"><h4>Why a ball and not a polydisc</h4>
-<p>On a polydisc all variables may be large at once, also those that a given monomial does not contain. On the ball a monomial is largest where the available radius is spent on its own variables, so the variables it does not contain are small there. The terms that spoil the estimate contain such variables.</p></aside>
+<p>On a polydisc all variables may be large at once, also those that a given monomial does not contain. On the ball a monomial is largest where the available radius is spent on its own variables, so the variables it does not contain are small there. The terms that spoil the estimate contain such variables.</p>
+<figure><div class="lg" id="lg2"></div><svg class="ch" id="g2" role="img" aria-label="Column sums of the averaging operator on the ball and on the polydisc"></svg>
+<figcaption>A numerical experiment, <span class="m">n=2</span>: the change of the column of <span class="m">x_1^{2s_1}</span> in the averaging operator under one sample perturbation of <span class="m">\zeta</span> of size <span class="m">0.05</span>, relative to the unperturbed operator and divided by <span class="m">0.05</span>. Rows up to <span class="m">23</span> degrees above the diagonal are included. On the polydisc the change grows with <span class="m">s_1</span>, on the ball it stays bounded. Data: <code>numerics/out_ndim_averaging.txt</code>.</figcaption></figure></aside>
 <p><em>The algebra of the step.</em> For <span class="m">n=1</span> the linearized equation is a second order scalar equation, which splits into two first order equations. For <span class="m">n\ge2</span> it
 is replaced by a first order system for <span class="m">2n</span> functions. Its solvability up to a quadratic error follows from the approximate invariance of the
 pulled back symplectic form. We do not need, and do not have, a Lagrangian condition for the approximate solutions. This is Section<span class="nb"> </span><a class="r" href="#s5">5</a>.</p>
@@ -191,7 +193,9 @@ generating function becomes <span class="nb"><span class="m">\mathsf H(U+U')</sp
 equivalence that we need is the formal one of Propositions<span class="nb"> </span><a class="r" href="#pro-2-3">2.3</a> and <a class="r" href="#pro-2-4">2.4</a>.</p>
 
 <aside class="note" id="n-dir"><h4>Why change from points to directions</h4>
-<p>The length of a chord depends on <span class="m">f</span> in a nonlinear way. In terms of directions the table enters the generating function <a class="r" href="#eq-S">(2.1)</a> linearly, so correcting the table is a linear problem. The price is the passage back, by a Legendre transform, in Section <a class="r" href="#s7">7</a>.</p></aside>
+<p>The length of a chord depends on <span class="m">f</span> in a nonlinear way. In terms of directions the table enters the generating function <a class="r" href="#eq-S">(2.1)</a> linearly, so correcting the table is a linear problem. The price is the passage back, by a Legendre transform, in Section <a class="r" href="#s7">7</a>.</p>
+<figure><div class="ctl"><label><span>impact point</span><input id="xk" type="range" min="-0.9" max="0.9" step="0.01" value="0.3"></label><label><span>incoming direction</span><input id="dir" type="range" min="-1" max="1" step="0.01" value="0.55"></label></div><div class="lg" id="lg1"></div><svg class="ch" id="g1" style="height:392px" role="img" aria-label="Two chords and the outer normal at an impact point"></svg>
+<figcaption>The reflection law in terms of directions. The unit vectors <span class="m">u_{k-1}</span> and <span class="m">-u_k</span> make equal angles with the normal, so their sum points along the outer normal at <span class="m">X_k</span>. The support function recovers the point from its normal: <span class="m">X_k=\nabla\mathsf H(u_{k-1}-u_k)</span>. The curve is only an illustration.</figcaption></figure></aside>
 <p>We use the notation <span class="nb"><span class="m">c=zw=(z_1w_1,\dots,z_nw_n)</span>.</span> The <em>weight</em> of <span class="m">z^jw^k</span> is <span class="nb"><span class="m">j-k\in\Z^n</span>,</span> and <span class="m">\av A</span> denotes the part of weight <span class="m">0</span> of a series <span class="nb"><span class="m">A</span>.</span> It is a series in <span class="nb"><span class="m">c</span>,</span> and
 <span class="nb"><span class="m">\av{A^\pm}=\av A</span>.</span> Let <span class="m">e_l</span> be the unit vectors.</p>
 <div class="st theorem" id="the-2-1"><p><b class="hd">Theorem 2.1.</b> Let <span class="m">|\lambda_l|=1</span> and let <span class="m">\lambda</span> satisfy <a class="r" href="#eq-dio">(1.3)</a>. There is a power series <span class="nb"><span class="m">F</span>,</span> convergent near <span class="nb"><span class="m">0</span>,</span> with real coefficients, even in every variable,
@@ -310,7 +314,12 @@ The second bound follows in the same way from <span class="nb"><span class="m">\
 <div class="M"><div class="m d">A_s(b,c)=\prod_l\Bigl(\cos b_l+\sum_{\kappa\ne0}c^\kappa X_{l\kappa}(b)\Bigr)^{2s_l}\Bigl(1+\sum_{\kappa\ne0}c^\kappa e_\kappa(b)\Bigr),</div></div><p class=c><span class="m">P_{ts}=0</span> unless <span class="nb"><span class="m">t-s\in\N^n</span>,</span> and <span class="m">P_{s+K,s}</span> is the mean over <span class="m">b</span> of the coefficient <span class="nb"><span class="m">[c^K]A_s</span>.</span> In particular <span class="nb"><span class="m">P_{ss}=p_s</span>.</span> Therefore <a class="r" href="#eq-avgeq">(4.2)</a> is a triangular system with nonzero diagonal. This gives
 existence, uniqueness and the last statement.</p>
 <p><em>Step 1. One torus.</em> Let <span class="nb"><span class="m">K\ne0</span>.</span> We choose</p>
-<div class="M"><div class="m d">q_l=\frac{s_l+K_l}{|s+K|} .</div></div><p class=c>Then <span class="nb"><span class="m">\vp(s+K)=q^sq^K</span>,</span> and <span class="m">q^s=\vp(s)e^{-V}</span> with <span class="m">V</span> as in Lemma<span class="nb"> </span><a class="r" href="#lem-3-2">3.2</a>. Let <span class="nb"><span class="m">M=288\,e^2n</span>,</span></p>
+<div class="M"><div class="m d">q_l=\frac{s_l+K_l}{|s+K|} .</div></div>
+<aside class="note" id="n-torus"><h4>Why this torus</h4>
+<p>The coefficient of <span class="m">c^{s+K}</span> has to be estimated with the weight <span class="m">\varpi(s+K)</span>, and <span class="m">q</span> gives the torus on which the monomial <span class="m">c^{s+K}</span> is largest on the ball. There <span class="m">c^s</span> is smaller than its own maximum by the factor <span class="m">e^{-V}</span>. If <span class="m">q</span> gives weight to a variable that is absent from <span class="m">s</span>, the perturbation is large there, but so is <span class="m">V</span>. Lemma <a class="r" href="#lem-3-2">3.2</a> says that <span class="m">V</span> wins.</p>
+<figure><div class="ctl"><label><span><span class="m">s_1</span></span><input id="e1" type="range" min="1" max="20" step="1" value="8"></label><output id="e1o"></output><label><span><span class="m">s_2</span></span><input id="e2" type="range" min="0" max="20" step="1" value="0"></label><output id="e2o"></output></div><div class="ctl"><label><span><span class="m">K_1</span></span><input id="k1" type="range" min="0" max="20" step="1" value="0"></label><output id="k1o"></output><label><span><span class="m">K_2</span></span><input id="k2" type="range" min="0" max="20" step="1" value="4"></label><output id="k2o"></output></div><div class="lg" id="lg3"></div><svg class="ch" id="g3" style="height:300px" role="img" aria-label="Quarter of the ball with the maximum points of two monomials"></svg><output id="vo"></output>
+<figcaption>The radii <span class="m">(r_1,r_2)</span> of the tori in the ball, <span class="m">n=2</span>, <span class="m">\rho=1</span>. For <span class="m">s_2=0</span> the first point lies on the axis: there the second variable vanishes. Adding <span class="m">K</span> moves the torus along the arc, and the line below the picture compares both sides of <a class="r" href="#eq-entropy">(3.1)</a> for <span class="m">l=2</span>.</figcaption></figure></aside>
+<p>Then <span class="nb"><span class="m">\vp(s+K)=q^sq^K</span>,</span> and <span class="m">q^s=\vp(s)e^{-V}</span> with <span class="m">V</span> as in Lemma<span class="nb"> </span><a class="r" href="#lem-3-2">3.2</a>. Let <span class="nb"><span class="m">M=288\,e^2n</span>,</span></p>
 <div class="M"><div class="m d">D(c)=\sum_{\kappa\ne0}D_\kappa c^\kappa,\quad D_\kappa=M|\kappa|^2\vp(\kappa)\Bigl(\sum_lz_{l\kappa}+\bar e_\kappa\Bigr),\qquad \omega_l=\frac{4e^2}M(Q+Q_1\sigma_l).</div></div><p class=c>By Lemma<span class="nb"> </span><a class="r" href="#lem-4-3">4.3</a>, <span class="m">q^\kappa|X_{l\kappa}|\le\omega_lD_\kappa</span> and <span class="nb"><span class="m">q^\kappa|e_\kappa|\le D_\kappa</span>.</span> The coefficients of <span class="m">D</span> are nonnegative, so, coefficientwise,</p>
 <div class="M"><div class="m d">\bigl(|\cos b_l|+\omega_lD\bigr)\frac1{1-D}\le\bigl(|\cos b_l|+\omega_l\bigr)\frac1{1-D},\qquad 1+D\le\frac1{1-D} .</div></div><p class=c>As <span class="m">\kappa\mapsto q^\kappa</span> is multiplicative, we obtain by applying this <span class="m">2|s|</span> times</p>
 <div class="M" data-eq=1><span id="eq-dom" class="anc"></span><div class="m d">q^K\bigl|[c^K]A_s\bigr|\le\prod_l\bigl(|\cos b_l|+\omega_l\bigr)^{2s_l}\,[c^K]\frac1{1-D} .
@@ -561,11 +570,83 @@ let bad = 0;
 document.querySelectorAll('.m').forEach(e => { const t = e.textContent; try { katex.render(t, e, { displayMode: e.classList.contains('d'), macros: { ...MACROS }, strict: 'ignore' }); e.classList.add('ok'); } catch (x) { bad++; console.error('KaTeX', t, x.message); } });
 console.log('formulas failed:', bad);
 
+const num = (x, d = 2) => x.toFixed(d).replace('-', '−');
+const PI = Math.PI, val = i => +$(i).value;
+// ---- график: оси, линии, столбики, подсказка ----
+const GOOD = 'var(--good)', BAD = 'var(--bad)', specs = {};
+function chart(id, o) {
+  specs[id] = o; const svg = $(id), W = svg.clientWidth || 500, H = svg.clientHeight || 320, L = 54, R = 14, T = 12, B = 44;
+  const tr = o.log ? v => Math.log10(Math.max(v, 1e-12)) : v => v, [y0, y1] = o.y.map(tr), [x0, x1] = o.x;
+  const X = x => L + (x - x0) / (x1 - x0) * (W - L - R), Y = y => Math.max(-400, Math.min(H + 400, H - B - (tr(y) - y0) / (y1 - y0) * (H - T - B)));
+  let s = `<defs><clipPath id="k${id}"><rect x="${L}" y="${T - 4}" width="${W - L - R + 4}" height="${H - T - B + 8}"/></clipPath></defs>`;
+  o.yt.forEach(([v, t]) => { s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${t}</text>`; });
+  o.xt.forEach(([v, t]) => { s += `<text x="${X(v)}" y="${H - B + 19}" text-anchor="middle">${t}</text>`; });
+  s += `<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">${o.xl}</text><g clip-path="url(#k${id})">`;
+  if (o.shade) s += `<rect x="${X(o.shade[0])}" width="${X(o.shade[1]) - X(o.shade[0])}" y="${T}" height="${H - T - B}" fill="var(--good)" opacity=".12"/>`;
+  if (o.band) s += `<path d="M${o.band.map(([x, y]) => X(x) + ' ' + Y(y)).join('L')}L${o.band.slice().reverse().map(([x, y]) => X(x) + ' ' + Y(-y)).join('L')}Z" fill="var(--good)" opacity=".14"/>`;
+  o.s.forEach(q => {
+    if (q.bar) q.p.forEach(([x, y]) => { s += `<line x1="${X(x)}" x2="${X(x)}" y1="${H - B}" y2="${Y(y)}" stroke="${q.c}" stroke-width="${q.w}" ${q.o ? `opacity="${q.o}"` : ''}/>`; });
+    else if (q.dots) q.p.forEach(([x, y]) => { s += `<circle cx="${X(x)}" cy="${Y(y)}" r="3" fill="${q.c}"/>`; });
+    else s += `<path d="M${q.p.map(([x, y]) => X(x).toFixed(1) + ' ' + Y(y).toFixed(1)).join('L')}" fill="none" stroke="${q.c}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  });
+  svg.innerHTML = s + `</g><line class="hv" y1="${T}" y2="${H - B}" stroke="var(--dim)" visibility="hidden"/>`;
+  $(o.lg).innerHTML = o.s.map(q => `<span style="--c:${q.c}">${q.n}</span>`).join('');
+  svg.onpointermove = e => {
+    const b = svg.getBoundingClientRect(), x = x0 + (e.clientX - b.left - L) / (W - L - R) * (x1 - x0), near = q => q.p.reduce((a, p) => Math.abs(p[0] - x) < Math.abs(a[0] - x) ? p : a), a = near(o.s[0]);
+    const v = svg.querySelector('.hv'); v.setAttribute('x1', X(a[0])); v.setAttribute('x2', X(a[0])); v.setAttribute('visibility', 'visible');
+    const t = $('tip'); t.innerHTML = o.xn + ' = ' + o.fx(a[0]) + o.s.map(q => '<br>' + q.n + ': ' + o.fy(near(q)[1])).join(''); t.style.display = 'block';
+    t.style.left = Math.min(innerWidth - 270, Math.max(8, e.clientX + 14)) + 'px'; t.style.top = Math.max(8, e.clientY - 70) + 'px';
+  };
+  svg.onpointerleave = () => { $('tip').style.display = 'none'; svg.querySelector('.hv').setAttribute('visibility', 'hidden'); };
+}
+
+// ---- рисунки: стрелка ----
+const arrow = (x, y, X, Y, c, w = 2) => { const a = Math.atan2(Y - y, X - x), h = 9, p = d => (X - h * Math.cos(a + d)).toFixed(1) + ' ' + (Y - h * Math.sin(a + d)).toFixed(1); return `<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${X.toFixed(1)} ${Y.toFixed(1)}M${p(.4)}L${X.toFixed(1)} ${Y.toFixed(1)}L${p(-.4)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`; };
+const label = (x, y, t, a = 'start') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" style="fill:var(--ink);stroke:var(--note);stroke-width:5px;paint-order:stroke">${t}</text>`;
+
+// ---- закон отражения: разность направлений хорд направлена по нормали ----
+// Область здесь эллиптическая: рисунок только о законе отражения.
+const reflect = () => {
+  const W = $('g1').clientWidth || 600, A = 1.5, k = Math.min((W - 40) / 3.4, 132), ox = W / 2, oy = 232, P = p => [ox + k * p[0], oy - k * p[1]];
+  const s = val('xk'), X = [A * Math.sin(s), Math.cos(s)], nn = [X[0] / A / A, X[1]], q = Math.hypot(...nn), n = nn.map(v => v / q), t = [-n[1], n[0]], a = val('dir');
+  const u0 = [n[0] * Math.cos(a) + t[0] * Math.sin(a), n[1] * Math.cos(a) + t[1] * Math.sin(a)], d = 2 * (u0[0] * n[0] + u0[1] * n[1]), u1 = [u0[0] - d * n[0], u0[1] - d * n[1]];
+  const hit = v => { const b = X[0] * v[0] / A / A + X[1] * v[1], c = v[0] * v[0] / A / A + v[1] * v[1]; return [X[0] - 2 * b / c * v[0], X[1] - 2 * b / c * v[1]]; };
+  const B = hit(u0), C = hit(u1), L = .34, [x, y] = P(X), at = v => P([X[0] + L * v[0], X[1] + L * v[1]]), df = [u0[0] - u1[0], u0[1] - u1[1]], p0 = at(u0), p1 = at([-u1[0], -u1[1]]), p2 = at(df), b = P(B), c = P(C);
+  $('g1').innerHTML = `<ellipse cx="${ox}" cy="${oy}" rx="${k * A}" ry="${k}" fill="none" stroke="var(--dim)" stroke-width="1.5"/>`
+    + `<path d="M${b.join(' ')}L${x} ${y}L${c.join(' ')}" fill="none" stroke="var(--dim)" stroke-width="1.5"/>`
+    + `<path d="M${p0.join(' ')}L${p2.join(' ')}L${p1.join(' ')}" fill="none" stroke="var(--dim)" stroke-dasharray="3 4"/>`
+    + arrow(x, y, ...p0, 'var(--good)') + arrow(x, y, ...p1, 'var(--good)') + arrow(x, y, ...p2, 'var(--bad)', 2.5)
+    + [[x, y], b, c].map(z => `<circle cx="${z[0]}" cy="${z[1]}" r="4" fill="var(--ink)"/>`).join('')
+    + label(b[0], b[1] + 22, 'Xₖ₋₁', 'middle') + label(c[0], c[1] + 22, 'Xₖ₊₁', 'middle') + label(x, y + 26, 'Xₖ', 'middle');
+  $('lg1').innerHTML = '<span style="--c:var(--good)">uₖ₋₁ and −uₖ</span><span style="--c:var(--bad)">uₖ₋₁ − uₖ, along the outer normal</span>';
+};
+
+// ---- столбцы оператора усреднения: шар и полидиск, numerics/out_ndim_averaging.txt ----
+const COL = [[2, 1.375, 1.806], [4, 1.566, 2.521], [6, 1.646, 3.145], [8, 1.691, 3.748], [12, 1.739, 4.958], [16, 1.765, 6.203], [20, 1.781, 7.498], [24, 1.792, 8.851]];
+const columns = () => { chart('g2', { x: [0, 25], y: [0, 10], xt: [0, 4, 8, 12, 16, 20, 24].map(v => [v, v]), yt: [0, 2, 4, 6, 8, 10].map(v => [v, v]), xl: 's₁', xn: 's₁', fx: v => v, fy: v => num(v), lg: 'lg2', s: [{ n: 'Ball', c: 'var(--good)', p: COL.map(r => [r[0], r[1]]) }, { n: 'Polydisc', c: 'var(--bad)', p: COL.map(r => [r[0], r[2]]) }] }); };
+
+// ---- выбор тора: где на шаре максимальны c^s и c^{s+K} ----
+const torus = () => {
+  const s = [val('e1'), val('e2')], K = [val('k1'), val('k2')], S = s[0] + s[1], T = S + K[0] + K[1], p = s.map(v => v / S), q = s.map((v, i) => (v + K[i]) / T);
+  const V = S * p.reduce((a, v, i) => a + (v ? v * Math.log(v / q[i]) : 0), 0);
+  ['e1', 'e2', 'k1', 'k2'].forEach(i => { $(i + 'o').textContent = val(i); });
+  const W = $('g3').clientWidth || 600, z = 230, ox = W / 2 - z / 2, oy = 262, P = v => [ox + z * Math.sqrt(v[0]), oy - z * Math.sqrt(v[1])], a = P(p), b = P(q);
+  const arc = []; for (let i = 0; i <= 60; i++) { const r = p.map((v, j) => v + (q[j] - v) * i / 60); arc.push(P(r).map(v => v.toFixed(1)).join(' ')); }
+  $('g3').innerHTML = `<path d="M${ox} ${oy}V${oy - z}A${z} ${z} 0 0 1 ${ox + z} ${oy}Z" fill="var(--good)" fill-opacity=".1" stroke="var(--dim)" stroke-width="1.5"/>`
+    + `<path d="M${arc.join('L')}" fill="none" stroke="var(--bad)" stroke-width="3"/>`
+    + `<circle cx="${b[0]}" cy="${b[1]}" r="8" fill="var(--bad)" stroke="var(--note)" stroke-width="2"/><circle cx="${a[0]}" cy="${a[1]}" r="5.5" fill="var(--good)" stroke="var(--note)" stroke-width="2"/>`
+    + `<text x="${ox + z / 2}" y="${oy + 26}" text-anchor="middle">r₁</text><text x="${ox - 16}" y="${oy - z / 2}" text-anchor="middle">r₂</text><text x="${ox + 14}" y="${oy - 14}">r₁² + r₂² ≤ 1</text>`;
+  $('lg3').innerHTML = '<span style="--c:var(--good)">maximum of cˢ</span><span style="--c:var(--bad)">maximum of cˢ⁺ᴷ: the chosen torus</span>';
+  $('vo').textContent = 'V = ' + num(V) + ', |s|q₂ = ' + num(S * q[1]) + ' ≤ 2s₂ + 12V = ' + num(2 * s[1] + 12 * V);
+};
+const figures = () => { reflect(); columns(); torus(); };
+[['xk', reflect], ['dir', reflect], ['e1', torus], ['e2', torus], ['k1', torus], ['k2', torus]].forEach(([i, f]) => $(i).addEventListener('input', f));
+figures();
 // Строчная формула, которая не помещается в колонку, получает собственную прокрутку.
 const fit = () => { const ms = [...document.querySelectorAll('main .m:not(.d)')]; ms.forEach(e => e.classList.remove('wide')); const w = ms.filter(e => { const p = e.closest('p,dd,li,figcaption,h4,h2,h3,td'); return p && p.clientWidth && [...e.querySelectorAll('.base')].some(b => b.offsetWidth > p.clientWidth || b.getBoundingClientRect().right > p.getBoundingClientRect().right + 2); }); w.forEach(e => e.classList.add('wide'));
   const M = [...document.querySelectorAll('main .M')]; M.forEach(e => { e.style.fontSize = ''; }); M.map(e => [e, e.clientWidth / e.scrollWidth]).forEach(([e, k]) => { if (k < 1 && k > 0.86) e.style.fontSize = (k * 100 - 0.5) + '%'; }); };
 fit(); document.fonts?.ready.then(fit);
-let wide = innerWidth; const ro = new ResizeObserver(() => { if (innerWidth !== wide) { wide = innerWidth; fit(); } }); ro.observe(document.body);
+let wide = innerWidth; const ro = new ResizeObserver(() => { if (innerWidth !== wide) { wide = innerWidth; figures(); fit(); } }); ro.observe(document.body);
 
 // ---- просмотр ссылок, оглавление ----
 {

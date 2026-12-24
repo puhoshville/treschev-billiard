@@ -37,7 +37,7 @@ def col(arg):
         out[name]=tot
     return s1,s2,out['ball'],out['poly']
 if __name__=='__main__':
-    eps=0.05; L=[(4,0),(8,0),(16,0),(24,0),(4,1),(8,1),(16,1),(24,1),(24,3),(4,4),(8,8),(12,12),(16,4),(1,16),(0,16),(0,24)]
+    eps=0.05; L=[(2,0),(4,0),(6,0),(8,0),(12,0),(16,0),(20,0),(24,0),(4,1),(8,1),(16,1),(24,1),(24,3),(4,4),(8,8),(12,12),(16,4),(1,16),(0,16),(0,24)]
     with ProcessPoolExecutor(6) as ex:
         print('eps',eps,' s1 s2  ball/eps  polydisc/eps')
         for r in ex.map(col,[(a,b,eps,48) for a,b in L]): print('%3d %3d %10.3f %14.3f'%(r[0],r[1],r[2]/eps,r[3]/eps),flush=True)
