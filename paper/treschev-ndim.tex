@@ -138,7 +138,9 @@ We also do not consider multipliers violating \eqref{eq:dio}.
 
 \subsection{Related results}
 For $n=1$ the formal table was found by Colin de Verdi\`ere \cite{CdV} and Treschev \cite{Tre13,Tre15}. Wang and Zhang \cite{WZ} proved that for Diophantine angles the planar
-series are of Gevrey class. Convergence for $n=1$ is proved in the companion paper \cite{Puk}, which also discusses the literature on the planar problem. Theorem~\ref{thm:main} contains the convergence theorem of \cite{Puk}. We nevertheless keep the two texts separate: the planar proof is shorter, and its main estimate is
+series are of Gevrey class. Convergence for $n=1$ is proved in the companion paper \cite{Puk}, which also discusses the literature on the planar problem. For $n=1$ the convergence theorem of \cite{Puk} is
+Theorem~\ref{thm:support}: with $y=\sin t$ and $F(\tan\psi)=f(\psi)/\cos\psi$ the generating function \eqref{eq:S} is twice the one used there. Uniqueness in Theorem~\ref{thm:main} is stated for a
+smaller class of solutions, as in \cite{Tre17}. We nevertheless keep the two texts separate: the planar proof is shorter, and its main estimate is
 more transparent. The present paper can be read independently. Koval \cite{Kov} proved generic Gevrey divergence in a wider class of planar problems without the double symmetry; this does not apply to the tables considered here. We are not aware of earlier convergence or
 Gevrey results for $n\ge2$.
 
@@ -802,12 +804,16 @@ $\hat\beta$ is its quotient. The square of the billiard map preserves a neighbou
 \section{Formal verification}\label{sec:lean}
 \begin{sloppypar}
 
-Theorems~\ref{thm:main} and \ref{thm:support} are formalized in Lean~4 \cite{Lean4} (version 4.38.0-rc2) with the library Mathlib \cite{Mathlib} (commit \lean{3b556f815b81}). The $n$-dimensional part of the development has about 9400 lines, contains no \lean{sorry}, and its final theorem depends only on the standard axioms
+Theorem~\ref{thm:main} and the main part of Theorem~\ref{thm:support} are formalized in Lean~4 \cite{Lean4} (version 4.38.0-rc2) with the library Mathlib \cite{Mathlib} (commit \lean{3b556f815b81}). The $n$-dimensional part of the development has about 9400 lines, contains no \lean{sorry}, and its final theorem depends only on the standard axioms
 \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. It is available at \url{https://github.com/puhoshville/treschev-billiard}, in the directory \lean{lean/Treschev/N}; the file names below refer to this directory.
 
 The statement of Theorem~\ref{thm:main} is the proposition \lean{TreschevConjecture} in the file \lean{Conjecture.lean}, which imports only Mathlib. A reader who trusts Lean needs to check only this statement and the definitions on which it depends, all in the same file: \lean{rot}, \lean{chordSq}, \lean{force}, \lean{IsFormalSolution},
 \lean{IsConvergent} and \lean{IsDiophantine}. Formal power series, their derivatives and substitution are those of Mathlib. Convergence is stated as summability of $|f_N|r^{|N|}$ for some $r>0$. In \lean{IsFormalSolution} equation \eqref{eq:conj} is multiplied by the lengths of both chords, and the length is given as the square root with
-constant term $-2f_0$. The proof is \lean{treschev\_conjecture} in \lean{Final.lean}. The correspondence with the text is as follows.
+constant term $-2f_0$. The proof is \lean{treschev\_conjecture} in \lean{Final.lean}.
+
+Of Theorem~\ref{thm:support} the following is formalized: existence, uniqueness, convergence and reality of $F$; a convergent $\varphi$ with the symmetries listed in (i) (\lean{treschev\_n}); and a convergent normalized $\varphi$, that is, one without
+monomials of weight $\pm e_l$ except $z_l$ and $w_l$, which is unique for given $F$ and real for $w=\bar z$ (\lean{Normal.lean}). That the normalized $\varphi$ also has these symmetries and real coefficients is proved only in the text, at the end of
+Section~\ref{sec:proof}. Theorem~\ref{thm:main} does not depend on this. The correspondence with the text is as follows.
 \end{sloppypar}
 \begin{center}\small
 \begin{tabular}{ll}
@@ -829,7 +835,7 @@ starting point & \lean{ap\_exists} (\lean{Formal.lean}), \lean{start\_good} (\le
 Lemma \ref{lem:lead} & \lean{err\_lead} (\lean{Lead.lean})\\
 uniqueness, reality & \lean{F\_unique}, \lean{F\_real} (\lean{Unique.lean})\\
 normalized conjugacy & \lean{exists\_normal}, \lean{normal\_unique}, \lean{normal\_real} (\lean{Normal.lean})\\
-Theorem \ref{thm:support} & \lean{treschev\_n} (\lean{MainN.lean}), \lean{Normal.lean}\\
+Theorem \ref{thm:support}, main part & \lean{treschev\_n} (\lean{MainN.lean}), \lean{Normal.lean}\\
 Theorem \ref{thm:main} & \lean{treschev\_conjecture} (\lean{Final.lean})\\
 \bottomrule
 \end{tabular}
