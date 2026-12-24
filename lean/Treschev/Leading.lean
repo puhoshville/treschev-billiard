@@ -1,4 +1,4 @@
-import Treschev.Next
+import Treschev.Angle
 set_option linter.deprecated false
 
 /-! Leading-order analysis of E(q,φ): the degree-n part of E(q+Δq,φ+u) - E(q,φ). -/

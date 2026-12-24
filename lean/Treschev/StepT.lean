@@ -1,4 +1,5 @@
 import Treschev.StepE
+import Treschev.OneVar
 set_option linter.deprecated false
 
 /-! Proposition 2, part III: E(q,φ+u) = E(q,φ) + L u + O(u²), and crude bounds for E and h. -/
@@ -93,116 +94,9 @@ theorem nm_dm (hμ : ‖μ‖ = 1) {U : ℝ} (hU : 0 ≤ U) (h : nm r u ≤ ENNR
   refine (bK (x := 1 / 2) (by simp) (bsub ((nm_rot r hi u).trans h) ((nm_rot r hμ u).trans h) hU hU) (by positivity)).trans
     (ENNReal.ofReal_le_ofReal (le_of_eq (by ring)))
 
-section bounds
-variable (hμ : ‖μ‖ = 1) (hA : 0 ≤ A) (hR : 0 < R) (hq : Tay r A R q (mm κ μ φ)) (hd : nm r (dm μ φ) ≤ ENNReal.ofReal 1)
-include hμ hA hR hq hd
-
-omit hμ hA hR hq hd in
 theorem kb : nm r (kk κ) ≤ ENNReal.ofReal (‖κ‖ / 2) := by rw [kk, nm_K, ← ofReal_norm]; simp
-omit hμ hA hR hq hd in
 theorem lb : nm r ll ≤ ENNReal.ofReal (1 / 2) := by rw [ll, nm_K, ← ofReal_norm]; simp
 
-theorem E_bound (hφ : Ord 1 φ) : nm r (EE κ μ q φ) ≤ ENNReal.ofReal (3 * (‖κ‖ * (A / R) + A)) := by
-  have hi : ‖μ⁻¹‖ = 1 := by rw [norm_inv, hμ, inv_one]
-  have k := kb (κ := κ) (r := r)
-  have l := lb (r := r)
-  have c := (tay_exp (dm_ord hφ) hd _ cos_coef).zero
-  have s := (tay_exp (dm_ord hφ) hd _ sin_coef).zero
-  have q1 := (hq.deriv hA hR).zero
-  have t1 := bmul (bmul k q1 (by positivity)) c (by positivity)
-  have t2 := bmul (bmul l hq.zero (by positivity)) s (by positivity)
-  have ya := bsub t1 t2 (by positivity) (by positivity)
-  have yb := badd t1 t2 (by positivity) (by positivity)
-  exact (badd ((nm_rot r hμ _).trans ya) ((nm_rot r hi _).trans yb) (by positivity) (by positivity)).trans
-    (ENNReal.ofReal_le_ofReal (le_of_eq (by ring)))
-
-theorem h_bound (hφ : Ord 1 φ) : nm r (hh κ μ q φ) ≤ ENNReal.ofReal (3 * (‖κ‖ ^ 2 * (A / R ^ 2) + A)) := by
-  have k := kb (κ := κ) (r := r)
-  have l := lb (r := r)
-  have c := (tay_exp (dm_ord hφ) hd _ cos_coef).zero
-  have q2 := hq 2
-  have t1 := bmul (bmul (bmul k k (by positivity)) q2 (by positivity)) c (by positivity)
-  have t2 := bmul (bmul (bmul l l (by positivity)) hq.zero (by positivity)) c (by positivity)
-  refine (nm_rot r hμ _).trans ((badd t1 t2 (by positivity) (by positivity)).trans (ENNReal.ofReal_le_ofReal ?_))
-  have y1 : 0 ≤ ‖κ‖ ^ 2 * (A / R ^ 2) := by positivity
-  calc _ = 3 / 2 * (‖κ‖ ^ 2 * (A / R ^ 2)) + 3 / 4 * A := by simp [Nat.factorial]; ring
-    _ ≤ _ := by linarith
-
-/-- **Proposition 2, part III.** Quadratic Taylor remainder. -/
-theorem taylor_E (hφ : Ord 1 φ) (hu : Ord 1 u) {U : ℝ} (hU : 0 ≤ U) (nu : nm r u ≤ ENNReal.ofReal U) (hR1 : R ≤ 1)
-    (hs : (‖κ‖ + 1) * U ≤ R / 4) :
-    nm r (EE κ μ q (φ + u) - EE κ μ q φ - Lop (μ * μ) (hh κ μ q φ) (BB κ μ q φ) u) ≤
-      ENNReal.ofReal (24 * (‖κ‖ * (A / R) + A) * (2 * ((‖κ‖ + 1) * U) / R) ^ 2) := by
-  have hi : ‖μ⁻¹‖ = 1 := by rw [norm_inv, hμ, inv_one]
-  have μ0 : μ ≠ 0 := by rintro rfl; simp at hμ
-  have k := kb (κ := κ) (r := r)
-  have l := lb (r := r)
-  set V := (‖κ‖ + 1) * U with hV
-  set s := 2 * V / R with hsd
-  have κ0 := norm_nonneg κ
-  have V0 : 0 ≤ V := by positivity
-  have s0 : 0 ≤ s := by positivity
-  have nα : nm r (mm κ μ u) ≤ ENNReal.ofReal V := (nm_mm hμ hU nu).trans (ENNReal.ofReal_le_ofReal (by nlinarith))
-  have nβ : nm r (dm μ u) ≤ ENNReal.ofReal V := (nm_dm hμ hU nu).trans (ENNReal.ofReal_le_ofReal (by nlinarith))
-  have om := mm_ord (κ := κ) (μ := μ) hφ
-  have od := dm_ord (μ := μ) hφ
-  have om' := mm_ord (κ := κ) (μ := μ) hu
-  have od' := dm_ord (μ := μ) hu
-  have sq : V / R ≤ s := by rw [hsd]; gcongr; linarith
-  have sq1 : V / (R / 2) ≤ s := le_of_eq (by rw [hsd]; field_simp)
-  have sc : V / 1 ≤ s := by
-    rw [hsd, div_one, le_div_iff₀ hR]; nlinarith
-  have tc := tay_exp (dm_ord hφ) hd _ cos_coef
-  have ts := tay_exp (dm_ord hφ) hd _ sin_coef
-  have tq1 := hq.deriv hA hR
-  obtain ⟨a1, a2⟩ := rem_bounds om om' hA hR hq V0 nα (by linarith) sq
-  obtain ⟨b1, b2⟩ := rem_bounds om om' (by positivity) (by positivity) tq1 V0 nα (by linarith) sq1
-  obtain ⟨c1, c2⟩ := rem_bounds od od' (by norm_num) one_pos tc V0 nβ (by linarith) sc
-  obtain ⟨d1, d2⟩ := rem_bounds od od' (by norm_num) one_pos ts V0 nβ (by linarith) sc
-  have p1 := prod_rem (by positivity) s0 tq1.zero tc.zero b1 c1 b2 c2
-  have p2 := prod_rem hA s0 hq.zero ts.zero a1 d1 a2 d2
-  have q1 := bmul k p1 (by positivity)
-  have q2 := bmul l p2 (by positivity)
-  have cn : comp (dd cosc) (dm μ φ) = -comp sinc (dm μ φ) := by
-    rw [dd_cos]; exact comp_negl (dm_ord hφ) _
-  have ea : Ya κ μ q (φ + u) - Ya κ μ q φ - (Haa κ μ q φ * rot μ⁻¹ u + Hab κ μ q φ * rot μ u) =
-      kk κ * (comp (dd q) (mm κ μ φ + mm κ μ u) * comp cosc (dm μ φ + dm μ u) - comp (dd q) (mm κ μ φ) * comp cosc (dm μ φ) -
-        comp (dd (dd q)) (mm κ μ φ) * mm κ μ u * comp cosc (dm μ φ) -
-        comp (dd q) (mm κ μ φ) * (comp (dd cosc) (dm μ φ) * dm μ u)) -
-      ll * (comp q (mm κ μ φ + mm κ μ u) * comp sinc (dm μ φ + dm μ u) - comp q (mm κ μ φ) * comp sinc (dm μ φ) -
-        comp (dd q) (mm κ μ φ) * mm κ μ u * comp sinc (dm μ φ) -
-        comp q (mm κ μ φ) * (comp (dd sinc) (dm μ φ) * dm μ u)) := by
-    rw [cn, dd_sin]
-    simp only [Ya, Haa, Hab, QQ, CC, SS, mm_add, dm_add]
-    rw [show mm κ μ u = kk κ * (rot μ⁻¹ u + rot μ u) from rfl, show dm μ u = ll * (rot μ⁻¹ u - rot μ u) from rfl]
-    ring
-  have eb : Yb κ μ q (φ + u) - Yb κ μ q φ - (Hab κ μ q φ * rot μ⁻¹ u + Hbb κ μ q φ * rot μ u) =
-      kk κ * (comp (dd q) (mm κ μ φ + mm κ μ u) * comp cosc (dm μ φ + dm μ u) - comp (dd q) (mm κ μ φ) * comp cosc (dm μ φ) -
-        comp (dd (dd q)) (mm κ μ φ) * mm κ μ u * comp cosc (dm μ φ) -
-        comp (dd q) (mm κ μ φ) * (comp (dd cosc) (dm μ φ) * dm μ u)) +
-      ll * (comp q (mm κ μ φ + mm κ μ u) * comp sinc (dm μ φ + dm μ u) - comp q (mm κ μ φ) * comp sinc (dm μ φ) -
-        comp (dd q) (mm κ μ φ) * mm κ μ u * comp sinc (dm μ φ) -
-        comp q (mm κ μ φ) * (comp (dd sinc) (dm μ φ) * dm μ u)) := by
-    rw [cn, dd_sin]
-    simp only [Yb, Hbb, Hab, QQ, CC, SS, mm_add, dm_add]
-    rw [show mm κ μ u = kk κ * (rot μ⁻¹ u + rot μ u) from rfl, show dm μ u = ll * (rot μ⁻¹ u - rot μ u) from rfl]
-    ring
-  have na := bsub q1 q2 (by positivity) (by positivity)
-  have nb := badd q1 q2 (by positivity) (by positivity)
-  rw [← ea] at na
-  rw [← eb] at nb
-  have tot : EE κ μ q (φ + u) - EE κ μ q φ - Lop (μ * μ) (hh κ μ q φ) (BB κ μ q φ) u =
-      rot μ (Ya κ μ q (φ + u) - Ya κ μ q φ - (Haa κ μ q φ * rot μ⁻¹ u + Hab κ μ q φ * rot μ u)) +
-      rot μ⁻¹ (Yb κ μ q (φ + u) - Yb κ μ q φ - (Hab κ μ q φ * rot μ⁻¹ u + Hbb κ μ q φ * rot μ u)) := by
-    have hm := hom_rot μ0
-    have hm' := hom_rot (inv_ne_zero μ0)
-    have e1 : (μ * μ)⁻¹ * μ = μ⁻¹ := by field_simp
-    simp only [hm.sub, hm'.sub, hm.add, hm'.add, hm.mul, hm'.mul, rot_rot, mul_inv_cancel₀ μ0, inv_mul_cancel₀ μ0, rot_one']
-    rw [Lop, hh, BB, rot_rot, e1, EE, EE, mul_inv]; ring
-  rw [tot]
-  refine (badd ((nm_rot r hμ _).trans na) ((nm_rot r hi _).trans nb) (by positivity) (by positivity)).trans
-    (ENNReal.ofReal_le_ofReal (le_of_eq (by ring)))
-end bounds
 
 theorem EE_add_q (hφ : Ord 1 φ) (q dq) : EE κ μ (q + dq) φ = EE κ μ q φ + EE κ μ dq φ := by
   have a : dd (q + dq) = dd q + dd dq := by unfold dd; exact map_add _ _ _
@@ -221,5 +115,86 @@ theorem Sf_add_q (hφ : Ord 1 φ) (q dq) : Sf κ μ (q + dq) φ = Sf κ μ q φ 
   have b : ∀ c c', QQ κ μ φ (c + c') = QQ κ μ φ c + QQ κ μ φ c' := fun c c' => by
     rw [QQ, QQ, QQ]; exact comp_add (mm_ord hφ) c c'
   simp only [Sf, b]; ring
+
+
+/-- Second-order remainder of a product x'·y', with y' one of cos, sin. -/
+theorem prod_rem2 {C x y : ℝ} {f f' f1 g g' g1 : DS} (hC : 0 ≤ C) (hx : 1 ≤ x) (hy : 0 ≤ y) (hy1 : y ≤ 1 / 2)
+    (nf : nm r f ≤ ENNReal.ofReal C) (nf1 : nm r f1 ≤ ENNReal.ofReal (C * y)) (ng : nm r g ≤ ENNReal.ofReal 3)
+    (rf : nm r (f' - f - f1) ≤ ENNReal.ofReal (C * x * y ^ 2)) (dg : nm r (g' - g) ≤ ENNReal.ofReal (2 * 3 * y))
+    (rg : nm r (g' - g - g1) ≤ ENNReal.ofReal (2 * 3 * y ^ 2)) :
+    nm r (f' * g' - f * g - f1 * g - f * g1) ≤ ENNReal.ofReal (18 * C * x * y ^ 2) := by
+  have ng' : nm r g' ≤ ENNReal.ofReal 6 := by
+    rw [show g' = g + (g' - g) by ring]
+    exact (badd ng dg (by norm_num) (by positivity)).trans (ENNReal.ofReal_le_ofReal (by linarith))
+  have e : f' * g' - f * g - f1 * g - f * g1 = (f' - f - f1) * g' + f1 * (g' - g) + f * (g' - g - g1) := by ring
+  rw [e]
+  refine (badd (badd (bmul rf ng' (by positivity)) (bmul nf1 dg (by positivity)) (by positivity) (by positivity))
+    (bmul nf rg hC) (by positivity) (by positivity)).trans (ENNReal.ofReal_le_ofReal ?_)
+  have : 0 ≤ C * y ^ 2 * (x - 1) := mul_nonneg (by positivity) (by linarith)
+  nlinarith
+
+/-- **The new error.** Second-order remainder of E in χ, from bounds for q(m), q'(m), q''(m) and their remainders. -/
+theorem taylor_E {C x y : ℝ} (hμ : ‖μ‖ = 1) (hφ : Ord 1 φ) (hu : Ord 1 u) (hC : 0 ≤ C) (hx : 1 ≤ x) (hy : 0 ≤ y) (hy1 : y ≤ 1 / 2)
+    (nd : nm r (dm μ φ) ≤ ENNReal.ofReal 1) (nm' : nm r (mm κ μ u) ≤ ENNReal.ofReal y) (nd' : nm r (dm μ u) ≤ ENNReal.ofReal y)
+    (q0 : nm r (QQ κ μ φ q) ≤ ENNReal.ofReal C) (q1 : nm r (QQ κ μ φ (dd q)) ≤ ENNReal.ofReal C)
+    (q2 : nm r (QQ κ μ φ (dd (dd q))) ≤ ENNReal.ofReal C)
+    (r0 : nm r (comp q (mm κ μ φ + mm κ μ u) - comp q (mm κ μ φ) - comp (dd q) (mm κ μ φ) * mm κ μ u) ≤ ENNReal.ofReal (C * y ^ 2))
+    (r1 : nm r (comp (dd q) (mm κ μ φ + mm κ μ u) - comp (dd q) (mm κ μ φ) - comp (dd (dd q)) (mm κ μ φ) * mm κ μ u) ≤
+      ENNReal.ofReal (C * x * y ^ 2)) :
+    nm r (EE κ μ q (φ + u) - EE κ μ q φ - Lop (μ * μ) (hh κ μ q φ) (BB κ μ q φ) u) ≤
+      ENNReal.ofReal (40 * (‖κ‖ + 1) * C * x * y ^ 2) := by
+  have hi : ‖μ⁻¹‖ = 1 := by rw [norm_inv, hμ, inv_one]
+  have μ0 : μ ≠ 0 := by rintro rfl; simp at hμ
+  have κ0 := norm_nonneg κ
+  have od := dm_ord (μ := μ) hφ
+  have od' := dm_ord (μ := μ) hu
+  have tc := tay_exp od nd _ cos_coef
+  have ts := tay_exp od nd _ sin_coef
+  obtain ⟨c1, c2⟩ := rem_bounds od od' (by norm_num) one_pos tc hy nd' hy1 (div_one y).le
+  obtain ⟨d1, d2⟩ := rem_bounds od od' (by norm_num) one_pos ts hy nd' hy1 (div_one y).le
+  have r0' := r0.trans (ENNReal.ofReal_le_ofReal (show C * y ^ 2 ≤ C * x * y ^ 2 by
+    have := mul_nonneg (mul_nonneg hC (sq_nonneg y)) (sub_nonneg.mpr hx); nlinarith))
+  have p1 := prod_rem2 hC hx hy hy1 q1 (bmul q2 nm' hC) tc.zero r1 c1 c2
+  have p2 := prod_rem2 hC hx hy hy1 q0 (bmul q1 nm' hC) ts.zero r0' d1 d2
+  have q1 := bmul (kb (κ := κ)) p1 (by positivity)
+  have q2 := bmul lb p2 (by positivity)
+  have cn : comp (dd cosc) (dm μ φ) = -comp sinc (dm μ φ) := by rw [dd_cos]; exact comp_negl od _
+  rw [cn] at q1
+  rw [dd_sin] at q2
+  have na := bsub q1 q2 (by positivity) (by positivity)
+  have nb := badd q1 q2 (by positivity) (by positivity)
+  have ea : Ya κ μ q (φ + u) - Ya κ μ q φ - (Haa κ μ q φ * rot μ⁻¹ u + Hab κ μ q φ * rot μ u) =
+      kk κ * (comp (dd q) (mm κ μ φ + mm κ μ u) * comp cosc (dm μ φ + dm μ u) -
+        QQ κ μ φ (dd q) * comp cosc (dm μ φ) - QQ κ μ φ (dd (dd q)) * mm κ μ u * comp cosc (dm μ φ) -
+        QQ κ μ φ (dd q) * (-comp sinc (dm μ φ) * dm μ u)) -
+      ll * (comp q (mm κ μ φ + mm κ μ u) * comp sinc (dm μ φ + dm μ u) - QQ κ μ φ q * comp sinc (dm μ φ) -
+        QQ κ μ φ (dd q) * mm κ μ u * comp sinc (dm μ φ) - QQ κ μ φ q * (comp cosc (dm μ φ) * dm μ u)) := by
+    simp only [Ya, Haa, Hab, QQ, CC, SS, mm_add, dm_add]
+    rw [show mm κ μ u = kk κ * (rot μ⁻¹ u + rot μ u) from rfl, show dm μ u = ll * (rot μ⁻¹ u - rot μ u) from rfl]
+    ring
+  have eb : Yb κ μ q (φ + u) - Yb κ μ q φ - (Hab κ μ q φ * rot μ⁻¹ u + Hbb κ μ q φ * rot μ u) =
+      kk κ * (comp (dd q) (mm κ μ φ + mm κ μ u) * comp cosc (dm μ φ + dm μ u) -
+        QQ κ μ φ (dd q) * comp cosc (dm μ φ) - QQ κ μ φ (dd (dd q)) * mm κ μ u * comp cosc (dm μ φ) -
+        QQ κ μ φ (dd q) * (-comp sinc (dm μ φ) * dm μ u)) +
+      ll * (comp q (mm κ μ φ + mm κ μ u) * comp sinc (dm μ φ + dm μ u) - QQ κ μ φ q * comp sinc (dm μ φ) -
+        QQ κ μ φ (dd q) * mm κ μ u * comp sinc (dm μ φ) - QQ κ μ φ q * (comp cosc (dm μ φ) * dm μ u)) := by
+    simp only [Yb, Hbb, Hab, QQ, CC, SS, mm_add, dm_add]
+    rw [show mm κ μ u = kk κ * (rot μ⁻¹ u + rot μ u) from rfl, show dm μ u = ll * (rot μ⁻¹ u - rot μ u) from rfl]
+    ring
+  rw [← ea] at na
+  rw [← eb] at nb
+  have tot : EE κ μ q (φ + u) - EE κ μ q φ - Lop (μ * μ) (hh κ μ q φ) (BB κ μ q φ) u =
+      rot μ (Ya κ μ q (φ + u) - Ya κ μ q φ - (Haa κ μ q φ * rot μ⁻¹ u + Hab κ μ q φ * rot μ u)) +
+      rot μ⁻¹ (Yb κ μ q (φ + u) - Yb κ μ q φ - (Hab κ μ q φ * rot μ⁻¹ u + Hbb κ μ q φ * rot μ u)) := by
+    have hm := hom_rot μ0
+    have hm' := hom_rot (inv_ne_zero μ0)
+    have e1 : (μ * μ)⁻¹ * μ = μ⁻¹ := by field_simp
+    simp only [hm.sub, hm'.sub, hm.add, hm'.add, hm.mul, hm'.mul, rot_rot, mul_inv_cancel₀ μ0, inv_mul_cancel₀ μ0, rot_one']
+    rw [Lop, hh, BB, rot_rot, e1, EE, EE, mul_inv]; ring
+  rw [tot]
+  refine (badd ((nm_rot r hμ _).trans na) ((nm_rot r hi _).trans nb) (by positivity) (by positivity)).trans
+    (ENNReal.ofReal_le_ofReal ?_)
+  have : 0 ≤ (‖κ‖ + 1) * C * x * y ^ 2 := by positivity
+  linarith
 
 end Treschev

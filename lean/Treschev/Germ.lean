@@ -1,5 +1,5 @@
 import Treschev.Gauge
-import Treschev.NextStep
+import Treschev.Weighted
 set_option linter.deprecated false
 
 /-! Convergent double series, their behaviour as the radius tends to 0, and undoing a substitution. -/
@@ -7,23 +7,85 @@ open Finset PowerSeries
 open scoped ENNReal
 namespace Treschev
 
+noncomputable def trd (n : ℕ) (F : DS) : DS := mult (fun p => if p.1 + p.2 < n then 1 else 0) F
+theorem trd_le (r : ℝ) (n F) : nm r (trd n F) ≤ nm r F := nm_mult_le r _ _ fun p => by split_ifs <;> simp
+theorem trd_ord (n F) : Ord n (F - trd n F) := fun p hp => by
+  rw [cf_sub, trd, cf_mult, if_pos hp, one_mul, sub_self]
+theorem trd_congr {n} {F G : DS} (h : Ord n (F - G)) : trd n F = trd n G := ext_cf fun p => by
+  simp only [trd, cf_mult]; split_ifs with hp
+  · have := h p hp; rw [cf_sub, sub_eq_zero] at this; rw [this]
+  · simp
+theorem nm_of_trd (r : ℝ) (F : DS) (c : ℝ≥0∞) (h : ∀ n, nm r (trd n F) ≤ c) : nm r F ≤ c := by
+  refine nm_of_tr r F c fun M => ?_
+  have : tr M F = tr M (trd (2 * M) F) := ext_cf fun p => by
+    simp only [tr, cf_ofCf, trd, cf_mult]
+    split_ifs with h1 h2
+    · simp
+    · omega
+    · rfl
+  rw [this]; exact (tr_le r _ _).trans (h _)
+
+/-- Approximations to the solution of ζ = m - Σ_{N≥2} u_N ζ^N. -/
+noncomputable def ap (m : DS) (u : ℕ → ℂ) : ℕ → DS
+  | 0 => 0
+  | D + 1 => m - ∑ N ∈ range D, sc (u (N + 2)) (ap m u D ^ (N + 2))
+theorem ap_ord (hm : Ord 1 m) (D : ℕ) : Ord 1 (ap m u D) := by
+  induction D with
+  | zero => intro p _; simp [ap]
+  | succ D ih =>
+    exact hm.sub (Ord.sum _ _ fun N _ => ((ih.pow (N + 2)).mono (by omega)).sc _)
+theorem ap_step (hm : Ord 1 m) (D : ℕ) : Ord (D + 1) (ap m u (D + 1) - ap m u D) := by
+  induction D with
+  | zero => simpa [ap] using hm
+  | succ D ih =>
+    have : ap m u (D + 1 + 1) - ap m u (D + 1) =
+        ∑ N ∈ range D, sc (u (N + 2)) (ap m u D ^ (N + 2) - ap m u (D + 1) ^ (N + 2)) -
+          sc (u (D + 2)) (ap m u (D + 1) ^ (D + 2)) := by
+      have h1 : ap m u (D + 1 + 1) = m - ∑ N ∈ range (D + 1), sc (u (N + 2)) (ap m u (D + 1) ^ (N + 2)) := rfl
+      have h2 : ap m u (D + 1) = m - ∑ N ∈ range D, sc (u (N + 2)) (ap m u D ^ (N + 2)) := rfl
+      have h3 : ∑ N ∈ range D, sc (u (N + 2)) (ap m u D ^ (N + 2)) = m - ap m u (D + 1) := by
+        rw [h2]; ring
+      have e : ∀ N, sc (u (N + 2)) (ap m u D ^ (N + 2) - ap m u (D + 1) ^ (N + 2)) =
+        sc (u (N + 2)) (ap m u D ^ (N + 2)) - sc (u (N + 2)) (ap m u (D + 1) ^ (N + 2)) := fun N => by
+          unfold sc; ring
+      simp only [e, sum_sub_distrib]
+      rw [h1, sum_range_succ, h3]; ring
+    rw [this]
+    refine Ord.sub (Ord.sum _ _ fun N _ => ?_) ((((ap_ord hm _).pow _).mono (by omega)).sc _)
+    have flip : Ord (D + 1) (ap m u D - ap m u (D + 1)) := fun p hp => by
+      have := ih p hp; simp only [cf_sub] at this ⊢; rw [← neg_sub, this, neg_zero]
+    exact ((Ord.pow_sub (ap_ord hm _) (ap_ord hm _) flip (N + 1)).mono (by omega)).sc _
+/-- The solution. -/
+noncomputable def zeta (m : DS) (u : ℕ → ℂ) : DS := ofCf fun p => cf (ap m u (p.1 + p.2)) p
+theorem zeta_ap (hm : Ord 1 m) (D : ℕ) : Ord (D + 1) (zeta m u - ap m u D) := fun p hp => by
+  simp only [cf_sub, zeta, cf_ofCf]
+  obtain ⟨k, rfl⟩ : ∃ k, D = p.1 + p.2 + k := ⟨D - (p.1 + p.2), by omega⟩
+  clear hp
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have := ap_step (u := u) hm (p.1 + p.2 + k) p (by omega)
+    rw [cf_sub] at this
+    rw [← add_assoc, ← sub_add_sub_cancel _ (cf (ap m u (p.1 + p.2 + k)) p), ih, zero_add, ← neg_sub, this, neg_zero]
+theorem zeta_ord (hm : Ord 1 m) : Ord 1 (zeta m u) := fun p hp => by
+  have := zeta_ap (u := u) hm 0 p hp; simpa [ap] using this
+/-- ζ solves ζ + Σ_{N≥2} u_N ζ^N = m, i.e. v(ζ) = m. The sum is finite in each degree. -/
+theorem zeta_eq (hm : Ord 1 m) (D : ℕ) :
+    Ord (D + 2) (zeta m u + ∑ N ∈ range D, sc (u (N + 2)) (zeta m u ^ (N + 2)) - m) := by
+  have a := zeta_ap (u := u) hm (D + 1)
+  have b := zeta_ap (u := u) hm D
+  have : zeta m u + ∑ N ∈ range D, sc (u (N + 2)) (zeta m u ^ (N + 2)) - m =
+      (zeta m u - ap m u (D + 1)) +
+        ∑ N ∈ range D, sc (u (N + 2)) (zeta m u ^ (N + 2) - ap m u D ^ (N + 2)) := by
+    have e : ∀ N, sc (u (N + 2)) (zeta m u ^ (N + 2) - ap m u D ^ (N + 2)) =
+      sc (u (N + 2)) (zeta m u ^ (N + 2)) - sc (u (N + 2)) (ap m u D ^ (N + 2)) := fun N => by unfold sc; ring
+    simp only [e, sum_sub_distrib, ap]; ring
+  rw [this]
+  exact a.add (Ord.sum _ _ fun N _ =>
+    ((Ord.pow_sub (zeta_ord hm) (ap_ord hm _) b (N + 1)).mono (by omega)).sc _)
+
 /-- F converges on some polydisc. -/
 def Cv (F : DS) : Prop := ∃ r : ℝ, 0 < r ∧ nm r F ≠ ⊤
-
-theorem scale {s r : ℝ} (hs : 0 ≤ s) (h : s ≤ r) (hr : 0 < r) {k n : ℕ} (hk : k ≤ n) :
-    ENNReal.ofReal s ^ n ≤ ENNReal.ofReal ((s / r) ^ k) * ENNReal.ofReal r ^ n := by
-  rw [← ENNReal.ofReal_pow hs, ← ENNReal.ofReal_pow hr.le, ← ENNReal.ofReal_mul (by positivity)]
-  refine ENNReal.ofReal_le_ofReal ?_
-  calc s ^ n = (s / r) ^ n * r ^ n := by rw [div_pow]; field_simp
-    _ ≤ _ := mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one (by positivity) (div_le_one_of_le₀ h hr.le) hk) (by positivity)
-
-theorem nm_low {k : ℕ} {F : DS} {s r : ℝ} (o : Ord k F) (hs : 0 ≤ s) (h : s ≤ r) (hr : 0 < r) :
-    nm s F ≤ ENNReal.ofReal ((s / r) ^ k) * nm r F := by
-  unfold nm; rw [← ENNReal.tsum_mul_left]
-  refine ENNReal.tsum_le_tsum fun p => ?_
-  by_cases hp : p.1 + p.2 < k
-  · rw [o p hp]; simp
-  · rw [mul_left_comm]; exact mul_le_mul' le_rfl (scale hs h hr (by omega))
 
 theorem Cv.low {k : ℕ} {F : DS} (h : Cv F) (o : Ord k F) :
     ∃ r L : ℝ, 0 < r ∧ 0 ≤ L ∧ ∀ s, 0 < s → s ≤ r → nm s F ≤ ENNReal.ofReal (L * s ^ k) := by
@@ -111,47 +173,6 @@ theorem cv_exp {c : PowerSeries ℂ} (h : ∀ i, ‖coeff i c‖ ≤ 1 / i.facto
   rw [ENNReal.ofReal_one, one_pow, mul_one, ← ofReal_norm]
   exact ENNReal.ofReal_le_ofReal (h i)
 
-theorem Cv.wz {F : DS} (h : Cv F) : Evs fun s t => Treschev.wz s F ≤ ENNReal.ofReal t := by
-  obtain ⟨r, hr, a⟩ := h
-  have f : Treschev.wz (r * Real.exp (-1)) F ≠ ⊤ := ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top a) (wz_nm hr one_pos le_rfl F)
-  set r1 := r * Real.exp (-1)
-  have r10 : 0 < r1 := by positivity
-  refine ⟨r1, (Treschev.wz r1 F).toReal / r1, r10, by positivity, fun s h0 hs t ht => ?_⟩
-  have : Treschev.wz s F ≤ ENNReal.ofReal (s / r1) * Treschev.wz r1 F := by
-    unfold Treschev.wz; rw [← ENNReal.tsum_mul_left]
-    refine ENNReal.tsum_le_tsum fun N => ?_
-    rw [mul_sum]
-    refine sum_le_sum fun p _ => ?_
-    rw [mul_left_comm, ← ENNReal.ofReal_mul (by positivity)]
-    refine mul_le_mul' le_rfl (ENNReal.ofReal_le_ofReal ?_)
-    calc s ^ (N + 1) * ((N : ℝ) + 3) ^ 3 = s / r1 * (s ^ N * r1 * ((N : ℝ) + 3) ^ 3) := by rw [pow_succ]; field_simp
-      _ ≤ s / r1 * (r1 ^ N * r1 * ((N : ℝ) + 3) ^ 3) := by gcongr
-      _ = _ := by rw [pow_succ r1 N]
-  refine this.trans ?_
-  conv_lhs => rw [← ENNReal.ofReal_toReal f]
-  rw [← ENNReal.ofReal_mul (by positivity)]
-  exact ENNReal.ofReal_le_ofReal (le_trans (le_of_eq (by ring)) ht)
-theorem Cv.we {F : DS} (h : Cv F) : Evs fun s t => Treschev.we s F ≤ ENNReal.ofReal t := by
-  obtain ⟨r, hr, a⟩ := h
-  have f : Treschev.we (r * Real.exp (-1)) F ≠ ⊤ := ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top a) (we_nm hr one_pos le_rfl F)
-  set r1 := r * Real.exp (-1)
-  have r10 : 0 < r1 := by positivity
-  refine ⟨r1, (Treschev.we r1 F).toReal / r1, r10, by positivity, fun s h0 hs t ht => ?_⟩
-  have : Treschev.we s F ≤ ENNReal.ofReal (s / r1) * Treschev.we r1 F := by
-    unfold Treschev.we; rw [← ENNReal.tsum_mul_left]
-    refine ENNReal.tsum_le_tsum fun N => ?_
-    rw [mul_sum]
-    refine sum_le_sum fun p _ => ?_
-    rw [mul_left_comm, ← ENNReal.ofReal_mul (by positivity)]
-    refine mul_le_mul' le_rfl (ENNReal.ofReal_le_ofReal ?_)
-    calc s ^ (N + 1) * ((N : ℝ) + 2) ^ 3 = s / r1 * (s ^ N * r1 * ((N : ℝ) + 2) ^ 3) := by rw [pow_succ]; field_simp
-      _ ≤ s / r1 * (r1 ^ N * r1 * ((N : ℝ) + 2) ^ 3) := by gcongr
-      _ = _ := by rw [pow_succ r1 N]
-  refine this.trans ?_
-  conv_lhs => rw [← ENNReal.ofReal_toReal f]
-  rw [← ENNReal.ofReal_mul (by positivity)]
-  exact ENNReal.ofReal_le_ofReal (le_trans (le_of_eq (by ring)) ht)
-
 /-! ### Inverting v = x + O(x²) -/
 theorem zeta_bd {v : PowerSeries ℂ} {m ζ : DS} {r M : ℝ} (hM : 0 ≤ M) (v0 : coeff 0 v = 0) (v1 : coeff 1 v = 1) (oz : Ord 1 ζ)
     (h : comp v ζ = m) (hm : nm r m ≤ ENNReal.ofReal M) (hW : n1 (2 * M) (v - X) ≤ ENNReal.ofReal M) :
@@ -203,37 +224,6 @@ theorem ord_X : Ord 1 zz := fun p hp => by
   have := cf_Xpow 1 p; rw [pow_one] at this
   rw [this, if_neg]; rintro rfl; simp at hp
 
-theorem n1_int {ρ : ℝ} (hρ : 0 ≤ ρ) {v : PowerSeries ℂ} (v0 : coeff 0 v = 0) (v1 : coeff 1 v = 1) :
-    n1 ρ (v - X) ≤ ENNReal.ofReal ρ * n1 ρ (dd v - 1) := by
-  unfold n1
-  rw [tsum_eq_zero_add' ENNReal.summable, ← ENNReal.tsum_mul_left, map_sub, v0]
-  simp only [PowerSeries.coeff_zero_X, sub_self, enorm_zero, zero_mul, zero_add]
-  refine ENNReal.tsum_le_tsum fun i => ?_
-  rw [show ∀ A : ℝ≥0∞, A * ENNReal.ofReal ρ ^ (i + 1) = ENNReal.ofReal ρ * (A * ENNReal.ofReal ρ ^ i) from fun A => by rw [pow_succ]; ring]
-  refine mul_le_mul' le_rfl (mul_le_mul' ?_ le_rfl)
-  rw [map_sub, map_sub, coeff_dd]
-  rcases i with _ | i
-  · rw [zero_add, v1]; simp
-  · rw [PowerSeries.coeff_X, if_neg (by omega), PowerSeries.coeff_one, if_neg (by omega), sub_zero, sub_zero, enorm_mul]
-    refine le_mul_of_one_le_right' ?_
-    rw [← ofReal_norm, ← ENNReal.ofReal_one]
-    refine ENNReal.ofReal_le_ofReal ?_
-    rw [show (((i + 1 : ℕ) : ℂ) + 1) = ((i + 2 : ℕ) : ℂ) by push_cast; ring, Complex.norm_natCast]
-    exact_mod_cast (by omega : 1 ≤ i + 2)
-
-/-- A bound on a∘v gives a bound on a on half the radius. -/
-theorem unsubst {ρ : ℝ} (hρ : 0 < ρ) {v : PowerSeries ℂ} (v0 : coeff 0 v = 0) (v1 : coeff 1 v = 1)
-    (hv : n1 ρ (dd v - 1) ≤ ENNReal.ofReal (1 / 2)) (a : PowerSeries ℂ) : n1 (ρ / 2) a ≤ n1 ρ (PowerSeries.subst v a) := by
-  obtain ⟨ζ, oz, h⟩ := zeta_sol v0 v1 ord_X
-  have nz : nm (ρ / 2) ζ ≤ ENNReal.ofReal (2 * (ρ / 2)) := by
-    refine zeta_bd (by positivity) v0 v1 oz h (le_of_eq (nm_X _)) ?_
-    rw [show 2 * (ρ / 2) = ρ by ring]
-    refine (n1_int hρ.le v0 v1).trans ((mul_le_mul' le_rfl hv).trans ?_)
-    rw [← ENNReal.ofReal_mul hρ.le]; exact ENNReal.ofReal_le_ofReal (by linarith)
-  rw [show 2 * (ρ / 2) = ρ by ring] at nz
-  rw [n1_emb, emb_comp, ← h, ← comp_subst oz a v v0]
-  exact comp_le _ oz nz
-
 theorem cv_zeta {v : PowerSeries ℂ} {m ζ : DS} (v0 : coeff 0 v = 0) (v1 : coeff 1 v = 1) (om : Ord 1 m) (oz : Ord 1 ζ)
     (h : comp v ζ = m) (cv : Cv (emb v)) (cm : Cv m) : Cv ζ := by
   have oW : Ord 2 (emb (v - X)) := fun p hp => by
@@ -269,16 +259,5 @@ theorem cv_zeta {v : PowerSeries ℂ} {m ζ : DS} (v0 : coeff 0 v = 0) (v1 : coe
     calc L * (2 * (Q * s)) ^ 2 = (4 * L * Q * s) * (Q * s) := by ring
       _ ≤ 1 * (Q * s) := by gcongr
       _ = _ := one_mul _
-
-theorem v1_of_phi {θ : ℝ} {φ : DS} (hθ : Real.cos (θ / 2) ≠ 0) (hs : Sym φ) (h10 : cf φ (1, 0) = 1) : coeff 1 (vS φ θ) = 1 := by
-  have c0 : ((Real.cos (θ / 2) : ℝ) : ℂ) ≠ 0 := by exact_mod_cast hθ
-  have h01 : cf φ (0, 1) = 1 := by rw [← h10]; exact hs (1, 0)
-  rw [vS, coeff_mk]
-  have : antidiagonal 1 = {((0 : ℕ), (1 : ℕ)), (1, 0)} := by decide
-  rw [this, sum_pair (by decide)]
-  simp only [mS, cf_ofCf, h10, h01]
-  rw [show (((0 : ℕ) : ℝ) - (1 : ℕ)) * (θ / 2) = -(θ / 2) by push_cast; ring, Real.cos_neg,
-    show (((1 : ℕ) : ℝ) - (0 : ℕ)) * (θ / 2) = θ / 2 by push_cast; ring]
-  field_simp; norm_num
 
 end Treschev

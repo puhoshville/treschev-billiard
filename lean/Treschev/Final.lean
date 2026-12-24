@@ -1,4 +1,5 @@
 import Treschev.Start
+import Treschev.Unique
 import Treschev.Limit
 set_option linter.deprecated false
 
@@ -69,36 +70,28 @@ theorem Dio.max {lam : ℂ} {γ τ : ℝ} (hγ : 0 < γ) (h : Dio lam γ τ) : D
   gcongr
 
 /-- Existence of a convergent solution. -/
-theorem exists_convergent {θ γ τ : ℝ} (hθ : Real.cos (θ / 2) ≠ 0) (hγ : 0 < γ) (hτ : 0 < τ) (hd : Dio (mu θ * mu θ) γ τ)
-    (hκ : ka θ * (mu θ + (mu θ)⁻¹) = 1) :
+theorem exists_convergent {θ γ τ : ℝ} (hθ : Real.cos (θ / 2) ≠ 0) (hγ : 0 < γ) (hτ : 0 < τ) (hd : Dio (mu θ * mu θ) γ τ) :
     ∃ (q : PowerSeries ℂ) (φ : DS), Sol (ka θ) (mu θ) q φ ∧ Sym φ ∧ OddS φ ∧ Cv (emb q) ∧ Cv φ := by
-  obtain ⟨q, φ, h0, w0, r, L, q0, h00, w00, hr, hL, S⟩ := start_St hθ hγ hd hκ
-  obtain ⟨C, C1, A⟩ := all_steps θ γ τ 1 h0 w0 5 hθ hγ hτ zero_le_one h00 w00 (by norm_num) hd
-  set B := L + 2 * C * L + 1 with hB
+  obtain ⟨C, b, C1, b0, A⟩ := all_steps θ γ τ hθ hγ hτ hd
+  obtain ⟨L, L0, S⟩ := start_E hθ
+  set B := 1 + 2 * (C * L) with hB
   have CL : 0 ≤ C * L := by positivity
-  have B1 : 1 ≤ B := by rw [hB]; linarith
-  set m := min (1 / 400) (min (‖h0‖ / 4) (‖w0‖ / 4)) with hm
-  have m0 : 0 < m := lt_min (by norm_num) (lt_min (by positivity) (by positivity))
-  set s := min r (min 1 (m / B))
-  have s0 : 0 < s := lt_min hr (lt_min one_pos (by positivity))
-  have s1 : s ≤ 1 := (min_le_right _ _).trans (min_le_left _ _)
-  have sB : B * s ≤ m := by
-    have : s ≤ m / B := (min_le_right _ _).trans (min_le_right _ _)
-    calc B * s ≤ B * (m / B) := by gcongr
-      _ = m := by field_simp
-  obtain ⟨st, e⟩ := S s s0 (min_le_left _ _)
-  have Ye : C * s⁻¹ ^ 3 * (L * s ^ 5) = C * L * s ^ 2 := by field_simp
-  have s2 : C * L * s ^ 2 ≤ C * L * s := by gcongr; nlinarith
-  have tot : L * s + 2 * (C * s⁻¹ ^ 3 * (L * s ^ 5)) ≤ m := by
-    rw [Ye]; have : B * s = L * s + 2 * (C * L * s) + s := by rw [hB]; ring
-    linarith
-  have a1 : m ≤ 1 / 400 := min_le_left _ _
-  have a2 : m ≤ ‖h0‖ / 4 := (min_le_right _ _).trans (min_le_left _ _)
-  have a3 : m ≤ ‖w0‖ / 4 := (min_le_right _ _).trans (min_le_right _ _)
-  have Y0 : 0 ≤ C * s⁻¹ ^ 3 * (L * s ^ 5) := by rw [Ye]; positivity
-  have t0 : 0 ≤ L * s := by positivity
-  obtain ⟨Q, Φ, R, Q0, -, H⟩ := A q φ s (L * s) (L * s ^ 5) st s1 (by positivity) e (by linarith) (by linarith) (by linarith) (by linarith)
-  exact limit_solution hθ zero_le_one s0 (by linarith) Y0 (by linarith) (by rw [Q0]; exact q0) H
+  have B0 : 0 < B := by positivity
+  set r := min 1 (min (1 / 2) b / B)
+  have r0 : 0 < r := lt_min one_pos (by positivity)
+  have r1 : r ≤ 1 := min_le_left _ _
+  have rB : r + 2 * (C * L * r) ≤ min (1 / 2) b := by
+    have : r * B ≤ min (1 / 2) b := (le_div_iff₀ B0).mp (min_le_right _ _)
+    rw [hB] at this; linarith
+  have Ye : C * r⁻¹ * (L * r ^ 3) = C * L * r ^ 2 := by field_simp
+  have Yr : C * r⁻¹ * (L * r ^ 3) ≤ C * L * r := by rw [Ye]; gcongr; nlinarith
+  have Y0 : 0 ≤ C * r⁻¹ * (L * r ^ 3) := by positivity
+  have h1 := rB.trans (min_le_left _ _)
+  have h2 := rB.trans (min_le_right _ _)
+  have Y1 : C * r⁻¹ * (L * r ^ 3) ≤ 1 / 2 := by linarith
+  obtain ⟨Q, Φ, R, -, -, H⟩ := A (q0 θ) chi0 r (L * r ^ 3) _ (start_St hθ r0) r1 (by positivity) (start_ord hθ) (S r r0 r1) rfl Y1
+    (by linarith)
+  exact limit_solution hθ r0 Y0 Y1 H
 
 theorem summable_of_n1 {f : PowerSeries ℂ} (h : Cv (emb f)) : ∃ r : ℝ, 0 < r ∧ Summable fun i => ‖coeff i f‖ * r ^ i := by
   obtain ⟨r, hr, a⟩ := h
@@ -134,7 +127,7 @@ theorem treschev_complex (θ γ τ : ℝ) (hγ : 0 < γ)
   have c0 : ((Real.cos (θ / 2) : ℝ) : ℂ) ≠ 0 := by exact_mod_cast hθ
   have hκ : ka θ * (mu θ + (mu θ)⁻¹) = 1 := by rw [two, ka]; field_simp
   have κ0 : ka θ ≠ 0 := fun h => by rw [h, zero_mul] at hκ; exact zero_ne_one hκ
-  obtain ⟨q, φ, s, sym, odd, cq, cφ⟩ := exists_convergent hθ hγ hτ hd' hκ
+  obtain ⟨q, φ, s, sym, odd, cq, cφ⟩ := exists_convergent hθ hγ hτ hd'
   -- back to the original variable
   have rr : ∀ g : PowerSeries ℂ, PowerSeries.rescale (ka θ)⁻¹ (PowerSeries.rescale (ka θ) g) = g := fun g => by
     ext i; rw [PowerSeries.coeff_rescale, PowerSeries.coeff_rescale, ← mul_assoc, ← mul_pow, inv_mul_cancel₀ κ0, one_pow, one_mul]

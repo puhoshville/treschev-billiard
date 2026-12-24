@@ -1,4 +1,4 @@
-import Treschev.FromPhi
+import Treschev.Order
 set_option linter.deprecated false
 
 /-! ℓ¹ norm on double series: algebra property, inverses, small divisors, derivatives. -/

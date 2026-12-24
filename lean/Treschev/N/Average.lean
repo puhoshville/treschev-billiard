@@ -1,5 +1,6 @@
 import Treschev.N.Torus
-import Treschev.Lemma1
+import Treschev.Arc
+import Treschev.N.Gauss
 /-! # n dimensions: the averaging operator and Lemma 1 -/
 open Finset Real MvPowerSeries MeasureTheory
 open scoped ENNReal

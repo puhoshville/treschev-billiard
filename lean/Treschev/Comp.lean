@@ -1,4 +1,4 @@
-import Treschev.Inner
+import Treschev.Rot
 set_option linter.deprecated false
 
 /-! Composition q∘G of a one-variable series with a double series, chain rule, Taylor formula with remainder. -/
