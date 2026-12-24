@@ -40,7 +40,7 @@ The main theorem is `Treschev.treschev` in [`lean/Treschev/Final.lean`](lean/Tre
 
 Two more theorems are stated in [`lean/Treschev/Table/`](lean/Treschev/Table/):
 
-- `Treschev.billiard` in `Main.lean`: the convex table whose billiard map is analytically conjugate to a rotation near a two-periodic orbit, and whose boundary does not lie on an ellipse near the bounce points. Besides Mathlib it uses one definition, `Bounce` in `Chord.lean` (the reflection law).
+- `Treschev.billiard` in `Main.lean`: the convex table whose billiard map is analytically conjugate to a rotation near a two-periodic orbit (Theorem 1.3 of the paper). The Lean statement also says that the boundary does not lie on an ellipse near the bounce points. Besides Mathlib it uses one definition, `Bounce` in `Chord.lean` (the reflection law).
 - `Treschev.treschev_graph` in `GraphMain.lean`: the theorem for the boundary given as a graph, with Treschev's multiplier λ_* = −λ. Besides `Formal` and the definitions above it uses `GraphSol`, `chordSq`, `force` in `GraphEq.lean` and `IsGraph`, `px`, `py` in `Graph.lean`.
 
 ### From the paper to the code
