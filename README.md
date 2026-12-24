@@ -12,7 +12,12 @@ Consider a billiard table symmetric about two axes. There is exactly one formal 
 
 - The planar theorem above is fully checked by Lean. There is no `sorry`, and only the standard axioms `propext`, `Classical.choice` and `Quot.sound` are used.
 - Also checked by Lean: the derivation of the functional equation from the reflection law, the coefficients f₂ and f₄, the consequence for actual billiard tables (Theorem 1.3 of the paper), and the same theorem in Treschev's own coordinates, where the boundary is a graph (Section 1.3).
-- The convergence theorem in any dimension is also fully checked by Lean, under the same conditions. Its consequence for actual domains in R^{n+1} (Theorem 1.3 of the second paper) is **not** formalized; it has an ordinary proof in the paper.
+- The convergence theorem in any dimension is also fully checked by Lean, under the same conditions.
+- **Not** checked by Lean, with ordinary proofs in the second paper:
+  - the consequence for actual domains in R^{n+1} (Theorem 1.3);
+  - the derivation of the equation from the reflection law in R^{n+1};
+  - one detail of Theorem 2.1(i): the symmetries and real coefficients of the *normalized* conjugacy. The convergence theorem does not depend on it.
+- The numerics, the reader's notes and the figures in the HTML versions are not part of the proof.
 - The papers have not been peer reviewed. Comments and corrections are welcome.
 
 ## Contents
@@ -78,7 +83,7 @@ The scripts need Python 3 with `numpy` and `python-flint`. Run them from the `nu
 cd numerics
 pip install numpy python-flint
 python final_check.py            # the equation from the Lean theorem on the computed series
-python series.py 40 gold 0 1500  # order, angle (gold | sqrt2 | e), third derivative, precision in bits
+python series.py 40 gold 0 1500  # order, angle (gold | sqrt2 | e), third Taylor coefficient, precision in bits
 ```
 
 `ndim_solve.py`, `ndim_newton.py` and `ndim_averaging.py` are experiments for n = 2.
