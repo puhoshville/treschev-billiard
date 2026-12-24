@@ -83,10 +83,11 @@ The scripts need Python 3 with `numpy` and `python-flint`. Run them from the `nu
 cd numerics
 pip install numpy python-flint
 python final_check.py            # the equation from the Lean theorem on the computed series
+python treschev_table.py         # planar coefficients against the numbers published in arXiv:1612.00187
 python series.py 40 gold 0 1500  # order, angle (gold | sqrt2 | e), third Taylor coefficient, precision in bits
 ```
 
-`ndim_solve.py`, `ndim_newton.py` and `ndim_averaging.py` are experiments for n = 2.
+`ndim_solve.py`, `ndim_newton.py` and `ndim_averaging.py` are experiments for n = 2. `python ndim_solve.py 15` reproduces Treschev's published table of coefficients.
 
 ## License
 
