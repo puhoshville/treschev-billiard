@@ -17,6 +17,7 @@ Consider a billiard table symmetric about two axes. There is exactly one formal 
   - the consequence for actual domains in R^{n+1} (Theorem 1.3);
   - the derivation of the equation from the reflection law in R^{n+1};
   - one detail of Theorem 2.1(i): the symmetries and real coefficients of the *normalized* conjugacy. The convergence theorem does not depend on it.
+- **The planar paper now contains a shorter proof than the formalized one.** The statements of the theorems are the same. The convergence proof in Lean is the earlier version: it uses the adapted coordinate ζ instead of the normalization m(x,x) = x and solves two difference equations per step instead of one. The new Sections 2–5 have not been checked by Lean.
 - The numerics, the reader's notes and the figures in the HTML versions are not part of the proof.
 - The papers have not been peer reviewed. Comments and corrections are welcome.
 
@@ -56,23 +57,18 @@ The theorem in any dimension is `Treschev.N.treschev_conjecture` in [`lean/Tresc
 
 ### From the planar paper to the code
 
+The proof of convergence in Lean is the earlier version of the proof, so Sections 2–4 of the paper have no line in this table (see Status).
+
 | Paper | Lean | File in `lean/Treschev/` |
 |---|---|---|
-| Lemma 3.1 (averaging operator) | `lemma_one` | `Main.lean` |
-| Lemma 3.2 | `comp_zeta`, `tay_of_adapted` | `OneVar.lean` |
-| Proposition 4.2 (Newton step) | `prop_two` | `Prop2.lean` |
-| Lemma 5.2 (stability of the adapted coordinate) | `implicit_bound`, `zeta_stable` | `Implicit.lean`, `Next.lean` |
-| Propositions 5.3, 5.4 (iteration) | `next_step`, `all_steps` | `Iterate.lean` |
-| Lemma 6.1 (leading terms) | `lead_all` | `Leading.lean` |
-| Starting point | `start_St` | `Start.lean` |
-| Lemma 6.2 and the limit | `unsubst`, `limit_solution` | `Germ.lean`, `Limit.lean` |
+| Lemma 5.1 (leading terms) | `lead_all` | `Leading.lean` |
 | Uniqueness | `q_unique` | `Gauge.lean` |
 | Theorem 1.2 (main theorem) | `treschev` | `Final.lean` |
 | Equation (1.2) from the reflection law | `Supp.trajectory_iff` | `Table/Chord.lean` |
 | Section 1.3, coordinates | `graph_converges` | `Table/Graph.lean` |
 | Section 1.3, reduction | `to_graph`, `of_graph` | `Table/GraphEq.lean` |
 | Theorem 1.2 in Treschev's coordinates | `treschev_graph` | `Table/GraphMain.lean` |
-| Lemma 6.3 (coefficients f₂, f₄) | `f_coeff` | `Table/Coeff.lean` |
+| Lemma 5.4 (coefficients f₂, f₄) | `f_coeff` | `Table/Coeff.lean` |
 | Theorem 1.3 (billiard tables) | `billiard` | `Table/Main.lean` |
 
 ## Numerical checks
