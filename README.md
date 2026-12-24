@@ -26,6 +26,7 @@ Consider a billiard table symmetric about two axes. There is exactly one formal 
 | Path | What it is |
 |---|---|
 | [`paper/treschev-convergence`](paper/) | The planar paper: [PDF](paper/treschev-convergence.pdf), LaTeX source and annotated HTML |
+| [`paper/html`](paper/html/) | Builder of the annotated HTML of the planar paper and the sources of its notes. After a change of the LaTeX run `python3 paper/html/convert.py`, then `python3 paper/html/check.py` |
 | [`paper/treschev-ndim`](paper/) | The paper on any dimension: [PDF](paper/treschev-ndim.pdf), LaTeX source and annotated HTML |
 | [`lean/`](lean/) | The Lean 4 formalization: about 8800 lines for the planar case and 9400 for any dimension (`lean/Treschev/N/`) |
 | [`numerics/`](numerics/) | Python checks and their output; they are not part of the proof |

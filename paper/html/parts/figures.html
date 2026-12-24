@@ -1,0 +1,337 @@
+<script>
+{
+// Формальное решение (f, χ) по степеням, как в разделе 5.2 статьи, χ в нормальной форме раздела 5.3; обычная двойная точность.
+// Однородная часть степени n хранится массивом: элемент k — коэффициент при z^(n-k) w^k.
+function solve(theta, N = 15) {
+  const C = [], S = [];
+  for (let s = 0; s < N + 2; s++) { C.push(Math.cos(s * theta / 2)); S.push(Math.sin(s * theta / 2)); }
+  const zero = n => new Array(n + 1).fill(0);
+  const add = (A, B, k = 1) => B.forEach((b, i) => { A[i] += k * b; });
+  const mul = (A, B) => { const R = zero(A.length + B.length - 2); A.forEach((a, i) => B.forEach((b, j) => { R[i + j] += a * b; })); return R; };
+  const binom = n => { const R = [1]; for (let k = 1; k <= n; k++) R.push(R[k - 1] * (n - k + 1) / k); return R; };
+  const f = new Array(N + 2).fill(0); f[0] = 1; f[2] = (S[1] / C[1]) ** 2 / 2;
+  const chi = { 1: [1, 1] }, m = { 1: [C[1], C[1]] }, D = { 1: [S[1], -S[1]] };
+  const ch = { 0: [1], 1: zero(1) }, sh = { 0: [0], 1: D[1] }, pw = { 0: { 0: [1] }, 1: { 1: m[1] } };
+  const comb = (coef, n) => { const T = zero(n); for (let p = 0; p <= n; p++) if (pw[p] && pw[p][n] && coef(p)) add(T, pw[p][n], coef(p)); return T; };
+  const dq = { 0: [0], 1: m[1].map(x => 2 * f[2] * x) }, qq = { 0: [1], 1: zero(1) };
+  let order = 1, stop = 0;
+  for (let n = 2; n <= N; n++) {
+    m[n] = zero(n); D[n] = zero(n);
+    for (let p = 2; p <= n; p++) {
+      const T = zero(n);
+      for (let j = 1; j <= n - p + 1; j++) if (pw[p - 1][n - j]) add(T, mul(m[j], pw[p - 1][n - j]));
+      (pw[p] = pw[p] || {})[n] = T;
+    }
+    const cn = zero(n), sn = zero(n);
+    for (let j = 1; j < n; j++) { add(cn, mul(D[j], sh[n - j]), j / n); add(sn, mul(D[j], ch[n - j]), j / n); }
+    pw[1][n] = zero(n);
+    const a = comb(p => (p + 1) * f[p + 1], n), b = comb(p => f[p], n), X = a.slice(), Y = sn.slice();
+    for (let j = 1; j < n; j++) { add(X, mul(dq[j], ch[n - j])); add(Y, mul(qq[j], sh[n - j])); }
+    const E = X.map((x, k) => { const s = n - 2 * k; return C[Math.abs(s)] * x - S[Math.abs(s)] * Math.sign(s) * Y[k]; });
+    const B = binom(n), q = C[1] ** n;
+    if (n % 2) {
+      const k = (n - 1) / 2;
+      f[n + 1] = -E[k] / (C[1] * (n + 1) * B[k] * q);
+      E.forEach((_, i) => { E[i] += C[Math.abs(n - 2 * i)] * (n + 1) * f[n + 1] * B[i] * q; });
+    }
+    const u = E.map((e, k) => { const s = Math.abs(n - 2 * k); return s === 1 || n % 2 === 0 ? 0 : -e / (2 * f[2] * C[s] ** 2 - S[s] ** 2); });
+    // Рядом с резонансом знаменатель почти нулевой: дальше считать бессмысленно.
+    if (u.some(x => !(Math.abs(x) * 0.2 ** n < 0.012))) { stop = n; break; }
+    order = n; chi[n] = u;
+    m[n] = u.map((x, k) => x * C[Math.abs(n - 2 * k)]);
+    D[n] = u.map((x, k) => x * S[Math.abs(n - 2 * k)] * Math.sign(n - 2 * k));
+    pw[1][n] = m[n]; ch[n] = cn; add(sn, D[n]); sh[n] = sn;
+    dq[n] = a; add(dq[n], m[n], 2 * f[2]); if (n % 2) add(dq[n], pw[n][n], (n + 1) * f[n + 1]);
+    qq[n] = b;
+  }
+  if (stop) for (let i = stop + 2; i < f.length; i++) f[i] = 0;
+  return { theta, f, chi, order, stop };
+}
+const ev = (c, x) => { let v = 0, d = 0, e = 0; for (let i = c.length - 1; i >= 0; i--) { e = e * x + 2 * d; d = d * x + v; v = v * x + c[i]; } return [v, d, e]; };
+// χ, m и d на окружности z = r·e^{iφ}, w = r·e^{-iφ}
+function onCircle(sol, r, phi) {
+  let x = 0, M = 0, d = 0; const c0 = Math.cos(sol.theta / 2);
+  for (const n in sol.chi) sol.chi[n].forEach((c, k) => {
+    const s = n - 2 * k, a = c * r ** n;
+    x += a * Math.cos(s * phi); M += a * Math.cos(s * sol.theta / 2) * Math.cos(s * phi); d += a * Math.sin(s * sol.theta / 2) * Math.sin(s * phi);
+  });
+  return { chi: x, m: M / (2 * c0), d };
+}
+function vinv(sol, m) { // решение x уравнения v(x) = m, где v(x) = m(x,x)
+  let x = m; for (let i = 0; i < 12; i++) { const h = 1e-5, g = onCircle(sol, x, 0).m, dg = (onCircle(sol, x + h, 0).m - onCircle(sol, x - h, 0).m) / (2 * h); x -= (g - m) / dg; } return x;
+}
+// Следующая хорда из уравнения (1.2): ∂₂S(a,b) + ∂₁S(b,c) = 0. F(ψ) возвращает [f, f', f''].
+function next(F, a, b, guess) {
+  const [p, dp] = F((a + b) / 2), h = (a - b) / 2, A = dp * Math.cos(h) + p * Math.sin(h);
+  let c = guess;
+  for (let i = 0; i < 9; i++) {
+    const [q, dq, ddq] = F((b + c) / 2), g = (b - c) / 2;
+    const G = A + dq * Math.cos(g) - q * Math.sin(g), dG = ddq * Math.cos(g) / 2 + q * Math.cos(g) / 2;
+    const s = G / dG; c -= s; if (Math.abs(s) < 1e-15) break;
+  }
+  return c;
+}
+const ellipseF = B => x => { const s = Math.sin(x), c = Math.cos(x), h = Math.sqrt(c * c + B * s * s), d = (B - 1) * s * c / h; return [h, d, ((B - 1) * (c * c - s * s) - d * d) / h]; };
+// Число вращения отображения T: взвешенное среднее приращений угла
+function rotation(F, theta, amp, N = 1500) {
+  let a = amp * Math.cos(theta), b = amp, W = 0, R = 0;
+  const ang = (a, b) => Math.atan2((a * Math.cos(theta) - b) / Math.sin(theta), a);
+  let p = ang(a, b);
+  for (let i = 1; i < N; i++) {
+    const c = next(F, a, b, 2 * Math.cos(theta) * b - a), q = ang(b, c);
+    let d = q - p; while (d < 0) d += 2 * Math.PI; while (d > 2 * Math.PI) d -= 2 * Math.PI;
+    const t = i / N, w = Math.exp(-1 / (t * (1 - t))); W += w; R += w * d; a = b; b = c; p = q;
+  }
+  return R / W;
+}
+// Замкнутый стол по разделу 6.1: P = κ(f + f'') + (1 − κ)s, κ = 1 до r1 и κ = 0 после r2,
+// постоянная s из условия ∫₀^{π/2} P sin = 1; затем g'' + g = P, g(0) = 1, g'(0) = 0.
+function closeTable(sol, r1 = 0.26, r2 = 0.36, M = 720) {
+  const bump = t => t <= 0 ? 0 : Math.exp(-1 / t);
+  const cut = x => { const t = (x - r1) / (r2 - r1); return bump(1 - t) / (bump(1 - t) + bump(t)); };
+  const h = Math.PI / 2 / M, inner = [], outer = [];
+  for (let i = 0; i <= M; i++) {
+    const x = i * h, k = cut(x), [p, , q] = ev(sol.f, x);
+    inner.push(k ? k * (p + q) : 0); outer.push(1 - k);
+  }
+  const integ = P => { let s = 0; for (let i = 0; i < M; i++) s += (P[i] * Math.sin(i * h) + P[i + 1] * Math.sin((i + 1) * h)) * h / 2; return s; };
+  const S = (1 - integ(inner)) / integ(outer), P = inner.map((p, i) => p + S * outer[i]);
+  const pts = []; let c = 0, s = 0; // g = cos x·(1 - ∫P sin) + sin x·∫P cos
+  for (let i = 0; i <= M; i++) {
+    const x = i * h;
+    if (i) { c += (P[i] * Math.cos(x) + P[i - 1] * Math.cos(x - h)) * h / 2; s += (P[i] * Math.sin(x) + P[i - 1] * Math.sin(x - h)) * h / 2; }
+    pts.push([x, 1 - s, c]); // точка границы: X = 1 - ∫P sin, Y = ∫P cos
+  }
+  return { pts, P };
+}
+
+const $ = i => document.getElementById(i), PI = Math.PI;
+const num = (x, d = 2) => x.toFixed(d).replace('-', '−');
+const sup = n => String(n).replace(/./g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c] ?? '⁻');
+const pow10 = e => '10' + sup(e);
+
+const MACROS = { '\\C': '\\mathbb{C}', '\\R': '\\mathbb{R}', '\\Z': '\\mathbb{Z}', '\\cE': '\\mathcal{E}', '\\cL': '\\mathcal{L}', '\\av': '\\langle #1\\rangle', '\\nr': '\\lVert #1\\rVert_{#2}', '\\wn': '[#1]_{#2}', '\\Rot': '\\rho^*', '\\id': '\\operatorname{id}' };
+let bad = 0;
+document.querySelectorAll('.m').forEach(e => { const t = e.textContent; try { katex.render(t, e, { displayMode: e.classList.contains('d'), macros: { ...MACROS }, strict: 'ignore' }); e.classList.add('ok'); } catch (x) { bad++; console.error('KaTeX', t, x.message); } });
+console.log('formulas failed:', bad);
+// Знак препинания после формулы переносим в её последний блок, иначе он может уйти на новую строку.
+document.querySelectorAll('.nb').forEach(e => { const t = e.lastChild, b = [...e.querySelectorAll('.base')].pop(); if (b && t.nodeType === 3 && t.data.trim()) { const s = document.createElement('span'); s.className = 'pt'; s.append(t); b.append(s); } });
+
+// ---- график: оси, линии, столбики, подсказка ----
+const GOOD = 'var(--good)', BAD = 'var(--bad)', specs = {};
+function chart(id, o) {
+  specs[id] = o; const svg = $(id), W = svg.clientWidth || 500, H = svg.clientHeight || 320, L = 54, R = 14, T = 12, B = 44;
+  const tr = o.log ? v => Math.log10(Math.max(v, 1e-12)) : v => v, [y0, y1] = o.y.map(tr), [x0, x1] = o.x;
+  const X = x => L + (x - x0) / (x1 - x0) * (W - L - R), Y = y => Math.max(-400, Math.min(H + 400, H - B - (tr(y) - y0) / (y1 - y0) * (H - T - B)));
+  let s = `<defs><clipPath id="k${id}"><rect x="${L}" y="${T - 4}" width="${W - L - R + 4}" height="${H - T - B + 8}"/></clipPath></defs>`;
+  o.yt.forEach(([v, t]) => { s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${t}</text>`; });
+  o.xt.forEach(([v, t]) => { s += `<text x="${X(v)}" y="${H - B + 19}" text-anchor="middle">${t}</text>`; });
+  s += `<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">${o.xl}</text><g clip-path="url(#k${id})">`;
+  if (o.shade) s += `<rect x="${X(o.shade[0])}" width="${X(o.shade[1]) - X(o.shade[0])}" y="${T}" height="${H - T - B}" fill="var(--good)" opacity=".12"/>`;
+  if (o.band) s += `<path d="M${o.band.map(([x, y]) => X(x) + ' ' + Y(y)).join('L')}L${o.band.slice().reverse().map(([x, y]) => X(x) + ' ' + Y(-y)).join('L')}Z" fill="var(--good)" opacity=".14"/>`;
+  o.s.forEach(q => {
+    if (q.bar) q.p.forEach(([x, y]) => { s += `<line x1="${X(x)}" x2="${X(x)}" y1="${H - B}" y2="${Y(y)}" stroke="${q.c}" stroke-width="${q.w}" ${q.o ? `opacity="${q.o}"` : ''}/>`; });
+    else if (q.dots) q.p.forEach(([x, y]) => { s += `<circle cx="${X(x)}" cy="${Y(y)}" r="3" fill="${q.c}"/>`; });
+    else s += `<path d="M${q.p.map(([x, y]) => X(x).toFixed(1) + ' ' + Y(y).toFixed(1)).join('L')}" fill="none" stroke="${q.c}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  });
+  svg.innerHTML = s + `</g><line class="hv" y1="${T}" y2="${H - B}" stroke="var(--dim)" visibility="hidden"/>`;
+  $(o.lg).innerHTML = o.s.map(q => `<span style="--c:${q.c}">${q.n}</span>`).join('');
+  svg.onpointermove = e => {
+    const b = svg.getBoundingClientRect(), x = x0 + (e.clientX - b.left - L) / (W - L - R) * (x1 - x0), near = q => q.p.reduce((a, p) => Math.abs(p[0] - x) < Math.abs(a[0] - x) ? p : a), a = near(o.s[0]);
+    const v = svg.querySelector('.hv'); v.setAttribute('x1', X(a[0])); v.setAttribute('x2', X(a[0])); v.setAttribute('visibility', 'visible');
+    const t = $('tip'); t.innerHTML = o.xn + ' = ' + o.fx(a[0]) + o.s.map(q => '<br>' + q.n + ': ' + o.fy(near(q)[1])).join(''); t.style.display = 'block';
+    t.style.left = Math.min(innerWidth - 270, Math.max(8, e.clientX + 14)) + 'px'; t.style.top = Math.max(8, e.clientY - 70) + 'px';
+  };
+  svg.onpointerleave = () => { $('tip').style.display = 'none'; svg.querySelector('.hv').setAttribute('visibility', 'hidden'); };
+}
+const nice = (a, b, n = 4) => { const s = (b - a) / n, p = 10 ** Math.floor(Math.log10(s)), k = [1, 2, 5, 10].find(k => k * p >= s) * p, r = []; for (let v = Math.ceil(a / k - 1e-9) * k; v <= b + k * 1e-6; v += k) r.push(v); return [r, Math.max(0, -Math.floor(Math.log10(k) + 1e-9))]; };
+const ticks = (a, b, n) => { const [r, d] = nice(a, b, n); return r.map(v => [v, num(Math.abs(v) < 1e-12 ? 0 : v, d)]); };
+const PHI = [[0, '0'], [PI / 2, 'π/2'], [PI, 'π']], TH = 'Treschev’s table', EL = 'Ellipse';
+
+// ---- состояние ----
+let theta = 2 * PI * 0.27639320225, sol = solve(theta), path = [], phases = [], running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const val = i => +$(i).value;
+
+// ---- стол ----
+function hero() {
+  const svg = $('hero'), W = svg.clientWidth || 500, H = svg.clientHeight || 500, tab = closeTable(sol), q = tab.pts;
+  const full = p => [...p, ...p.slice().reverse().map(([a, x, y]) => [a, -x, y]), ...p.map(([a, x, y]) => [a, -x, -y]), ...p.slice().reverse().map(([a, x, y]) => [a, x, -y])];
+  const h = q[q.length - 1][2], k = Math.min(W / 2.3, (H - 16) / (2.12 * h)), P = (x, y) => [(W / 2 + x * k).toFixed(1), (H / 2 - y * k).toFixed(1)].join(' ');
+  const line = p => p.map(a => P(a[1], a[2])).join('L'), arc = q.filter(a => a[0] <= 0.26), sym = arc.slice().reverse().map(([a, x, y]) => [a, x, -y]).concat(arc);
+  const F = x => ev(sol.f, x), A = val('amp'), t = [A * Math.cos(theta), A];
+  while (t.length < 72) { const n = t.length; t.push(next(F, t[n - 2], t[n - 1], 2 * Math.cos(theta) * t[n - 1] - t[n - 2])); }
+  path = t.slice(1).map((b, i) => { const s = (t[i] + b) / 2, [f, d] = F(s), g = i % 2 ? -1 : 1, x = f * Math.cos(s) - d * Math.sin(s), y = f * Math.sin(s) + d * Math.cos(s); return [W / 2 + g * x * k, H / 2 - g * y * k]; });
+  phases = t.slice(1).map((b, i) => { const z = invert(t[i], b), y = (t[i] - b * Math.cos(theta)) / Math.sin(theta); return z.every(isFinite) ? Math.atan2(z[1], z[0]) : Math.atan2(y, b); });
+  const B = Math.sqrt(1 + 2 * sol.f[2]), e = $('ell').checked ? `<ellipse cx="${W / 2}" cy="${H / 2}" rx="${k}" ry="${B * k}" fill="none" stroke="var(--dim)" stroke-width="2" stroke-dasharray="6 5"/>` : '';
+  svg.innerHTML = `<path d="M${line(full(q))}Z" fill="var(--good)" fill-opacity=".12" stroke="var(--ink)" stroke-width="2"/>${e}
+<path d="M${path.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="var(--ink)" stroke-opacity=".3"/>
+<path d="M${P(-1, 0)}L${P(1, 0)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 6"/>
+<path d="M${line(sym)}M${line(sym.map(([a, x, y]) => [a, -x, y]))}" fill="none" stroke="var(--bad)" stroke-width="6" stroke-linecap="round"/>
+<path id="tail" fill="none" stroke="var(--ink)" stroke-width="2"/><circle id="ball" r="8" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>`;
+  ball();
+}
+let pos = 5.4, last = 0;
+function ball() {
+  const i = Math.floor(pos), a = path[i], b = path[i + 1], u = pos - i; if (!a || !b) return;
+  const x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u;
+  $('ball').setAttribute('cx', x); $('ball').setAttribute('cy', y);
+  $('tail').setAttribute('d', 'M' + path.slice(Math.max(0, i - 3), i + 1).concat([[x, y]]).map(p => p.join(' ')).join('L'));
+  dial(i, u);
+}
+// Циферблат: ноль наверху, фаза растёт по часовой стрелке. Скачок занимает первую треть хорды.
+function dial(i, u) {
+  const at = (p, r) => (r * Math.sin(p)).toFixed(1) + ' ' + (-r * Math.cos(p)).toFixed(1), TAU = 2 * PI;
+  const to = phases[i], from = i ? phases[i - 1] : to - theta, step = ((to - from) % TAU + TAU) % TAU, k = Math.min(1, u / 0.33), now = from + step * (1 - (1 - k) ** 3);
+  const marks = [...Array(12)].map((_, j) => `<path d="M${at(j * PI / 6, 88)}L${at(j * PI / 6, 96)}" stroke="var(--ink)" stroke-opacity=".45" stroke-width="2"/>`).join('');
+  const past = phases.slice(0, i).map((p, j) => { const [x, y] = at(p, 104).split(' '); return `<circle cx="${x}" cy="${y}" r="3" fill="var(--bad)" opacity="${Math.max(0.35, 1 - (i - j) / 30).toFixed(2)}"/>`; }).join('');
+  $('dial').innerHTML = `<circle r="97" fill="var(--good)" fill-opacity=".12" stroke="var(--ink)" stroke-width="2"/>${marks}${past}
+<path d="M0 0L${at(from, 62)}A62 62 0 ${now - from > PI ? 1 : 0} 1 ${at(now, 62)}Z" fill="var(--bad)" opacity=".45"/>
+<path d="M0 0L${at(from, 80)}" stroke="var(--ink)" stroke-opacity=".4" stroke-width="2" stroke-dasharray="4 4"/>
+<path d="M${at(now + PI, 14)}L${at(now, 84)}" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><circle r="7" fill="var(--bad)"/>`;
+  $('dstep').textContent = '+' + num(step * 180 / PI, 2) + '°'; $('dn').textContent = 'bounce ' + (i + 1);
+}
+function tick(t) { const dt = Math.min(60, t - last); last = t; if (running) { pos += dt / 750; if (pos >= path.length - 1) pos = 0; ball(); requestAnimationFrame(tick); } }
+
+// ---- фазовая плоскость ----
+function invert(a, b) { // (t₋, t) = (χ(φ−θ), χ(φ)) → точка на плоскости вращения
+  let x = b / 2, y = (b * 0 + (a - b * Math.cos(theta)) / Math.sin(theta)) / 2;
+  const G = (x, y) => { const r = Math.hypot(x, y), p = Math.atan2(y, x); return [onCircle(sol, r, p - theta).chi - a, onCircle(sol, r, p).chi - b]; };
+  for (let i = 0; i < 5; i++) { const h = 1e-6, g = G(x, y), u = G(x + h, y), v = G(x, y + h), A = (u[0] - g[0]) / h, B = (v[0] - g[0]) / h, C = (u[1] - g[1]) / h, D = (v[1] - g[1]) / h, k = A * D - B * C; x -= (D * g[0] - B * g[1]) / k; y -= (A * g[1] - C * g[0]) / k; }
+  return [x, y];
+}
+function phase() {
+  const F = x => ev(sol.f, x), Bc = 1 + 2 * sol.f[2], E = ellipseF(Bc), rs = [...Array(11)].map((_, i) => 0.012 + i * 0.0108), pc = G => rs.map(r => [r, (rotation(G, theta, 2 * r, 700) / theta - 1) * 100]);
+  const a = pc(F), b = pc(E), lo = Math.min(-0.1, ...b.map(p => p[1])) * 1.12;
+  const clean = p => p.filter(q => isFinite(q[1]));
+  chart('c1', { lg: 'l1', x: [0, 0.125], y: [lo, -lo * 0.25], xt: ticks(0, 0.12, 4), yt: ticks(lo, -lo * 0.25, 4).map(([v, t]) => [v, t + '%']), xl: 'radius r', xn: 'r', fx: v => num(v, 3), fy: v => (Math.abs(v) < 5e-7 ? 'below 10⁻⁶' : num(v, 4)) + '%', s: [{ n: TH, c: GOOD, p: clean(a) }, { n: EL, c: BAD, p: clean(b) }] });
+  const r = val('r1'); $('r1o').textContent = num(r, 3);
+  let u = onCircle(sol, r, -theta).chi, w = onCircle(sol, r, 0).chi; const raw = [], st = [];
+  for (let i = 0; i < 110; i++) {
+    const y = (u - w * Math.cos(theta)) / Math.sin(theta), z = invert(u, w), an = (x, y) => (Math.atan2(y, x) + 2 * PI) % (2 * PI);
+    raw.push([an(w, y), Math.hypot(w, y) / 2]); st.push([an(...z), Math.hypot(...z)]);
+    const c = next(F, u, w, 2 * Math.cos(theta) * w - u); u = w; w = c;
+  }
+  const dev = p => { const M = p.reduce((s, q) => s + q[1], 0) / p.length; return p.map(([x, q]) => [x, (q / M - 1) * 100]).sort((a, b) => a[0] - b[0]); };
+  const R = dev(raw), Z = dev(st), mx = Math.max(0.05, ...R.map(p => Math.abs(p[1]))) * 1.15;
+  chart('c2', { lg: 'l2', x: [0, 2 * PI], y: [-mx, mx], xt: [[0, '0'], [PI, 'π'], [2 * PI, '2π']], yt: ticks(-mx, mx, 4).map(([v, t]) => [v, t + '%']), xl: 'angle of the orbit point', xn: 'angle', fx: v => num(v), fy: v => num(v, 3) + '%', s: [{ n: 'After the conjugacy', c: GOOD, dots: 1, p: Z }, { n: 'Original coordinates', c: BAD, dots: 1, p: R }] });
+}
+function shape() {
+  const B = 1 + 2 * sol.f[2], xs = [...Array(61)].map((_, i) => -0.26 + i * 0.52 / 60), g = G => xs.map(x => [x, (G(x)[0] - 1 - sol.f[2] * x * x) * 1000]), a = g(x => ev(sol.f, x)), b = g(ellipseF(B)), all = a.concat(b).map(p => p[1]), lo = Math.min(...all) * 1.1, hi = Math.max(...all, -lo * 0.15) * 1.1;
+  chart('c3', { lg: 'l3', x: [-0.26, 0.26], y: [lo, hi], xt: [-0.2, -0.1, 0, 0.1, 0.2].map(v => [v, num(v, 1)]), yt: ticks(lo, hi, 4), xl: 'normal angle ψ', xn: 'ψ', fx: v => num(v, 3), fy: v => num(v, 3), s: [{ n: TH, c: GOOD, p: a }, { n: EL, c: BAD, p: b }] });
+}
+function divisors() {
+  const de = val('de'); $('deo').textContent = num(de, 3);
+  const raw = [...Array(80)].map((_, i) => { const s = i + 1; return [s, 1 / Math.max(1e-9, 2 * Math.abs(Math.sin(s * theta / 2)))]; }), w = Math.max(2, ($('c4').clientWidth - 70) / 80 - 3);
+  chart('c4', { lg: 'l4', log: 1, x: [0, 81], y: [0.001, 1000], xt: [1, 20, 40, 60, 80].map(v => [v, v]), yt: [-3, -2, -1, 0, 1, 2, 3].map(e => [10 ** e, e ? pow10(e) : '1']), xl: 's', xn: 's', fx: v => v, fy: v => v > 1e6 ? 'infinite' : num(v, 3), s: [{ n: '1/|λˢ − 1|', c: BAD, bar: 1, w, p: raw }, { n: 'times e^(−δs)', c: GOOD, bar: 1, w, p: raw.map(([s, v]) => [s, v * Math.exp(-de * s)]) }] });
+}
+function averaging() {
+  const r = val('r2'); $('r2o').textContent = num(r, 3);
+  // Замена (z,w) → (zα(zw), wα(zw)) переводит окружность радиуса r в окружность радиуса R, m(R,R) = r.
+  const M = 180, R0 = vinv(sol, r), g = [...Array(M + 1)].map((_, i) => { const p = i * PI / M, o = onCircle(sol, R0, p), u = onCircle(sol, r, p); return { p, c: Math.cos(p), z: o.m / r, ez: Math.cos(o.d), m: u.m / r, em: Math.cos(u.d), w: i % M ? 1 : 0.5 }; });
+  const a = g.map(q => [q.p, q.z - q.c]), b = g.map(q => [q.p, q.m - q.c]), k = Math.max(...g.slice(3, -3).map(q => Math.abs(q.z - q.c) / Math.sin(q.p) ** 2)), mx = Math.max(1e-5, ...a.concat(b).map(p => Math.abs(p[1]) || 0), k) * 1.12;
+  const YES = 'normalized, m(x, x) = x', NO = 'not normalized';
+  chart('c5', { lg: 'l5', x: [0, PI], y: [-mx, mx], xt: PHI, yt: ticks(-mx, mx, 4), xl: 'φ', xn: 'φ', fx: v => num(v), fy: v => num(v, 5), band: g.map(q => [q.p, k * Math.sin(q.p) ** 2]), s: [{ n: YES, c: GOOD, p: a }, { n: NO, c: BAD, p: b }] });
+  const ns = [...Array(81)].map((_, n) => n), R = key => ns.map(n => { let x = 0, y = 0; g.forEach(q => { x += q.w * q[key] ** (2 * n) * q['e' + key]; y += q.w * q.c ** (2 * n); }); return [n, x / y]; });
+  const A = R('z'), B = R('m'), v = A.concat(B).map(p => p[1]).filter(x => x > 0 && isFinite(x)), lo = 10 ** Math.floor(Math.log10(Math.min(0.5, ...v))), hi = 10 ** Math.ceil(Math.log10(Math.max(2, ...v)));
+  const e0 = Math.max(-6, Math.round(Math.log10(lo))), e1 = Math.min(6, Math.round(Math.log10(hi))), yt = []; for (let e = e0; e <= e1; e++) yt.push([10 ** e, e >= -2 && e <= 3 ? num(10 ** e, Math.max(0, -e)) : pow10(e)]);
+  chart('c6', { lg: 'l6', log: 1, x: [0, 80], y: [10 ** e0, 10 ** e1], xt: [0, 20, 40, 60, 80].map(v => [v, v]), yt, xl: 'n', xn: 'n', fx: v => v, fy: v => num(v, 3), s: [{ n: YES, c: GOOD, p: A }, { n: NO, c: BAD, p: B }] });
+}
+function budget() {
+  const Y = val('Y'); $('Yo').textContent = num(Y);
+  $('nw').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(n => { const r = Math.exp(-2 / 3 * (1 - 2 ** -n)), l = 2 ** n * Math.log10(Y); return `<div class="nr"><span>${n}</span><div style="background:var(--line);border-radius:0 4px 4px 0"><i style="width:${r * 100}%"></i></div><b>${l > -2.5 ? num(10 ** l, 3) : pow10(Math.round(l)).replace('10', '≈10')}</b></div>`; }).join('');
+}
+// numerics/out_120_*.txt: n, золотое f₃=0, f₃=0.1, f₃=3, √2 f₃=0
+const DATA = [[6,1.2972,1.2958,2.1315,1.7843],[12,1.6137,1.6136,4.2931,2.2023],[18,1.857,1.8564,6.4117,2.479],[24,2.0295,2.0284,8.4755,2.6723],[30,2.1349,2.1345,10.5204,2.8086],[36,2.2023,2.203,12.5595,2.8895],[42,2.2473,2.2491,14.5967,2.8669],[48,2.2702,2.274,16.6336,3.0406],[54,2.2098,2.2398,18.6707,3.1503],[60,2.3407,2.3389,20.7083,3.2201],[66,2.3916,2.3943,22.7464,3.2705],[72,2.4195,2.4257,24.7852,3.3077],[78,2.4349,2.4443,26.8245,3.3342],[84,2.4512,2.4565,28.8643,3.3496],[90,2.4884,2.4779,30.9047,3.3454],[96,2.5297,2.5151,32.9455,3.3461],[102,2.5621,2.5502,34.9868,3.4172],[108,2.5856,2.5774,37.0285,3.4532],[114,2.601,2.5974,39.0705,3.4781],[120,2.6059,2.6102,41.1129,3.4962]];
+function numbers() {
+  const p = i => DATA.map(d => [d[0], d[i]]);
+  chart('c7', { lg: 'l7', x: [0, 122], y: [0, 42], xt: [0, 30, 60, 90, 120].map(v => [v, v]), yt: [0, 10, 20, 30, 40].map(v => [v, v]), xl: 'n', xn: 'n', fx: v => v, fy: v => num(v), s: [{ n: 'Symmetric table, f₃ = 0', c: GOOD, p: p(1) }, { n: 'Broken symmetry, f₃ = 3', c: BAD, p: p(3) }] });
+}
+function gauss() {
+  const n = val('nn'), xs = [...Array(241)].map((_, i) => -PI / 2 + i * PI / 240), S = x => Math.sin(x) ** 2; $('nno').textContent = n;
+  chart('c8', { lg: 'l8', x: [-PI / 2, PI / 2], y: [0, 2], xt: [[-PI / 2, '−π/2'], [0, '0'], [PI / 2, 'π/2']], yt: [0, 0.5, 1, 1.5, 2].map(v => [v, num(v, 1)]), xl: 'φ', xn: 'φ', fx: v => num(v), fy: v => num(v, 3), s: [{ n: 'n sin²φ cos²ⁿ⁻¹(φ/2)', c: GOOD, p: xs.map(x => [x, n * S(x) * Math.cos(x / 2) ** (2 * n - 1)]) }, { n: 'cos²ⁿφ', c: BAD, p: xs.map(x => [x, Math.cos(x) ** (2 * n)]) }] });
+}
+function extension() {
+  const t = closeTable(sol), h = PI / 2 / (t.P.length - 1), B = 1 + 2 * sol.f[2], xs = t.P.map((_, i) => i * h), E = xs.map(x => { const [e, , f] = ellipseF(B)(x); return [x, e + f]; }), hi = Math.max(...t.P, ...E.map(p => p[1])) * 1.08;
+  chart('c9', { lg: 'l9', x: [0, PI / 2], y: [0, hi], shade: [0, 0.26], xt: [[0, '0'], [PI / 4, 'π/4'], [PI / 2, 'π/2']], yt: ticks(0, hi, 4), xl: 'ψ', xn: 'ψ', fx: v => num(v), fy: v => num(v, 3), s: [{ n: 'P for the table', c: GOOD, p: xs.map((x, i) => [x, t.P[i]]) }, { n: 'Ellipse of equal curvature at ψ = 0', c: BAD, p: E }] });
+}
+function reflect() {
+  const s = val('ps'), d = val('dl'), svg = $('rf'), W = svg.clientWidth || 600, H = 420, B = 1.7, k = Math.min(W / 3.6, H / 3.8), F = ellipseF(B), [f, fp] = F(s);
+  $('pso').textContent = num(s); $('dlo').textContent = num(d);
+  const O = [W / 2, H / 2], P = (x, y) => [(O[0] + x * k).toFixed(1), (O[1] - y * k).toFixed(1)], n = a => [Math.cos(a), Math.sin(a)], T = a => [-Math.sin(a), Math.cos(a)];
+  const X = [f * n(s)[0] + fp * T(s)[0], f * n(s)[1] + fp * T(s)[1]], hit = v => { const a = v[0] ** 2 + v[1] ** 2 / B, b = X[0] * v[0] + X[1] * v[1] / B, t = -2 * b / a; return [X[0] + t * v[0], X[1] + t * v[1]]; };
+  const L = (a, b, x) => `<path d="M${P(...a)}L${P(...b)}" fill="none" ${x}/>`, R = [];
+  [[s - d, 'in', 'var(--bad)'], [s + d, 'out', 'var(--good)']].forEach(([a, t, c]) => {
+    const Q = hit(T(a)), p = X[0] * n(a)[0] + X[1] * n(a)[1], ft = [p * n(a)[0], p * n(a)[1]], M = t === 'in' ? [Q, X] : [X, Q], mid = [0, 1].map(i => M[0][i] * 0.45 + M[1][i] * 0.55), u = Math.atan2(-(M[1][1] - M[0][1]), M[1][0] - M[0][0]) * 180 / PI;
+    R.push(L(...M, `stroke="${c}" stroke-width="2.5"`), `<path transform="translate(${P(...mid)}) rotate(${u})" d="M-7 -6L6 0L-7 6Z" fill="${c}"/>`, L(ft, X, `stroke="${c}" stroke-opacity=".35"`), L([0, 0], ft, `stroke="${c}" stroke-width="2" stroke-dasharray="5 4"`));
+  });
+  const e = 0.5, tn = T(s), N = [X[0] + e * n(s)[0], X[1] + e * n(s)[1]], [nx, ny] = P(...N).map(Number), far = nx + 130 > W, [ty, by] = [e, -e].map(q => +P(X[0] + q * tn[0], X[1] + q * tn[1])[1]); // узкий экран: подпись над нормалью и касательной или под ними
+  svg.innerHTML = `<ellipse cx="${O[0]}" cy="${O[1]}" rx="${k}" ry="${Math.sqrt(B) * k}" fill="var(--good)" fill-opacity=".08" stroke="var(--ink)" stroke-width="2"/>` + L([X[0] - e * tn[0], X[1] - e * tn[1]], [X[0] + e * tn[0], X[1] + e * tn[1]], 'stroke="var(--dim)"') + L(X, N, 'stroke="var(--ink)" stroke-width="2"') + `<text x="${far ? W - 4 : nx + 6}" y="${far ? (s < 0 ? Math.max(ny, by) + 18 : Math.min(ny, ty) - 8) : ny}" text-anchor="${far ? 'end' : 'start'}" style="paint-order:stroke;stroke:var(--note);stroke-width:4px">normal, angle ψ</text>` + R.join('') + `<circle cx="${P(...X)[0]}" cy="${P(...X)[1]}" r="5" fill="var(--ink)"/><circle cx="${O[0]}" cy="${O[1]}" r="3" fill="var(--ink)"/>${[['in', s - d, 'var(--bad)'], ['out', s + d, 'var(--good)']].map(([t, a, c], i) => `<rect x="4" y="${14 + i * 22}" width="18" height="3" fill="${c}"/><text x="30" y="${20 + i * 22}">${t === 'in' ? 'incoming' : 'outgoing'} chord, p = ${num(X[0] * n(a)[0] + X[1] * n(a)[1])}</text>`).join('')}`;
+}
+// Раздел 2.1: полушаг и невязка
+function half() {
+  const p = val('hp'), r = 0.12, h = theta / 2, X = x => onCircle(sol, r, x).chi, a = X(p - h), b = X(p + h), o = onCircle(sol, r, p), IN = 'var(--bad)', OUT = 'var(--good)';
+  $('hpo').textContent = num(p);
+  { const s = $('hc'), W = s.clientWidth || 300, H = 270, R = 84, at = (x, q) => (W / 2 + q * Math.cos(x)).toFixed(1) + ' ' + (H / 2 - q * Math.sin(x)).toFixed(1), dot = (x, c, t) => { const [u, v] = at(x, R).split(' '), [m, n] = at(x, R + 15).split(' '), k = Math.cos(x); return `<path d="M${W / 2} ${H / 2}L${at(x, R)}" stroke="${c}" stroke-width="2"/><circle cx="${u}" cy="${v}" r="6" fill="${c}"/><text x="${m}" y="${+n + 4 - 5 * Math.sin(x)}" text-anchor="${k > 0.3 ? 'start' : k < -0.3 ? 'end' : 'middle'}">${t}</text>`; };
+    const arc = (x, y, q, c) => `<path d="M${at(x, q)}A${q} ${q} 0 0 0 ${at(y, q)}" fill="none" stroke="${c}" stroke-width="3"/>`;
+    const lab = (x, t) => { const [m, n] = at(x, 58).split(' '); return `<text x="${m}" y="${+n + 4}" text-anchor="middle">${t}</text>`; };
+    s.innerHTML = `<circle cx="${W / 2}" cy="${H / 2}" r="${R}" fill="none" stroke="var(--dim)"/><path d="M${W / 2} ${H / 2}L${at(p, R)}" stroke="var(--ink)" stroke-dasharray="4 4"/>` + arc(p - h, p, 38, IN) + arc(p, p + h, 38, OUT) + lab(p - h / 2, 'θ/2') + lab(p + h / 2, 'θ/2') + dot(p - h, IN, 'φ − θ/2') + dot(p + h, OUT, 'φ + θ/2') + `<text x="${at(p, R + 14).split(' ')[0]}" y="${+at(p, R + 14).split(' ')[1] + 4}" text-anchor="middle" style="fill:var(--ink)">φ</text>`; }
+  { const s = $('hg'), W = s.clientWidth || 300, H = 270, x0 = -1.4, x1 = 2 * PI + 1.4, M = 0.29, x = v => +(30 + (v - x0) / (x1 - x0) * (W - 40)).toFixed(1), y = v => +(H / 2 - 8 - v / M * (H / 2 - 30)).toFixed(1), mid = (a + b) / 2;
+    const L = (x1, y1, x2, y2, c, e = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" ${e}/>`;
+    const tag = (X, Y, t, e) => `<text x="${X}" y="${Y}" text-anchor="${e}" style="fill:var(--ink);paint-order:stroke;stroke:var(--note);stroke-width:5px;stroke-linejoin:round">${t}</text>`;
+    s.innerHTML = L(x(x0), y(0), x(x1), y(0), 'var(--line)') + `<path d="M${[...Array(121)].map((_, i) => { const v = x0 + (x1 - x0) * i / 120; return x(v) + ' ' + y(X(v)); }).join('L')}" fill="none" stroke="var(--dim)" stroke-width="1.5"/>`
+      + L(x(p - h), y(mid), x(p + h), y(mid), 'var(--ink)', 'stroke-width="2"') + L(x(p - h), y(mid), x(p - h), y(a), IN, 'stroke-width="3"') + L(x(p + h), y(mid), x(p + h), y(b), OUT, 'stroke-width="3"') + L(x(p), y(0), x(p), y(mid), 'var(--ink)', 'stroke-dasharray="4 4"')
+      + `<circle cx="${x(p - h)}" cy="${y(a)}" r="6" fill="${IN}"/><circle cx="${x(p + h)}" cy="${y(b)}" r="6" fill="${OUT}"/><circle cx="${x(p)}" cy="${y(mid)}" r="4" fill="var(--ink)"/>` + [[0, '0'], [PI, 'π'], [2 * PI, '2π']].map(([v, t]) => `<text x="${x(v)}" y="${H - 8}" text-anchor="middle">${t}</text>`).join('') + `<text x="4" y="${y(0) + 4}">0</text>` + (Math.abs(a - b) > 0.06 ? tag(x(p - h) - 6, (y(a) + y(mid)) / 2 + 4, '|d|', 'end') + tag(x(p + h) + 6, (y(b) + y(mid)) / 2 + 4, '|d|', 'start') : '') + tag(x(p), y(mid) + (mid > 0 === a > b ? -8 : 18), '2c₀m', 'middle'); }
+  $('hr').innerHTML = `<span style="color:var(--bad)">●</span> incoming ${num(a, 3)} &nbsp; <span style="color:var(--good)">●</span> outgoing ${num(b, 3)} &nbsp; mean ${num((a + b) / 2, 3)} &nbsp; <b class="nb">m = ${num(o.m, 3)}</b> &nbsp; <b class="nb">d = ${num(o.d, 3)}</b>`;
+}
+function errorE(S, r, p) { // формула (2.3) статьи; f'(2c₀m) = q'(m)/(2c₀)
+  const c0 = Math.cos(theta / 2), Y = (x, g) => { const o = onCircle(S, r, x), [q, dq] = ev(S.f, 2 * c0 * o.m); return dq * Math.cos(o.d) / 2 + g * q * Math.sin(o.d) / 2; };
+  return Y(p + theta / 2, -1) + Y(p - theta / 2, 1);
+}
+function residual() {
+  const r = val('er'); $('ero').textContent = num(r, 3);
+  const first = { theta, f: [1, 0, sol.f[2]], chi: { 1: [1, 1] } }, xs = [...Array(121)].map((_, i) => i * PI / 60), g = S => xs.map(x => [x, errorE(S, r, x) * 1000]), A = g(sol), B = g(first), top = 1.15 * Math.max(...B.concat(A).map(p => Math.abs(p[1])));
+  chart('c10', { lg: 'l10', x: [0, 2 * PI], y: [-top, top], xt: [[0, '0'], [PI, 'π'], [2 * PI, '2π']], yt: ticks(-top, top, 4), xl: 'phase φ of the chord', xn: 'φ', fx: v => num(v), fy: v => num(v, 4), s: [{ n: 'Formal solution', c: GOOD, p: A }, { n: 'First approximation', c: BAD, p: B }] });
+}
+const all = () => { $('ampo').textContent = num(val('amp'), 3); hero(); phase(); shape(); divisors(); averaging(); budget(); numbers(); gauss(); extension(); reflect(); half(); residual(); };
+let due = {}; const later = fn => { if (due[fn.name]) return; due[fn.name] = 1; requestAnimationFrame(() => { due[fn.name] = 0; fn(); }); };
+const PRE = [['0.27639320225', 'Noble, 0.2764'], ['0.38196601125', 'Golden mean, 0.3820'], ['0.29289321881', '1 − 1/√2, 0.2929'], ['0.25', 'Resonance 1/4'], ['0.33333333333', 'Resonance 1/3'], ['', 'Custom']];
+document.querySelectorAll('.thc').forEach(e => {
+  e.innerHTML = `<div class="ctl"><label>θ/2π<input class="th" type="range" min="0.1" max="0.385" step="0.0001"></label><output></output><select aria-label="Preset angles">${PRE.map(p => `<option value="${p[0]}">${p[1]}</option>`).join('')}</select><p class="msg"></p></div>`;
+  e.querySelector('input').addEventListener('input', x => { theta = 2 * PI * x.target.value; later(angle); });
+  e.querySelector('select').addEventListener('change', x => { if (x.target.value) { theta = 2 * PI * x.target.value; later(angle); } });
+});
+function angle() {
+  sol = solve(theta); const a = theta / 2 / PI, p = PRE.find(q => q[0] && Math.abs(q[0] - a) < 1e-9);
+  document.querySelectorAll('.thc').forEach(e => { e.querySelector('input').value = a; e.querySelector('output').textContent = num(a, 4); e.querySelector('select').value = p ? p[0] : ''; e.querySelector('.msg').textContent = sol.stop ? `Close to a resonance: the coefficients of degree ${sol.stop} blow up, so the series is cut off before them and the figures lose accuracy.` : ''; });
+  all();
+}
+$('amp').addEventListener('input', () => { $('ampo').textContent = num(val('amp'), 3); later(hero); });
+$('ell').addEventListener('change', hero);
+[['r1', phase], ['de', divisors], ['r2', averaging], ['Y', budget], ['nn', gauss], ['ps', reflect], ['dl', reflect], ['hp', half], ['er', residual]].forEach(([i, f]) => $(i).addEventListener('input', () => later(f)));
+$('play').textContent = running ? 'Pause' : 'Play';
+$('play').addEventListener('click', () => { running = !running; $('play').textContent = running ? 'Pause' : 'Play'; if (running) { last = performance.now(); requestAnimationFrame(tick); } });
+angle(); if (running) requestAnimationFrame(tick);
+// Строчная формула, которая не помещается в колонку, получает собственную прокрутку.
+const fit = () => { const ms = [...document.querySelectorAll('main .m:not(.d)')]; ms.forEach(e => e.classList.remove('wide')); const w = ms.filter(e => { const p = e.closest('p,dd,li,figcaption,h4,h2,h3,td'); return p && p.clientWidth && [...e.querySelectorAll('.base')].some(b => b.offsetWidth > p.clientWidth || b.getBoundingClientRect().right > p.getBoundingClientRect().right + 2); }); w.forEach(e => e.classList.add('wide'));
+  const M = [...document.querySelectorAll('main .M')]; M.forEach(e => { e.style.fontSize = ''; }); M.map(e => [e, e.clientWidth / e.scrollWidth]).forEach(([e, k]) => { if (k < 1 && k > 0.86) e.style.fontSize = (k * 100 - 0.5) + '%'; }); };
+fit(); document.fonts?.ready.then(fit);
+let wide = innerWidth; const ro = new ResizeObserver(() => { if (innerWidth !== wide) { wide = innerWidth; later(all); fit(); } }); ro.observe(document.body);
+
+// ---- просмотр ссылок, оглавление ----
+{
+  const pop = $('pop'); let timer;
+  const target = a => { const t = document.getElementById(decodeURIComponent(a.hash.slice(1))); return !t || /^H/.test(t.tagName) ? null : t.closest('.M') || t; };
+  const show = a => { const t = target(a); if (!t) return; const c = t.cloneNode(true); c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); c.removeAttribute('id'); c.querySelectorAll('.note').forEach(e => e.remove()); pop.replaceChildren(c); pop.style.display = 'block'; const b = a.getBoundingClientRect(), h = pop.offsetHeight; pop.style.left = Math.max(12, Math.min(innerWidth - pop.offsetWidth - 12, b.left - 40)) + 'px'; pop.style.top = (b.bottom + h + 12 < innerHeight ? b.bottom + 6 : Math.max(8, b.top - h - 6)) + 'px'; };
+  const hide = () => { timer = setTimeout(() => { pop.style.display = 'none'; }, 180); };
+  document.querySelectorAll('a.r').forEach(a => { a.addEventListener('mouseenter', () => { clearTimeout(timer); timer = setTimeout(() => show(a), 120); }); a.addEventListener('mouseleave', () => { clearTimeout(timer); hide(); }); a.addEventListener('focus', () => { if (a.matches(':focus-visible')) show(a); }); a.addEventListener('blur', hide); a.addEventListener('click', () => { clearTimeout(timer); pop.style.display = 'none'; }); });
+  pop.addEventListener('mouseenter', () => clearTimeout(timer)); pop.addEventListener('mouseleave', hide);
+  addEventListener('keydown', e => { if (e.key === 'Escape') pop.style.display = 'none'; });
+  if (innerWidth < 1180) $('toc').open = false;
+  const links = [...document.querySelectorAll('nav a')], heads = links.map(a => document.getElementById(a.hash.slice(1)));
+  const mark = () => { let k = 0; heads.forEach((h, i) => { if (h.getBoundingClientRect().top < 120) k = i; }); links.forEach((a, i) => a.classList.toggle('on', i === k)); };
+  addEventListener('scroll', mark, { passive: true }); mark();
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+}
+
+}
+</script></body></html>

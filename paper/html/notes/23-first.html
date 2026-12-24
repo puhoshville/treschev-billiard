@@ -1,0 +1,6 @@
+<!-- after: text This pair is our first approximation -->
+<aside class="note" id="n-first"><h4>The first approximation</h4>
+<p>The terms of degree one say that the linear part of the map <span class="m">T</span> is conjugate to the rotation by <span class="m">\theta</span>. This fixes the curvature of the table at the bounce points: since <span class="m">q_2=4c_0^2f_2</span>, we get <span class="m">f_2=\frac12\tan^2\frac\theta2</span>, and the radius of curvature is <span class="m">1+2f_2=1/c_0^2</span>. The higher terms are not yet correct, and the error starts in degree three.</p>
+<figure><div class="thc"></div><div class="ctl"><label><span>Radius <span class="m">r</span></span><input id="er" type="range" min="0.02" max="0.12" step="0.002" value="0.1"></label><output id="ero"></output></div>
+<div class="lg" id="l10"></div><svg class="ch" id="c10"></svg>
+<figcaption>The error <span class="m">\mathcal E(q,\chi)</span> along a circle, multiplied by 1000. For the first approximation <span class="m">(q^\circ,\chi^\circ)</span> it is of order <span class="m">r^3</span>: halve <span class="m">r</span> and it drops about eightfold. For the formal solution, here cut off at degree 15, it vanishes to plotting accuracy. The Newton method of Section {{sec:newton}} leads from the first curve to zero.</figcaption></figure></aside>

@@ -1,0 +1,6 @@
+<!-- after: eq:iter -->
+<aside class="note" id="n-iter"><h4>The budget of the iteration</h4>
+<p>The first error is at most <span class="m">Lr_0^3</span> and a step costs <span class="m">r_0^{-1}</span>, so <span class="m">Y</span> is of order <span class="m">r_0^2</span>. A small <span class="m">r_0</span> makes both <span class="m">Y</span> and the distance <span class="m">r_0+2Y</span> to the first approximation small. After that <span class="m">r_0</span> is fixed.</p>
+<figure><div class="ctl"><label><span><span class="m">Y</span></span><input id="Y" type="range" min="0.05" max="0.5" step="0.01" value="0.5"></label><output id="Yo"></output></div>
+<div class="nr"><b>Step</b><b>Radius, as a fraction of r₀</b><b>Error bound</b></div><div id="nw"></div>
+<figcaption>With <span class="m">\delta_n=2^{-n}/9</span> the radii <span class="m">r_n</span> decrease to <span class="m">e^{-2/3}r_0\approx0.51\,r_0</span> and no further, while the bound <span class="m">Y^{2^n}</span> is squared at every step.</figcaption></figure></aside>

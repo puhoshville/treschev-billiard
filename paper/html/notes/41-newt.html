@@ -1,0 +1,9 @@
+<!-- after: st prop:newton -->
+<aside class="note" id="n-newt"><h4>What matters in the exponents</h4>
+<p>Two things: the new error contains <span class="m">\varepsilon^2</span>, and the loss <span class="m">D</span> is a product of fixed <em>powers</em> of <span class="m">r</span> and <span class="m">\delta</span>. The exponent of <span class="m">\delta</span> plays no role. Later <span class="m">\delta</span> is halved at every step, so <span class="m">D</span> grows like <span class="m">\alpha^n</span> with a fixed <span class="m">\alpha</span>, while the errors decrease like <span class="m">Y^{2^n}</span>, which wins. The exponent of <span class="m">r</span> matters once, at the start: the first error is of order <span class="m">r^3</span>, and <span class="m">r^{-1}\cdot r^3\to0</span>.</p>
+<ol class="map">
+<li><b>Table.</b> <span class="m">\Delta q</span> makes the average of the generating function constant. This gives the exact identity {{eq:res}}.</li>
+<li><b>Conjugacy.</b> One difference equation {{eq:V}}. It is solvable because {{eq:res}} removes its resonant terms.</li>
+<li><b>Normalization.</b> The resonant part of the solution is free. It is chosen so that <span class="m">m(x,x)=x</span> still holds, see {{eq:gauge}}.</li>
+<li><b>New error.</b> It consists of products of two small factors, see {{eq:exact}}, and of second-order Taylor remainders.</li>
+</ol></aside>
